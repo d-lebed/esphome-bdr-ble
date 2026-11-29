@@ -20,6 +20,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Replaced the native `<select>` language dropdown in `docs/index.html` and `docs/configurator.html` with a lightweight custom multi-column popover picker appended to `document.body`, eliminating Safari macOS AppKit emoji lag and browser-window overflow while displaying all 28 languages simultaneously without scrollbars on laptop/desktop screens.
 
 ### Fixed
+- **Desktop Navbar Language Picker Order (`docs/index.html`):**
+  - Restored the desktop (`> 920px`) navbar item order so the language picker sits to the left of the action buttons (`Open YAML Configurator`, `GitHub`, `Buy Me a Coffee`) using `display: contents` + flex `order` while keeping the compact mobile header and slide-down drawer intact (`<= 920px`).
 - **Missing `data-i18n` Localization on `datetime` Documentation Section:**
   - Added `data-i18n="cfg_datetime_title"` and `data-i18n="cfg_datetime_desc"` to section `8. Writable Date & Time Parameters` in `docs/index.html` and added translations across all 27 non-English documentation bundles (`docs/i18n/index_i18n.js` and `docs/i18n/docs_*.js`).
 

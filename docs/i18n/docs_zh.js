@@ -82,6 +82,8 @@ window.BDR_INDEX_I18N["zh"] = {
   "cfg_select_desc": "支持编辑枚举参数（例如生活热水运行模式或供暖区域模式）。下拉选项在编译时自动从 <code>obd_catalog.json</code> 填充，根据锅炉的 <code>0x502B</code> 硬件范围动态过滤，并持久化到 ESP32 NVS 闪存（可通过 <code>device_limits: false</code> 按实体禁用）。",
   "cfg_text_title": "7. 可写文本参数 (<code>text</code>)",
   "cfg_text_desc": "支持读写可写 <code>VisibleString</code> 参数（例如区域自定义名称 <code>parZoneFriendlyName</code>、用户活动名称 <code>parZoneFriendlyNameUserActivity</code>、设备名称 <code>parApApplianceName</code> 及安装人员信息 <code>AP089</code> / <code>AP090</code>），并自动应用 <code>obd_catalog.json</code> 中的字符长度限制。（注意：<code>parZoneFriendlyNameShort</code> / <code>0x3410</code> 是只读硬件端子标签，如 <code>CIRCA</code>，应通过 <code>text_sensor</code> 轮询。）",
+  "cfg_datetime_title": "8. 可写日期与时间参数（<code>datetime</code> 与 <code>bdr_ble.clear_datetime</code> 动作）",
+  "cfg_datetime_desc": "将可写的 6 字节 CANopen CiA 301 <code>TimeOfDay</code> 参数（例如假期开始/结束时间 <code>parZoneStartTimeHoliday</code>、<code>parZoneEndTimeHoliday</code>、<code>DP170</code>、<code>DP180</code>，临时模式切换结束时间 <code>0x3423:01</code> 以及设备时钟 <code>AP050</code>）显示为 Home Assistant 原生日期时间选择器。添加 <code>time: - platform: homeassistant</code> 以使 ESPHome 与本地时区保持一致。",
   "cfg_button_title": "9. 按需发现（<code>button</code> &amp; <code>bdr_ble.discover</code> 动作）",
   "cfg_button_desc": "按需触发 CAN 总线节点扫描（<code>0x1F85:00</code> + <code>0x2001:02</code>）并为每个检测到的节点输出 <code>BDR_SNAPSHOT:</code> / <code>BDR_SNAPSHOT[N&lt;id&gt;]:</code> 日志，避免每次 BLE 重连都转储快照。可配置为 <code>button</code> 实体，或在任意 ESPHome 自动化中通过 <code>bdr_ble.discover</code> 调用：",
   "sec_faq_title": "常见问题 (FAQ)",

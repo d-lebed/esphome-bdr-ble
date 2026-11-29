@@ -1030,8 +1030,8 @@ button:
         sub_index: 1
         name: "Activity 1 Name"</code></pre>
 
-        <h3>8. Writable Date &amp; Time Parameters (<code>datetime</code> &amp; <code>bdr_ble.clear_datetime</code> Action)</h3>
-        <p>
+        <h3 data-i18n="cfg_datetime_title">8. Writable Date &amp; Time Parameters (<code>datetime</code> &amp; <code>bdr_ble.clear_datetime</code> Action)</h3>
+        <p data-i18n="cfg_datetime_desc">
           Exposes writable 6-byte CANopen CiA 301 <code>TimeOfDay</code> parameters (such as holiday start/end timestamps <code>parZoneStartTimeHoliday</code>, <code>parZoneEndTimeHoliday</code>, <code>DP170</code>, <code>DP180</code>, temporary mode-change end time <code>0x3423:01</code>, and appliance clock <code>AP050</code>) as native Home Assistant calendar date &amp; time pickers. Add <code>time: - platform: homeassistant</code> so ESPHome aligns the picker with your local timezone.
         </p>
         <pre><code>time:

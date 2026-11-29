@@ -8,9 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **Cross-Interval Poll Coalescing & Phase-Locked Scheduling:**
+  - Poll groups now advance on a drift-free, wraparound-safe phase-locked grid (`advance_poll_cycle_anchor`) with a bounded early-coalescing lead window (`min(10% of interval, 1 s)`).
+  - When multiple intervals coincide (e.g. `10s + 30s` every 30 s, or `10s + 30s + 60s` every 60 s), their due datapoints are packed together into shared `GetListRequest` batches up to `batch_size` and the RX byte budget, cutting BLE round-trips while keeping priority writes and `single_read_only` fallbacks intact.
 - **Configurable & Auto-Scaled `GetList` Batch Size (`batch_size:` Hub Option):**
   - Added optional `batch_size:` on `bdr_ble:` accepting `auto` (default) or an integer `1..100` (`1` forces sequential single-read `0x00` polling).
-  - In `auto` mode, `bdr_ble` automatically selects a BLE-safe batch size based on the largest configured poll group (`≤ 24 → 16`, `25..64 → 32`, `65..128 → 48`, `> 128 → 64`), scales the estimated response byte budget proportionally (`15 B/item`, clamped to `240..1518 B`), pre-allocates `tx_frame_buf_` accordingly, and scales the `GetList` timeout above 32 items (`4 s + 60 ms` per extra item).
+  - In `auto` mode, `bdr_ble` automatically selects a BLE-safe batch size based on total configured datapoints (`≤ 24 → 16`, `25..64 → 32`, `65..128 → 48`, `> 128 → 64`), scales the estimated response byte budget proportionally (`15 B/item`, clamped to `240..1518 B`), pre-allocates `tx_frame_buf_` accordingly, and scales the `GetList` timeout above 32 items (`4 s + 60 ms` per extra item).
 
 ### Changed
 - **ESP32 Heap Hardening for Large `0x502B` Scans & High Entity Counts:**

@@ -89,6 +89,8 @@ struct DatapointRegistration {
 struct PollGroup {
   uint32_t interval_ms{30000};
   uint32_t last_cycle_start_ms{0};
+  bool in_sweep{false};
+  size_t sweep_cursor{0};
   std::vector<DatapointRegistration> items;
 };
 
@@ -132,8 +134,11 @@ class BdrDatapointRegistry {
   /// Clear and release any collected 0x502B snapshot buffers
   void clear_discovered_snapshots();
 
-  /// Reset poll cycle timestamps when entering STATE_READY
+  /// Reset poll cycle timestamps and active sweep cursors when entering STATE_READY
   void reset_poll_timers();
+
+  /// Clear in-progress sweep flags/cursors without resetting cycle timestamps
+  void clear_active_sweeps();
 
   /// Reset last_cycle_start_ms = 0 for any group containing `node_id` so it is re-polled immediately
   void trigger_immediate_repoll_for_node(uint8_t node_id);

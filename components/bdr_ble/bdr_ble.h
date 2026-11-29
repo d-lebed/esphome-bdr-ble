@@ -232,7 +232,7 @@ class BdrBleComponent : public Component, public ble_client::BLEClientNode {
   bool send_read_param_(uint8_t node_id, uint16_t index, uint8_t sub_index);
   bool send_write_param_(uint8_t node_id, uint16_t index, uint8_t sub_index,
                          const uint8_t *data, size_t data_len);
-  bool send_get_list_batch_(const PollGroup &grp, const uint16_t *item_indices,
+  bool send_get_list_batch_(const DatapointRegistration *const *items,
                             size_t count);
 
   void handle_notify_(uint16_t handle, const uint8_t *data, uint16_t len);
@@ -309,8 +309,7 @@ class BdrBleComponent : public Component, public ble_client::BLEClientNode {
   bool pending_rub_reauth_{false};
   uint8_t pending_rub_auth_req_[16]{};
   ActiveRequest active_req_;
-  int active_group_idx_{-1};
-  size_t active_item_idx_{0};
+  bool sweep_active_{false};
   uint8_t get_list_stage_{0};  // 0=initial v2.00 try, 1=retry v2.00 once, 2=confirmed, 3=fallback to single 0x00
   uint16_t negotiated_mtu_{23};
 

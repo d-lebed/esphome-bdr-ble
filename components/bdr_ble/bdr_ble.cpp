@@ -10,16 +10,14 @@
 namespace esphome::bdr_ble {
 
 void BdrBleComponent::setup() {
-  size_t max_group_items = 0;
+  size_t total_items = 0;
   for (const auto &grp : this->registry_.groups()) {
-    if (grp.items.size() > max_group_items) {
-      max_group_items = grp.items.size();
-    }
+    total_items += grp.items.size();
   }
   this->effective_batch_size_ =
       (this->configured_batch_size_ > 0)
           ? this->configured_batch_size_
-          : compute_auto_batch_size(max_group_items);
+          : compute_auto_batch_size(total_items);
   this->effective_max_rx_bytes_ =
       compute_get_list_response_budget(this->effective_batch_size_);
   const size_t tx_reserve =
@@ -27,8 +25,8 @@ void BdrBleComponent::setup() {
   this->transport_.reserve_buffers(tx_reserve);
   this->registry_.reserve();
   ESP_LOGI(TAG,
-           "BDR Thermea BLE component initialized (%zu poll groups, batch_size=%u [%s])",
-           this->registry_.groups().size(),
+           "BDR Thermea BLE component initialized (%zu poll groups, %zu datapoints, batch_size=%u [%s])",
+           this->registry_.groups().size(), total_items,
            static_cast<unsigned>(this->effective_batch_size_),
            (this->configured_batch_size_ == 0) ? "auto" : "manual");
 }
@@ -138,8 +136,8 @@ void BdrBleComponent::build_configured_snapshot_nodes_() {
 
 void BdrBleComponent::begin_snapshot_scan_(bool discovery) {
   this->reset_active_transaction_();
-  this->active_group_idx_ = -1;
-  this->active_item_idx_ = 0;
+  this->sweep_active_ = false;
+  this->registry_.clear_active_sweeps();
   this->discovery_mode_ = discovery;
   this->snapshot_node_cursor_ = 0;
   this->snapshot_phase_ = SNAP_READ_STRUCT_VER;
@@ -310,8 +308,8 @@ void BdrBleComponent::advance_snapshot_step_(bool skip_remaining_for_node) {
 
 void BdrBleComponent::reset_session_state_(bool clear_writes) {
   this->reset_active_transaction_();
-  this->active_group_idx_ = -1;
-  this->active_item_idx_ = 0;
+  this->sweep_active_ = false;
+  this->registry_.clear_active_sweeps();
   this->cccd_substate_ = CCCD_IDLE;
   this->cccd_manual_write_sent_ = false;
   this->cccd_step_ = 0;
@@ -792,11 +790,9 @@ bool BdrBleComponent::send_write_param_(uint8_t node_id, uint16_t index,
   return this->send_direct_channel_(req, 10 + data_len);
 }
 
-bool BdrBleComponent::send_get_list_batch_(const PollGroup &grp,
-                                           const uint16_t *item_indices,
-                                           size_t count) {
-  if (item_indices == nullptr || count == 0 ||
-      count > GET_LIST_PROTOCOL_MAX_ITEMS) {
+bool BdrBleComponent::send_get_list_batch_(
+    const DatapointRegistration *const *items, size_t count) {
+  if (items == nullptr || count == 0 || count > GET_LIST_PROTOCOL_MAX_ITEMS) {
     return false;
   }
   uint8_t req[7 + GET_LIST_PROTOCOL_MAX_ITEMS * 5];
@@ -809,7 +805,7 @@ bool BdrBleComponent::send_get_list_batch_(const PollGroup &grp,
   req[6] = static_cast<uint8_t>(count);
 
   for (size_t i = 0; i < count; i++) {
-    const auto &dp = grp.items[item_indices[i]];
+    const auto &dp = *items[i];
     size_t off = 7 + i * 5;
     req[off + 0] = 0x00;
     req[off + 1] = dp.node_id;
@@ -891,8 +887,8 @@ void BdrBleComponent::start_unlock_sequence_() {
 
 void BdrBleComponent::start_rub_auth_(const char *status_msg) {
   this->reset_active_transaction_();
-  this->active_group_idx_ = -1;
-  this->active_item_idx_ = 0;
+  this->sweep_active_ = false;
+  this->registry_.clear_active_sweeps();
   this->pending_readback_ = {};
   this->pending_rub_auth_tx_ = false;
   this->pending_rub_reauth_ = false;
@@ -2086,7 +2082,7 @@ void BdrBleComponent::loop() {
         }
         this->publish_status_("Ready");
         this->state_ = STATE_READY;
-        this->active_group_idx_ = -1;
+        this->sweep_active_ = false;
         this->active_req_ = {};
         this->consecutive_timeouts_ = 0;
         this->tx_stall_count_ = 0;
@@ -2200,16 +2196,19 @@ void BdrBleComponent::loop() {
       }
 
       if (timed_out.kind == RequestKind::GET_LIST) {
-        if (this->active_group_idx_ >= 0 && this->get_list_stage_ < 2) {
+        if (this->sweep_active_ && this->get_list_stage_ < 2) {
           this->get_list_stage_++;
+          for (auto &grp : this->registry_.groups()) {
+            if (grp.in_sweep) {
+              grp.sweep_cursor = 0;
+            }
+          }
           if (this->get_list_stage_ == 1) {
             ESP_LOGW(TAG, "GetListRequest (v2.00) timed out; retrying once");
-            this->active_item_idx_ = 0;
           } else {
             ESP_LOGI(TAG,
                      "GetListRequest not supported over DirectChannel; using sequential single-read polling");
             this->get_list_stage_ = 3;
-            this->active_item_idx_ = 0;
           }
         } else {
           ESP_LOGW(TAG, "GetListRequest (%u items) timed out",
@@ -2263,12 +2262,12 @@ void BdrBleComponent::loop() {
 
     auto &groups = this->registry_.groups();
 
-    // If no group is currently bursting, select the most overdue group
-    if (this->active_group_idx_ < 0 && !groups.empty()) {
-      int best_group = -1;
-      uint32_t max_overdue = 0;
-      for (size_t g = 0; g < groups.size(); g++) {
-        auto &grp = groups[g];
+    // If no sweep is currently active, check if any poll group is strictly due.
+    // Once triggered, coalesce every other group that is due or within its lead
+    // window into the same sweep on a drift-free phase-locked grid.
+    if (!this->sweep_active_ && !groups.empty()) {
+      bool any_strictly_due = false;
+      for (const auto &grp : groups) {
         bool has_supported = false;
         for (const auto &dp : grp.items) {
           if (!dp.unsupported) {
@@ -2279,62 +2278,95 @@ void BdrBleComponent::loop() {
         if (!has_supported) {
           continue;
         }
-        if (grp.last_cycle_start_ms == 0) {
-          best_group = static_cast<int>(g);
+        if (is_poll_group_due(grp.last_cycle_start_ms, grp.interval_ms, now)) {
+          any_strictly_due = true;
           break;
         }
-        uint32_t elapsed = now - grp.last_cycle_start_ms;
-        if (elapsed >= grp.interval_ms) {
-          uint32_t overdue = elapsed - grp.interval_ms;
-          if (best_group < 0 || overdue > max_overdue) {
-            best_group = static_cast<int>(g);
-            max_overdue = overdue;
+      }
+
+      if (any_strictly_due) {
+        for (auto &grp : groups) {
+          bool has_supported = false;
+          for (const auto &dp : grp.items) {
+            if (!dp.unsupported) {
+              has_supported = true;
+              break;
+            }
+          }
+          if (has_supported &&
+              is_poll_group_coalesceable(grp.last_cycle_start_ms,
+                                         grp.interval_ms, now)) {
+            grp.in_sweep = true;
+            grp.sweep_cursor = 0;
+            grp.last_cycle_start_ms = advance_poll_cycle_anchor(
+                grp.last_cycle_start_ms, grp.interval_ms, now);
+            this->sweep_active_ = true;
+          } else {
+            grp.in_sweep = false;
+            grp.sweep_cursor = 0;
           }
         }
-      }
-      if (best_group >= 0) {
-        this->active_group_idx_ = best_group;
-        this->active_item_idx_ = 0;
-        groups[best_group].last_cycle_start_ms = (now == 0) ? 1 : now;
       }
     }
 
-    // Execute byte-budgeted GetListRequest or sequential read for the active group
-    if (this->active_group_idx_ >= 0 &&
-        this->active_req_.kind == RequestKind::NONE && !channel_busy &&
-        (now - this->last_action_ms_ >= MIN_TX_INTERVAL_MS)) {
-      auto &grp = groups[this->active_group_idx_];
-      while (this->active_item_idx_ < grp.items.size() &&
-             grp.items[this->active_item_idx_].unsupported) {
-        this->active_item_idx_++;
-      }
-      if (this->active_item_idx_ < grp.items.size()) {
-        if (this->get_list_stage_ > 2 ||
-            grp.items[this->active_item_idx_].single_read_only) {
-          const auto &dp = grp.items[this->active_item_idx_++];
-          if (this->send_read_param_(dp.node_id, dp.index, dp.sub_index)) {
-            this->active_req_.kind = RequestKind::READ;
-            this->active_req_.node_id = dp.node_id;
-            this->active_req_.index = dp.index;
-            this->active_req_.sub_index = dp.sub_index;
-            this->active_req_.started_ms = now;
-            this->active_req_.last_activity_ms = now;
-          }
-          return;
+    // Execute byte-budgeted cross-group GetListRequest or sequential read for the active sweep
+    if (this->sweep_active_ && this->active_req_.kind == RequestKind::NONE &&
+        !channel_busy && (now - this->last_action_ms_ >= MIN_TX_INTERVAL_MS)) {
+      // Find the next supported item across all groups participating in this sweep
+      PollGroup *first_grp = nullptr;
+      for (auto &grp : groups) {
+        if (!grp.in_sweep) {
+          continue;
         }
+        while (grp.sweep_cursor < grp.items.size() &&
+               grp.items[grp.sweep_cursor].unsupported) {
+          grp.sweep_cursor++;
+        }
+        if (grp.sweep_cursor < grp.items.size()) {
+          first_grp = &grp;
+          break;
+        }
+      }
 
-        // Stack-allocated batch array bounded by effective_batch_size_ and scaled RX byte budget
-        uint16_t batch_indices[GET_LIST_PROTOCOL_MAX_ITEMS];
+      if (first_grp == nullptr) {
+        this->registry_.clear_active_sweeps();
+        this->sweep_active_ = false;
+      } else if (this->get_list_stage_ > 2 ||
+                 this->effective_batch_size_ <= 1 ||
+                 first_grp->items[first_grp->sweep_cursor].single_read_only) {
+        const auto &dp = first_grp->items[first_grp->sweep_cursor++];
+        if (this->send_read_param_(dp.node_id, dp.index, dp.sub_index)) {
+          this->active_req_.kind = RequestKind::READ;
+          this->active_req_.node_id = dp.node_id;
+          this->active_req_.index = dp.index;
+          this->active_req_.sub_index = dp.sub_index;
+          this->active_req_.started_ms = now;
+          this->active_req_.last_activity_ms = now;
+        }
+        return;
+      } else {
+        // Pack due datapoints across all active sweep groups up to effective_batch_size_
+        // and effective_max_rx_bytes_
+        const DatapointRegistration *batch_items[GET_LIST_PROTOCOL_MAX_ITEMS];
         size_t batch_count = 0;
         size_t estimated_rx_bytes = 7;
-        size_t scan_idx = this->active_item_idx_;
-        while (scan_idx < grp.items.size() &&
-               batch_count < this->effective_batch_size_) {
-          const auto &cand = grp.items[scan_idx];
-          if (cand.single_read_only) {
-            break;
+        bool stop_filling = false;
+
+        for (auto &grp : groups) {
+          if (!grp.in_sweep) {
+            continue;
           }
-          if (!cand.unsupported) {
+          while (grp.sweep_cursor < grp.items.size() &&
+                 batch_count < this->effective_batch_size_) {
+            const auto &cand = grp.items[grp.sweep_cursor];
+            if (cand.unsupported) {
+              grp.sweep_cursor++;
+              continue;
+            }
+            if (cand.single_read_only) {
+              stop_filling = true;
+              break;
+            }
             size_t item_wire =
                 (cand.expected_len > 0)
                     ? cand.expected_len
@@ -2342,18 +2374,21 @@ void BdrBleComponent::loop() {
             size_t item_cost = 8 + item_wire;
             if (batch_count > 0 &&
                 estimated_rx_bytes + item_cost > this->effective_max_rx_bytes_) {
+              stop_filling = true;
               break;
             }
-            batch_indices[batch_count++] = static_cast<uint16_t>(scan_idx);
+            batch_items[batch_count++] = &cand;
             estimated_rx_bytes += item_cost;
+            grp.sweep_cursor++;
           }
-          scan_idx++;
+          if (stop_filling || batch_count >= this->effective_batch_size_) {
+            break;
+          }
         }
-        this->active_item_idx_ = scan_idx;
 
         if (batch_count > 1) {
-          const auto &first_dp = grp.items[batch_indices[0]];
-          if (this->send_get_list_batch_(grp, batch_indices, batch_count)) {
+          const auto &first_dp = *batch_items[0];
+          if (this->send_get_list_batch_(batch_items, batch_count)) {
             this->active_req_.kind = RequestKind::GET_LIST;
             this->active_req_.expected_list_count =
                 static_cast<uint8_t>(batch_count);
@@ -2365,7 +2400,7 @@ void BdrBleComponent::loop() {
           }
           return;
         } else if (batch_count == 1) {
-          const auto &dp = grp.items[batch_indices[0]];
+          const auto &dp = *batch_items[0];
           if (this->send_read_param_(dp.node_id, dp.index, dp.sub_index)) {
             this->active_req_.kind = RequestKind::READ;
             this->active_req_.node_id = dp.node_id;
@@ -2375,9 +2410,10 @@ void BdrBleComponent::loop() {
             this->active_req_.last_activity_ms = now;
           }
           return;
+        } else {
+          this->registry_.clear_active_sweeps();
+          this->sweep_active_ = false;
         }
-      } else {
-        this->active_group_idx_ = -1;
       }
     }
   }

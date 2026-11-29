@@ -95,6 +95,7 @@ inline constexpr uint32_t RX_WATCHDOG_MIN_MS = 180000;
 inline constexpr uint32_t DISCONNECT_STALE_TIMEOUT_MS = 90000;
 inline constexpr uint32_t PAIRING_BACKOFF_SECONDS[4] = {90, 180, 300, 600};
 inline constexpr uint32_t MIN_TX_INTERVAL_MS = 60;
+inline constexpr uint32_t POLL_COALESCE_LEAD_MS = 1000;
 inline constexpr size_t MAX_WRITE_QUEUE_SIZE = 16;
 inline constexpr uint8_t MAX_CONSECUTIVE_TIMEOUTS = 10;
 inline constexpr uint8_t MAX_CONSECUTIVE_UNSUPPORTED = 3;
@@ -122,18 +123,68 @@ inline constexpr uint32_t compute_rx_watchdog_ms(uint32_t min_poll_interval_ms) 
 }
 
 /// Automatically select a safe BLE GetList batch size (16..64) based on the
-/// largest poll group's datapoint count.
-inline constexpr uint8_t compute_auto_batch_size(size_t max_group_items) {
-  if (max_group_items <= 24) {
+/// total number of configured datapoints across all poll groups.
+inline constexpr uint8_t compute_auto_batch_size(size_t total_items) {
+  if (total_items <= 24) {
     return 16;
   }
-  if (max_group_items <= 64) {
+  if (total_items <= 64) {
     return 32;
   }
-  if (max_group_items <= 128) {
+  if (total_items <= 128) {
     return 48;
   }
   return 64;
+}
+
+/// Compute the maximum early-coalescing lead window (ms) for a poll group:
+/// up to 10% of the group's interval, capped at POLL_COALESCE_LEAD_MS (1000 ms).
+inline constexpr uint32_t compute_coalesce_lead_ms(uint32_t interval_ms) {
+  uint32_t tenth = interval_ms / 10UL;
+  return (tenth < POLL_COALESCE_LEAD_MS) ? tenth : POLL_COALESCE_LEAD_MS;
+}
+
+/// Return true if a poll group is strictly due at `now_ms` (wraparound-safe).
+inline constexpr bool is_poll_group_due(uint32_t last_anchor_ms,
+                                        uint32_t interval_ms,
+                                        uint32_t now_ms) {
+  if (last_anchor_ms == 0) {
+    return true;
+  }
+  int32_t elapsed = static_cast<int32_t>(now_ms - last_anchor_ms);
+  return elapsed >= 0 && static_cast<uint32_t>(elapsed) >= interval_ms;
+}
+
+/// Return true if a poll group should coalesce into an active sweep starting at `now_ms`
+/// (either already due, or within its early-coalescing lead window).
+inline constexpr bool is_poll_group_coalesceable(uint32_t last_anchor_ms,
+                                                 uint32_t interval_ms,
+                                                 uint32_t now_ms) {
+  if (last_anchor_ms == 0) {
+    return true;
+  }
+  uint32_t lead = compute_coalesce_lead_ms(interval_ms);
+  uint32_t threshold = (interval_ms > lead) ? (interval_ms - lead) : 0;
+  int32_t elapsed = static_cast<int32_t>(now_ms - last_anchor_ms);
+  return elapsed >= 0 && static_cast<uint32_t>(elapsed) >= threshold;
+}
+
+/// Advance a poll group's cycle anchor on a drift-free phase-locked grid so
+/// harmonic intervals (e.g. 10s, 30s, 60s) stay aligned across sweeps.
+inline constexpr uint32_t advance_poll_cycle_anchor(uint32_t last_anchor_ms,
+                                                    uint32_t interval_ms,
+                                                    uint32_t now_ms) {
+  uint32_t fallback = (now_ms == 0) ? 1UL : now_ms;
+  if (last_anchor_ms == 0 || interval_ms == 0) {
+    return fallback;
+  }
+  int32_t elapsed = static_cast<int32_t>(now_ms - last_anchor_ms);
+  if (elapsed >= 0 && interval_ms <= 0x7FFFFFFFUL / 2UL &&
+      static_cast<uint32_t>(elapsed) < interval_ms * 2UL) {
+    uint32_t next = last_anchor_ms + interval_ms;
+    return (next == 0) ? 1UL : next;
+  }
+  return fallback;
 }
 
 /// Scale the estimated GetListResponse byte budget with batch size (15 B/item,

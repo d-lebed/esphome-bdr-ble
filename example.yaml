@@ -31,7 +31,7 @@ bdr_ble:
   pin: !secret strateo_ble_pin
   node_id: 1
   auth_level: 4
-  # batch_size: auto  # Optional: 'auto' (default, scales 16..64 by largest poll group) or 1..100 (1 = single-read)
+  # batch_size: auto  # Optional: 'auto' (default, scales 16..64 by total datapoints) or 1..100 (1 = single-read)
 
 button:
   - platform: bdr_ble

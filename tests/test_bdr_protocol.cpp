@@ -439,6 +439,69 @@ void test_get_list_batch_sizing() {
   assert(compute_get_list_timeout_ms(100) == REQUEST_TIMEOUT_MS + 68UL * 60UL);
 }
 
+void test_poll_coalescing_and_phase_lock() {
+  // Lead window: min(10% of interval, 1000 ms)
+  assert(compute_coalesce_lead_ms(1000) == 100);
+  assert(compute_coalesce_lead_ms(5000) == 500);
+  assert(compute_coalesce_lead_ms(10000) == 1000);
+  assert(compute_coalesce_lead_ms(60000) == 1000);
+
+  // Initial anchor (0) is always due & coalesceable
+  assert(is_poll_group_due(0, 10000, 1000));
+  assert(is_poll_group_coalesceable(0, 60000, 1000));
+
+  // Early coalescing within 1000 ms lead window for 60s group
+  assert(!is_poll_group_due(1000, 60000, 60500));
+  assert(is_poll_group_coalesceable(1000, 60000, 60500));
+  assert(!is_poll_group_coalesceable(1000, 60000, 59999));
+
+  // Advance anchor on early coalescing -> next anchor is 500 ms in the future;
+  // must NOT underflow or appear due immediately afterwards!
+  uint32_t next_anchor = advance_poll_cycle_anchor(1000, 60000, 60500);
+  assert(next_anchor == 61000);
+  assert(!is_poll_group_due(next_anchor, 60000, 60600));
+  assert(!is_poll_group_coalesceable(next_anchor, 60000, 60600));
+
+  // Stale (>2 periods behind) re-anchors cleanly to now
+  assert(advance_poll_cycle_anchor(1000, 10000, 30000) == 30000);
+
+  // 32-bit millis() wraparound safety
+  uint32_t near_wrap = 0xFFFFFF00U;
+  uint32_t before_due = static_cast<uint32_t>(near_wrap + 9999U);
+  uint32_t at_due = static_cast<uint32_t>(near_wrap + 10000U);
+  uint32_t after_due = static_cast<uint32_t>(near_wrap + 10020U);
+  assert(!is_poll_group_due(near_wrap, 10000, before_due));
+  assert(is_poll_group_due(near_wrap, 10000, at_due));
+  uint32_t wrapped_next =
+      advance_poll_cycle_anchor(near_wrap, 10000, after_due);
+  assert(wrapped_next == at_due);
+  // Exact zero wraparound clamps to 1
+  assert(advance_poll_cycle_anchor(0xFFFFD8F0U, 10000, 0x00000010U) == 1U);
+
+  // Simulate 10s, 30s, 60s groups from t=1000ms through t=61000ms
+  uint32_t a10 = 0, a30 = 0, a60 = 0;
+  auto step = [&](uint32_t now, bool exp10, bool exp30, bool exp60) {
+    bool due = is_poll_group_due(a10, 10000, now) ||
+               is_poll_group_due(a30, 30000, now) ||
+               is_poll_group_due(a60, 60000, now);
+    assert(due);
+    bool c10 = is_poll_group_coalesceable(a10, 10000, now);
+    bool c30 = is_poll_group_coalesceable(a30, 30000, now);
+    bool c60 = is_poll_group_coalesceable(a60, 60000, now);
+    assert(c10 == exp10 && c30 == exp30 && c60 == exp60);
+    if (c10) a10 = advance_poll_cycle_anchor(a10, 10000, now);
+    if (c30) a30 = advance_poll_cycle_anchor(a30, 30000, now);
+    if (c60) a60 = advance_poll_cycle_anchor(a60, 60000, now);
+  };
+  step(1000, true, true, true);     // t=0s:  10s + 30s + 60s
+  step(11040, true, false, false);  // t=10s (+40ms jitter): 10s
+  step(21020, true, false, false);  // t=20s (+20ms jitter): 10s
+  step(31050, true, true, false);   // t=30s: 10s + 30s coalesced!
+  step(41010, true, false, false);  // t=40s: 10s
+  step(51030, true, false, false);  // t=50s: 10s
+  step(61025, true, true, true);    // t=60s: 10s + 30s + 60s coalesced!
+}
+
 }  // namespace
 
 int main() {
@@ -453,6 +516,7 @@ int main() {
   test_rx_watchdog_calculation();
   test_known_supported_datapoint_guard();
   test_get_list_batch_sizing();
+  test_poll_coalescing_and_phase_lock();
   std::printf("All bdr_protocol & bdr_transport unit tests passed!\n");
   return 0;
 }

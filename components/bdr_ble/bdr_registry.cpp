@@ -292,6 +292,15 @@ void BdrDatapointRegistry::clear_discovered_snapshots() {
 void BdrDatapointRegistry::reset_poll_timers() {
   for (auto &grp : this->poll_groups_) {
     grp.last_cycle_start_ms = 0;
+    grp.in_sweep = false;
+    grp.sweep_cursor = 0;
+  }
+}
+
+void BdrDatapointRegistry::clear_active_sweeps() {
+  for (auto &grp : this->poll_groups_) {
+    grp.in_sweep = false;
+    grp.sweep_cursor = 0;
   }
 }
 

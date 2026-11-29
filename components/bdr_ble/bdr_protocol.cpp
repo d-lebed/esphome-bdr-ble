@@ -74,7 +74,7 @@ bool check_unsigned_bounds(uint32_t val, bool has_bounds, uint32_t raw_min,
 
 bool check_signed_bounds(int32_t val, bool has_bounds, uint32_t raw_min,
                          uint32_t raw_max) {
-  if (!has_bounds || raw_min == 0xFFFFFFFFUL || raw_max == 0xFFFFFFFFUL) {
+  if (!has_bounds || (raw_min == 0xFFFFFFFFUL && raw_max == 0xFFFFFFFFUL)) {
     return true;
   }
   int32_t s_min = static_cast<int32_t>(raw_min);
@@ -86,6 +86,38 @@ bool check_signed_bounds(int32_t val, bool has_bounds, uint32_t raw_min,
 }
 
 }  // namespace
+
+const char *lookup_enum_label(const EnumEntry *table, size_t len,
+                              int32_t raw_val) {
+  if (table == nullptr || len == 0 || raw_val < 0 || raw_val > 0xFFFF) {
+    return nullptr;
+  }
+  uint16_t target = static_cast<uint16_t>(raw_val);
+  for (size_t i = 0; i < len; i++) {
+    if (table[i].value == target) {
+      return table[i].label;
+    }
+  }
+  return nullptr;
+}
+
+bool is_boolean_enum_table(const EnumEntry *table, size_t len) {
+  if (table == nullptr || len == 0) {
+    return false;
+  }
+  bool has_zero = false;
+  bool has_one = false;
+  for (size_t i = 0; i < len; i++) {
+    if (table[i].value == 0) {
+      has_zero = true;
+    } else if (table[i].value == 1) {
+      has_one = true;
+    } else {
+      return false;
+    }
+  }
+  return has_zero && has_one;
+}
 
 bool decode_numeric_datapoint(BdrDataType data_type, float scale,
                               const uint8_t *data, size_t data_len,

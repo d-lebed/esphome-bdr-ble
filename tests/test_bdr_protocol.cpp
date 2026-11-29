@@ -115,6 +115,47 @@ void test_numeric_codecs_and_bounds() {
       static_cast<uint32_t>(static_cast<int32_t>(0)),
       static_cast<uint32_t>(static_cast<int32_t>(900))));
 
+  // Signed -1 (0xFFFFFFFF) min/max bounds from 0x502B must be enforced, not skipped
+  assert(!has_descriptor_limits(0xFFFFFFFFUL, 0xFFFFFFFFUL, true));
+  assert(!has_descriptor_limits(0xFFFFFFFFUL, 0xFFFFFFFFUL, false));
+  assert(has_descriptor_limits(static_cast<uint32_t>(static_cast<int32_t>(-20)),
+                               0xFFFFFFFFUL, true));
+  assert(has_descriptor_limits(0xFFFFFFFFUL, 10UL, true));
+  assert(!has_descriptor_limits(0UL, 0xFFFFFFFFUL, false));
+  assert(!has_descriptor_limits(0xFFFFFFFFUL, 10UL, false));
+  assert(has_descriptor_limits(0UL, 10UL, false));
+
+  // I16 range [-20 .. -1]: -10 accepted, -1 accepted, 0 rejected
+  const uint8_t i16_minus_10[2] = {0xF6, 0xFF};
+  const uint8_t i16_minus_1[2] = {0xFF, 0xFF};
+  const uint8_t i16_zero[2] = {0x00, 0x00};
+  const uint32_t raw_m20 = static_cast<uint32_t>(static_cast<int32_t>(-20));
+  const uint32_t raw_m1 = static_cast<uint32_t>(static_cast<int32_t>(-1));
+  assert(decode_numeric_datapoint(BDR_TYPE_I16, 1.0f, i16_minus_10, 2, val,
+                                  raw_enum, 2, true, raw_m20, raw_m1));
+  assert(approx_eq(val, -10.0f));
+  assert(decode_numeric_datapoint(BDR_TYPE_I16, 1.0f, i16_minus_1, 2, val,
+                                  raw_enum, 2, true, raw_m20, raw_m1));
+  assert(approx_eq(val, -1.0f));
+  assert(!decode_numeric_datapoint(BDR_TYPE_I16, 1.0f, i16_zero, 2, val,
+                                   raw_enum, 2, true, raw_m20, raw_m1));
+
+  // I8 range [-1 .. 10]: -1 accepted, 5 accepted, -5 rejected
+  const uint8_t i8_m1[1] = {0xFF};
+  const uint8_t i8_5[1] = {0x05};
+  const uint8_t i8_m5[1] = {0xFB};
+  assert(decode_numeric_datapoint(BDR_TYPE_I8, 1.0f, i8_m1, 1, val, raw_enum, 1,
+                                  true, raw_m1, 10UL));
+  assert(decode_numeric_datapoint(BDR_TYPE_I8, 1.0f, i8_5, 1, val, raw_enum, 1,
+                                  true, raw_m1, 10UL));
+  assert(!decode_numeric_datapoint(BDR_TYPE_I8, 1.0f, i8_m5, 1, val, raw_enum,
+                                   1, true, raw_m1, 10UL));
+
+  // I32 with both min and max = 0xFFFFFFFF (no limits sentinel) accepts any valid value
+  const uint8_t i32_500[4] = {0xF4, 0x01, 0x00, 0x00};
+  assert(decode_numeric_datapoint(BDR_TYPE_I32, 1.0f, i32_500, 4, val, raw_enum,
+                                  4, true, 0xFFFFFFFFUL, 0xFFFFFFFFUL));
+
   // Encode 1-byte and 2-byte enums (HIGH-07)
   std::vector<uint8_t> encoded;
   assert(encode_enum_datapoint(3, 1, encoded));
@@ -502,6 +543,91 @@ void test_poll_coalescing_and_phase_lock() {
   step(61025, true, true, true);    // t=60s: 10s + 30s + 60s coalesced!
 }
 
+void test_boolean_enum_table() {
+  static constexpr EnumEntry kBool01[] = {{0, "Off"}, {1, "On"}};
+  static constexpr EnumEntry kBool10[] = {{1, "On"}, {0, "Off"}};
+  static constexpr EnumEntry kSingleOne[] = {{1, "OnlyOne"}};
+  static constexpr EnumEntry kMulti012[] = {{0, "Off"}, {1, "Heat"}, {2, "Cool"}};
+  static constexpr EnumEntry kWith255[] = {
+      {0, "None"}, {1, "Gas"}, {255, "Unknown"}};
+  static constexpr EnumEntry kZeroTwo[] = {{0, "A"}, {2, "B"}};
+
+  assert(is_boolean_enum_table(kBool01, 2));
+  assert(is_boolean_enum_table(kBool10, 2));
+  assert(!is_boolean_enum_table(kSingleOne, 1));
+  assert(!is_boolean_enum_table(kMulti012, 3));
+  assert(!is_boolean_enum_table(kWith255, 3));
+  assert(!is_boolean_enum_table(kZeroTwo, 2));
+  assert(!is_boolean_enum_table(nullptr, 2));
+  assert(!is_boolean_enum_table(kBool01, 0));
+
+  assert(std::strcmp(lookup_enum_label(kMulti012, 3, 1), "Heat") == 0);
+  assert(lookup_enum_label(kMulti012, 3, 0xFF) == nullptr);
+  assert(std::strcmp(lookup_enum_label(kWith255, 3, 0xFF), "Unknown") == 0);
+}
+
+void test_access_denied_reauth_guard() {
+  // Granted auth level clamps configured level when lower
+  assert(effective_rub_auth_level(4, 0) == 4);
+  assert(effective_rub_auth_level(4, 4) == 4);
+  assert(effective_rub_auth_level(4, 2) == 2);
+  assert(effective_rub_auth_level(2, 4) == 2);
+
+  // First 0x06010000 on known-supported datapoint triggers RUB re-auth
+  assert(should_reauth_on_access_denied(true, 0, 4, 4, false, 0));
+  assert(should_reauth_on_access_denied(false, 2, 4, 4, false, 0));
+  assert(should_reauth_on_access_denied(false, 2, 4, 2, false, 1));
+
+  // Level higher than RUB_ACK granted level does NOT trigger RUB re-auth
+  assert(!should_reauth_on_access_denied(false, 3, 4, 2, false, 0));
+
+  // Repeat 0x06010000 on same datapoint after re-auth is blocked
+  assert(!should_reauth_on_access_denied(false, 2, 4, 4, true, 0));
+  assert(!should_reauth_on_access_denied(true, 2, 4, 4, true, 0));
+
+  // Per-sweep re-auth cap blocks further re-auth storms
+  assert(!should_reauth_on_access_denied(true, 2, 4, 4, false,
+                                         MAX_ACCESS_DENIED_REAUTHS));
+}
+
+void test_matching_get_list_response() {
+  // Valid full response (count == expected == 4)
+  uint8_t resp[17] = {
+      0x02, 0x01, 0x00, 0x00, 0x09, 0x03,  // header
+      0x04,                                 // count = 4
+      0x01, 0x01, 0x50, 0x1E, 0x00, 0x00, 0x00, 0x02,  // item 0: N1 0x501E:00
+      0xE4, 0x00,
+  };
+  assert(is_matching_get_list_response(true, 4, 0x01, 0x501E, 0x00, resp,
+                                       sizeof(resp)));
+
+  // Valid partial response (0 < count < expected)
+  resp[6] = 0x02;
+  assert(is_matching_get_list_response(true, 4, 0x01, 0x501E, 0x00, resp,
+                                       sizeof(resp)));
+  resp[6] = 0x01;
+  assert(is_matching_get_list_response(true, 4, 0x01, 0x501E, 0x00, resp,
+                                       sizeof(resp)));
+
+  // Reject count == 0 and count > expected
+  resp[6] = 0x00;
+  assert(!is_matching_get_list_response(true, 4, 0x01, 0x501E, 0x00, resp,
+                                        sizeof(resp)));
+  resp[6] = 0x05;
+  assert(!is_matching_get_list_response(true, 4, 0x01, 0x501E, 0x00, resp,
+                                        sizeof(resp)));
+
+  // Reject short payload (< 15 bytes), non-GET_LIST active request, or wrong first item
+  resp[6] = 0x02;
+  assert(!is_matching_get_list_response(true, 4, 0x01, 0x501E, 0x00, resp, 14));
+  assert(!is_matching_get_list_response(false, 4, 0x01, 0x501E, 0x00, resp,
+                                        sizeof(resp)));
+  assert(!is_matching_get_list_response(true, 4, 0x01, 0x501F, 0x00, resp,
+                                        sizeof(resp)));
+  assert(!is_matching_get_list_response(true, 4, 0x04, 0x501E, 0x00, resp,
+                                        sizeof(resp)));
+}
+
 }  // namespace
 
 int main() {
@@ -517,6 +643,9 @@ int main() {
   test_known_supported_datapoint_guard();
   test_get_list_batch_sizing();
   test_poll_coalescing_and_phase_lock();
+  test_boolean_enum_table();
+  test_access_denied_reauth_guard();
+  test_matching_get_list_response();
   std::printf("All bdr_protocol & bdr_transport unit tests passed!\n");
   return 0;
 }

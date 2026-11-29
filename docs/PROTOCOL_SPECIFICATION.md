@@ -185,7 +185,7 @@ Once Service 3 is unlocked (when `rubProtocol == "02.01"`):
    - Send 16-byte `payload`:
      `02 01 00 02 02 03 FF 04 <authKey 8B>`.
    - Receive 10-byte `payload`:
-     `02 01 00 02 03 03 <b6> <status_b7> <b8> <b9>` where `status_b7 == 0x04` (`CAN-BUS Authenticated`).
+     `02 01 00 02 03 03 <b6> <granted_level_b7> <b8> <b9>` where `granted_level_b7` (`payload[7]`, `1..5`, or `0x00` if rejected) reports the authorization level granted by the controller (`bdr_ble` clamps its effective session level to `min(auth_level, granted_level_b7)`).
 3. **RUB Parameter Read**:
    - After unlocking, any CANopen datapoint can be queried by sending the 10-byte `payload`:
      `02 01 00 00 00 03 <NodeId> <Index_HI> <Index_LO> <SubIndex>`.
@@ -219,7 +219,7 @@ After desegmenting from `ab9af948-fb86-492d-820d-bdea2dcb7ecf` (handle `20`), ve
   where:
   - **`NodeId = 0x01`** is the main boiler/heat-pump Control Unit (`CU`) on De Dietrich Strateo (`EHC-08`).
   - `payload[10..]` (`<Data...>`) contains the raw datapoint bytes in **Little-Endian** order (`U8`/`I8` = 1 byte, `U16`/`I16` = 2 bytes LE, `U32`/`I32` = 4 bytes LE, `Enum` = 1 or 2 bytes LE, `TimeOfDay` = 6 bytes CiA 301 LE `[uint32_t ms_since_midnight, uint16_t days_since_1984]`).
-  - For 16-bit signed temperatures (`I16`), `0x8000` (`-32768`) indicates sensor not connected / N/A.
+  - Invalid / unplugged sensor sentinels are filtered before publishing: `0xFF` (`U8`), `0x80` / `-128` (`I8`), `0xFFFF` (`U16` and 2-byte `Enum`), `0x8000` / `-32768` (`I16`), `0xFFFFFFFF` (`U32`), and `0x80000000` (`I32`). On 1-byte `Enum` datapoints, `0xFF` is normalized to `1` (`true`) only for strict `{0, 1}` boolean enum tables and rejected as an invalid sentinel on multi-state enums unless `0xFF` is explicitly defined in the enum table.
 - **Error / SDO Abort (`payload[3] == 0x00 && payload[4] == 0x02`)**:
   `02 01 00 00 02 03 <NodeId> <Index_HI> <Index_LO> <SubIndex> <SDO_Abort_Code_LE(4B)>`
 
@@ -290,7 +290,7 @@ To read multiple parameters in a single round-trip (up to ~1412–1518 bytes per
     - `item[4]`: `sub_index` (`uint8`)
 - **`GetListResponse` payload**:
   - `byte[0..5]`: header (`02 01 00 00 09 03`, where `byte[4] = 0x09` is `GetListResponse`)
-  - `byte[6]`: `count` (`uint8` — number of returned items)
+  - `byte[6]`: `count` (`uint8` — number of returned items; gateways may return a partial response with `0 < count <= requested`, in which case `bdr_ble` dispatches the returned items and continues the sweep for the remaining tail items)
   - Starting at `byte[7]`, `count` variable-length items:
     - `elem[0]`: `status` (`0x01` = Read Pos Ack, `0x02` = Read Neg Ack / SDO Abort)
     - `elem[1]`: `node_id` (`0x01`)
@@ -303,7 +303,7 @@ To read multiple parameters in a single round-trip (up to ~1412–1518 bytes per
   - Permanent unsupported SDO abort codes (`0x06020000` Object does not exist, `0x06090011` Sub-index does not exist, `0x06010001` Write-only) mark the datapoint as `unsupported` (`Auto-Skip`).
   - `GetList`-incompatible SDO abort codes (`0x06040043`, `0x06070010`) switch that datapoint to individual `ReadRequest (0x00)` polling (`single_read_only`).
   - Transient CAN bus timeouts (`0x05040000`, `0x08000000`, `0x08000022`, `0x08000024`) keep the datapoint in the `GetList` batch for the next cycle.
-  - If `0x06010000` (`Unsupported access to object`) is returned on a previously working datapoint (or one discovered in `0x502B` at `<= auth_level`), `bdr_ble` automatically re-authenticates the `RUB v2.01` session (`0xFF` broadcast unlock covers all CAN nodes).
+  - If `0x06010000` (`Unsupported access to object`) is returned on a previously working datapoint (or one discovered in `0x502B` at `<= min(auth_level, granted_level)`), `bdr_ble` performs a bounded `RUB v2.01` re-authentication (at most once per datapoint until it succeeds and capped per sweep) before falling back to `single_read_only` / `Auto-Skip`.
 
 ---
 
@@ -325,7 +325,7 @@ Modern CAN-IP / BLE controllers (`EHC-*`, `CU-GH*`, `CU-OH*`, `CU-HW*`, `SCB-*`)
     - `desc[0]`: `uint8_t menu_item`
     - `desc[1]`: `uint8_t data_length`
     - `desc[2..3]`: **`uint16_t index`** (Little-Endian OBD Index, e.g. `0x501E`, `0x5044`)
-    - `desc[4..7]`: `uint32_t min_value` (Little-Endian)
+    - `desc[4..7]`: `uint32_t min_value` (Little-Endian; limits are absent on signed parameters only when both `min_value` and `max_value` equal `0xFFFFFFFF`, allowing signed `-1` bounds)
     - `desc[8..11]`: `uint32_t max_value` (Little-Endian)
     - `desc[12]`: **`uint8_t sub_index`** (OBD SubIndex)
     - `desc[13]`: `uint8_t increment`

@@ -34,12 +34,6 @@ class BdrBleSelect;
 class BdrBleDateTime;
 #endif
 
-/// Flash-backed (.rodata) enum option entry emitted at compile time by obd.py / schema_helpers.py.
-struct EnumEntry {
-  uint16_t value;
-  const char *label;
-};
-
 struct DatapointRegistration {
   uint8_t node_id{0x01};
   uint16_t index{0};
@@ -59,6 +53,7 @@ struct DatapointRegistration {
   bool ever_succeeded{false};
   bool unsupported{false};
   bool single_read_only{false};
+  bool access_reauth_tried{false};
   uint8_t unsupported_strikes{0};
   const EnumEntry *enum_table{nullptr};
   size_t enum_table_len{0};
@@ -192,12 +187,5 @@ class BdrDatapointRegistry {
   size_t snapshot_node_log_idx_{0};
   size_t snapshot_log_cursor_{0};
 };
-
-/// Look up an enum label in a Flash-backed EnumEntry table.
-const char *lookup_enum_label(const EnumEntry *table, size_t len,
-                              int32_t raw_val);
-
-/// Return true if an EnumEntry table represents a boolean {0, 1} enum (has 1, lacks 0xFF).
-bool is_boolean_enum_table(const EnumEntry *table, size_t len);
 
 }  // namespace esphome::bdr_ble

@@ -110,28 +110,6 @@ PollGroup &find_or_create_group(std::vector<PollGroup> &groups,
 
 }  // namespace
 
-const char *lookup_enum_label(const EnumEntry *table, size_t len,
-                              int32_t raw_val) {
-  if (table == nullptr || len == 0 || raw_val < 0 || raw_val > 0xFFFF) {
-    return nullptr;
-  }
-  uint16_t target = static_cast<uint16_t>(raw_val);
-  for (size_t i = 0; i < len; i++) {
-    if (table[i].value == target) {
-      return table[i].label;
-    }
-  }
-  return nullptr;
-}
-
-bool is_boolean_enum_table(const EnumEntry *table, size_t len) {
-  if (table == nullptr || len == 0) {
-    return false;
-  }
-  return lookup_enum_label(table, len, 1) != nullptr &&
-         lookup_enum_label(table, len, 0xFF) == nullptr;
-}
-
 void BdrDatapointRegistry::reserve() {}
 
 DatapointRegistration *BdrDatapointRegistry::find_datapoint(uint8_t node_id,
@@ -276,6 +254,7 @@ void BdrDatapointRegistry::reset_polling_flags() {
     for (auto &dp : grp.items) {
       dp.unsupported = false;
       dp.single_read_only = false;
+      dp.access_reauth_tried = false;
       dp.unsupported_strikes = 0;
     }
   }
@@ -378,10 +357,10 @@ void BdrDatapointRegistry::handle_snapshot_descriptor(uint8_t node_id,
           dp->max_len = dp_len;
         }
       }
-      if (raw_min_u != 0xFFFFFFFFUL && raw_max_u != 0xFFFFFFFFUL) {
-        bool is_signed = (dp->data_type == BDR_TYPE_I8 ||
-                          dp->data_type == BDR_TYPE_I16 ||
-                          dp->data_type == BDR_TYPE_I32);
+      bool is_signed = (dp->data_type == BDR_TYPE_I8 ||
+                        dp->data_type == BDR_TYPE_I16 ||
+                        dp->data_type == BDR_TYPE_I32);
+      if (has_descriptor_limits(raw_min_u, raw_max_u, is_signed)) {
         // Signed 8/16-bit bounds in 0x502B may be zero-extended in the 32-bit slot
         // (e.g. 0x0000F63C for -2500 on Node 4 SCB); always sign-extend by wire width.
         if (dp->data_type == BDR_TYPE_I16) {
@@ -703,15 +682,8 @@ void BdrDatapointRegistry::dispatch_datapoint_value(uint8_t node_id,
     }
   }
 
-  if (valid_numeric) {
-    dp->ever_succeeded = true;
-    dp->unsupported_strikes = 0;
-    if (data_len <= 255) {
-      dp->observed_len = static_cast<uint8_t>(data_len);
-    }
-  }
-
-  // LOW-15: Normalize 0xFF (255) -> 1 uniformly for any {0, 1} boolean enum
+  // Normalize 0xFF (255) -> 1 only for strict {0, 1} boolean enums; reject 1-byte 0xFF
+  // invalid/unplugged sentinels on non-boolean enums that do not explicitly define 0xFF.
   if (valid_numeric && dp->data_type == BDR_TYPE_ENUM && raw_enum_val == 0xFF) {
     bool is_bool_enum = is_boolean_enum_table(dp->enum_table, dp->enum_table_len);
 #ifdef USE_BINARY_SENSOR
@@ -722,6 +694,19 @@ void BdrDatapointRegistry::dispatch_datapoint_value(uint8_t node_id,
     if (is_bool_enum) {
       raw_enum_val = 1;
       numeric_val = 1.0f;
+    } else if (data_len == 1 && dp->enum_table != nullptr &&
+               lookup_enum_label(dp->enum_table, dp->enum_table_len, 0xFF) ==
+                   nullptr) {
+      valid_numeric = false;
+    }
+  }
+
+  if (valid_numeric) {
+    dp->ever_succeeded = true;
+    dp->unsupported_strikes = 0;
+    dp->access_reauth_tried = false;
+    if (data_len <= 255) {
+      dp->observed_len = static_cast<uint8_t>(data_len);
     }
   }
 
@@ -773,6 +758,7 @@ void BdrDatapointRegistry::dispatch_datapoint_value(uint8_t node_id,
     if (decode_visible_string(data, data_len, dp->max_len, str_val)) {
       dp->ever_succeeded = true;
       dp->unsupported_strikes = 0;
+      dp->access_reauth_tried = false;
       for (auto *txt : dp->texts) {
         txt->publish_state(str_val);
       }
@@ -790,6 +776,7 @@ void BdrDatapointRegistry::dispatch_datapoint_value(uint8_t node_id,
     if (decode_time_of_day_parts(data, data_len, dt_val)) {
       dp->ever_succeeded = true;
       dp->unsupported_strikes = 0;
+      dp->access_reauth_tried = false;
       for (auto *dt_ent : dp->datetimes) {
         if (dt_ent != nullptr) {
           dt_ent->apply_boiler_value(dt_val);
@@ -843,6 +830,7 @@ void BdrDatapointRegistry::dispatch_datapoint_value(uint8_t node_id,
     if (valid_text) {
       dp->ever_succeeded = true;
       dp->unsupported_strikes = 0;
+      dp->access_reauth_tried = false;
       for (auto *ts : dp->text_sensors) {
         ts->publish_state(text_val);
       }

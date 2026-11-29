@@ -100,6 +100,15 @@ inline constexpr size_t MAX_WRITE_QUEUE_SIZE = 16;
 inline constexpr uint8_t MAX_CONSECUTIVE_TIMEOUTS = 10;
 inline constexpr uint8_t MAX_CONSECUTIVE_UNSUPPORTED = 3;
 inline constexpr uint8_t MAX_TX_STALLS = 3;
+inline constexpr uint8_t MAX_ACCESS_DENIED_REAUTHS = 2;
+
+/// Compute the effective RUB authorization level granted by the appliance.
+inline constexpr uint8_t effective_rub_auth_level(uint8_t configured_level,
+                                                  uint8_t granted_level) {
+  return (granted_level > 0 && granted_level < configured_level)
+             ? granted_level
+             : configured_level;
+}
 
 /// Returns true if a datapoint is known to exist and be accessible on the appliance
 /// (either previously read successfully or advertised in 0x502B at <= auth_level).
@@ -108,6 +117,53 @@ inline constexpr bool is_known_supported_datapoint(bool ever_succeeded,
                                                    uint8_t auth_level) {
   return ever_succeeded ||
          (discovered_level > 0 && discovered_level <= auth_level);
+}
+
+/// Return true if a 0x06010000 (Unsupported Access) abort should trigger a
+/// mid-session RUB v2.01 re-authentication rather than falling back.
+inline constexpr bool should_reauth_on_access_denied(
+    bool ever_succeeded, uint8_t discovered_level, uint8_t configured_level,
+    uint8_t granted_level, bool dp_reauth_already_tried,
+    uint8_t sweep_reauth_count) {
+  const uint8_t eff_level =
+      effective_rub_auth_level(configured_level, granted_level);
+  return is_known_supported_datapoint(ever_succeeded, discovered_level,
+                                      eff_level) &&
+         !dp_reauth_already_tried &&
+         (sweep_reauth_count < MAX_ACCESS_DENIED_REAUTHS);
+}
+
+/// Return true if a GetListResponse (0x09) payload matches the active GetListRequest,
+/// accepting full and partial responses (0 < count <= expected_count) whose first item
+/// matches the first requested datapoint.
+inline constexpr bool is_matching_get_list_response(
+    bool is_get_list_req, uint8_t expected_count, uint8_t expected_node,
+    uint16_t expected_index, uint8_t expected_sub, const uint8_t *payload,
+    size_t len) {
+  if (!is_get_list_req || payload == nullptr || len < 15) {
+    return false;
+  }
+  uint8_t count = payload[6];
+  if (count == 0 || count > expected_count) {
+    return false;
+  }
+  uint8_t first_node = payload[8];
+  uint16_t first_idx =
+      (static_cast<uint16_t>(payload[9]) << 8) | payload[10];
+  uint8_t first_sub = payload[11];
+  return first_node == expected_node && first_idx == expected_index &&
+         first_sub == expected_sub;
+}
+
+/// Return true if a 0x502B descriptor carries valid min/max limits.
+/// Limits are absent on signed parameters only when BOTH min and max equal 0xFFFFFFFF
+/// (allowing signed -1 = 0xFFFFFFFF on either end of a signed range).
+inline constexpr bool has_descriptor_limits(uint32_t raw_min, uint32_t raw_max,
+                                            bool is_signed) {
+  if (is_signed) {
+    return !(raw_min == 0xFFFFFFFFUL && raw_max == 0xFFFFFFFFUL);
+  }
+  return raw_min != 0xFFFFFFFFUL && raw_max != 0xFFFFFFFFUL;
 }
 
 /// Compute the dynamic RX liveness watchdog timeout (ms) from the shortest active poll interval.
@@ -255,6 +311,20 @@ enum BdrDataType : uint8_t {
   BDR_TYPE_OCTET_STRING = 8,
   BDR_TYPE_TIME_OF_DAY = 9,
 };
+
+/// Flash-backed (.rodata) enum option entry emitted at compile time by obd.py / schema_helpers.py.
+struct EnumEntry {
+  uint16_t value;
+  const char *label;
+};
+
+/// Look up an enum label in a Flash-backed EnumEntry table.
+const char *lookup_enum_label(const EnumEntry *table, size_t len,
+                              int32_t raw_val);
+
+/// Return true if an EnumEntry table represents a strict boolean {0, 1} enum
+/// (contains both 0 and 1, and no other values).
+bool is_boolean_enum_table(const EnumEntry *table, size_t len);
 
 /// Reflected CRC-16 (poly 0xA001, init 0xFFFF) used by BDR DirectChannel frames.
 uint16_t crc16_ccitt(const uint8_t *data, size_t len);

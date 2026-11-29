@@ -274,8 +274,9 @@ void BdrBleComponent::finish_can_node_probe_() {
 void BdrBleComponent::begin_snapshot_descriptors_() {
   this->snapshot_phase_ = SNAP_READ_DESCRIPTORS;
   this->snapshot_sub_retries_ = 0;
+  const uint8_t eff_auth = this->effective_auth_level_();
   for (uint8_t sub = 1; sub <= SNAPSHOT_MAX_SUB_INDEX; sub++) {
-    if (is_snapshot_subindex_for_auth_level(sub, this->auth_level_)) {
+    if (is_snapshot_subindex_for_auth_level(sub, eff_auth)) {
       this->snapshot_sub_idx_ = sub;
       return;
     }
@@ -295,9 +296,10 @@ void BdrBleComponent::advance_snapshot_step_(bool skip_remaining_for_node) {
     this->advance_snapshot_node_();
     return;
   }
+  const uint8_t eff_auth = this->effective_auth_level_();
   for (uint8_t sub = static_cast<uint8_t>(this->snapshot_sub_idx_ + 1);
        sub <= SNAPSHOT_MAX_SUB_INDEX; sub++) {
-    if (is_snapshot_subindex_for_auth_level(sub, this->auth_level_)) {
+    if (is_snapshot_subindex_for_auth_level(sub, eff_auth)) {
       this->snapshot_sub_idx_ = sub;
       this->snapshot_sub_retries_ = 0;
       return;
@@ -316,6 +318,8 @@ void BdrBleComponent::reset_session_state_(bool clear_writes) {
   this->retry_count_ = 0;
   this->consecutive_timeouts_ = 0;
   this->tx_stall_count_ = 0;
+  this->granted_auth_level_ = 0;
+  this->access_denied_reauths_ = 0;
   this->cooldown_until_ms_ = 0;
   this->pending_readback_ = {};
   this->pending_rub_auth_tx_ = false;
@@ -1287,6 +1291,12 @@ void BdrBleComponent::handle_direct_payload_(const uint8_t *payload,
     this->log_rx_hex_("RUB_ACK", payload, static_cast<uint16_t>(len), true);
     uint8_t granted = payload[7];
     if (granted > 0) {
+      this->granted_auth_level_ = granted;
+      if (granted < this->auth_level_) {
+        ESP_LOGW(TAG,
+                 "RUB v2.01 granted lower auth level %u (requested %u)",
+                 granted, this->auth_level_);
+      }
       this->reset_active_transaction_();
       this->pending_rub_auth_tx_ = false;
       this->consecutive_timeouts_ = 0;
@@ -1440,7 +1450,7 @@ void BdrBleComponent::handle_direct_payload_(const uint8_t *payload,
                cat == SdoAbortCategory::GET_LIST_INCOMPATIBLE) {
       this->registry_.mark_datapoint_unsupported(
           node_id, index, sub_index, FUNC_READ_NEG_ACK, abort_code,
-          this->auth_level_);
+          this->effective_auth_level_());
     } else {
       ESP_LOGW(TAG, "Transient SDO read abort on 0x%04X:%02X: 0x%08X (%s)",
                index, sub_index, static_cast<unsigned>(abort_code),
@@ -1539,26 +1549,22 @@ void BdrBleComponent::handle_direct_payload_(const uint8_t *payload,
 
   // CRITICAL-01: Correlate Batch GetListResponse (02 xx 00 00 09 xx <Count> <Items...>) against active_req_
   if (msg_type == MSG_TYPE_SDO && func == FUNC_GET_LIST_RESP && len >= 7) {
-    uint8_t count = payload[6];
-    uint8_t first_node = (len >= 15) ? payload[8] : 0;
-    uint16_t first_idx =
-        (len >= 15)
-            ? ((static_cast<uint16_t>(payload[9]) << 8) | payload[10])
-            : 0;
-    uint8_t first_sub = (len >= 15) ? payload[11] : 0;
-
-    bool matches_active =
-        (this->active_req_.kind == RequestKind::GET_LIST) &&
-        (count == this->active_req_.expected_list_count) &&
-        (count == 0 ||
-         (len >= 15 && first_node == this->active_req_.first_list_node &&
-          first_idx == this->active_req_.first_list_index &&
-          first_sub == this->active_req_.first_list_sub));
+    const uint8_t expected_count = this->active_req_.expected_list_count;
+    bool matches_active = is_matching_get_list_response(
+        this->active_req_.kind == RequestKind::GET_LIST, expected_count,
+        this->active_req_.first_list_node, this->active_req_.first_list_index,
+        this->active_req_.first_list_sub, payload, len);
 
     if (!matches_active) {
+      uint8_t count = payload[6];
+      uint16_t first_idx =
+          (len >= 15)
+              ? ((static_cast<uint16_t>(payload[9]) << 8) | payload[10])
+              : 0;
+      uint8_t first_sub = (len >= 15) ? payload[11] : 0;
       ESP_LOGW(TAG,
-               "Discarding stale/unmatched GetListResponse (count=%u, first=0x%04X:%02X)",
-               count, first_idx, first_sub);
+               "Discarding stale/unmatched GetListResponse (count=%u, expected=%u, first=0x%04X:%02X)",
+               count, expected_count, first_idx, first_sub);
       return;
     }
 
@@ -1567,7 +1573,24 @@ void BdrBleComponent::handle_direct_payload_(const uint8_t *payload,
     this->rub_recovery_attempts_ = 0;
     this->get_list_stage_ = 2;  // Confirmed working!
     this->stale_published_ = false;
-    this->handle_get_list_response_(payload, len);
+    size_t processed = this->handle_get_list_response_(payload, len);
+
+    if (this->state_ == STATE_READY && !this->pending_rub_reauth_ &&
+        this->sweep_active_ && processed > 0 && processed < expected_count) {
+      ESP_LOGI(TAG,
+               "Partial GetListResponse (%zu/%u items); continuing sweep for remaining %zu item(s)",
+               processed, expected_count,
+               static_cast<size_t>(expected_count) - processed);
+      auto &groups = this->registry_.groups();
+      for (size_t k = expected_count; k > processed; k--) {
+        const auto &slot = this->active_list_items_[k - 1];
+        if (slot.group_idx < groups.size() &&
+            groups[slot.group_idx].in_sweep &&
+            slot.item_idx < groups[slot.group_idx].sweep_cursor) {
+          groups[slot.group_idx].sweep_cursor = slot.item_idx;
+        }
+      }
+    }
   }
 }
 
@@ -1676,18 +1699,24 @@ void BdrBleComponent::handle_access_denied_(uint8_t node_id, uint16_t index,
                                             uint8_t status_code,
                                             uint32_t abort_code,
                                             bool from_get_list) {
-  // HIGH-05: If this datapoint previously succeeded or is listed in 0x502B at <= auth_level_,
-  // the boiler's RUB auth session was reset! Re-authenticate RUB instead of disabling it.
-  const auto *dp = this->registry_.find_datapoint(node_id, index, sub_index);
-  bool known_accessible =
-      (dp != nullptr) &&
-      is_known_supported_datapoint(dp->ever_succeeded, dp->discovered_level,
-                                   this->auth_level_);
-  if (known_accessible && this->state_ == STATE_READY) {
+  // HIGH-05: If this datapoint previously succeeded or is listed in 0x502B at <= effective auth level,
+  // re-authenticate RUB once (bounded per datapoint and per sweep) before falling back.
+  const uint8_t eff_auth = this->effective_auth_level_();
+  auto *dp = this->registry_.find_datapoint(node_id, index, sub_index);
+  if (dp != nullptr && this->state_ == STATE_READY &&
+      should_reauth_on_access_denied(
+          dp->ever_succeeded, dp->discovered_level, this->auth_level_,
+          this->granted_auth_level_, dp->access_reauth_tried,
+          this->access_denied_reauths_)) {
+    dp->access_reauth_tried = true;
+    this->access_denied_reauths_++;
     ESP_LOGW(TAG,
-             "Datapoint 0x%04X:%02X returned Unsupported Access (0x06010000) after previously succeeding; "
-             "RUB session reset -> scheduling re-authentication",
-             index, sub_index);
+             "Datapoint 0x%04X:%02X returned Unsupported Access (0x06010000) "
+             "(%s, re-auth %u/%u); scheduling RUB re-authentication",
+             index, sub_index,
+             dp->ever_succeeded ? "previously succeeded" : "in 0x502B",
+             static_cast<unsigned>(this->access_denied_reauths_),
+             static_cast<unsigned>(MAX_ACCESS_DENIED_REAUTHS));
     this->registry_.trigger_immediate_repoll_for_node(node_id);
     this->active_req_ = {};
     this->pending_rub_reauth_ = true;
@@ -1699,18 +1728,19 @@ void BdrBleComponent::handle_access_denied_(uint8_t node_id, uint16_t index,
         node_id, index, sub_index, status_code, abort_code);
   } else {
     this->registry_.mark_datapoint_unsupported(
-        node_id, index, sub_index, status_code, abort_code, this->auth_level_);
+        node_id, index, sub_index, status_code, abort_code, eff_auth);
   }
 }
 
-void BdrBleComponent::handle_get_list_response_(const uint8_t *payload,
-                                                size_t len) {
+size_t BdrBleComponent::handle_get_list_response_(const uint8_t *payload,
+                                                  size_t len) {
   uint8_t count = payload[6];
   char tag[24];
   snprintf(tag, sizeof(tag), "LIST[%u]", count);
   this->log_rx_hex_(
       tag, payload, static_cast<uint16_t>((len > 32) ? 32 : len), false);
   size_t offset = 7;
+  size_t processed = 0;
   for (uint8_t i = 0; i < count && offset + 8 <= len; i++) {
     uint8_t status = payload[offset + 0];
     uint8_t node_id = payload[offset + 1];
@@ -1728,6 +1758,7 @@ void BdrBleComponent::handle_get_list_response_(const uint8_t *payload,
       this->registry_.dispatch_datapoint_value(node_id, index, sub_index,
                                                payload + offset, data_len);
       offset += data_len;
+      processed++;
       continue;
     }
 
@@ -1774,7 +1805,8 @@ void BdrBleComponent::handle_get_list_response_(const uint8_t *payload,
       switch (cat) {
         case SdoAbortCategory::PERMANENT_UNSUPPORTED:
           this->registry_.mark_datapoint_unsupported(
-              node_id, index, sub_index, status, abort_code, this->auth_level_);
+              node_id, index, sub_index, status, abort_code,
+              this->effective_auth_level_());
           break;
 
         case SdoAbortCategory::AUTH_OR_ACCESS_DENIED:
@@ -1783,7 +1815,7 @@ void BdrBleComponent::handle_get_list_response_(const uint8_t *payload,
           // If handle_access_denied_() scheduled RUB re-authentication, stop processing
           // the remaining items in this batch so they are not downgraded to single_read_only.
           if (this->state_ != STATE_READY || this->pending_rub_reauth_) {
-            return;
+            return processed;
           }
           break;
 
@@ -1804,6 +1836,7 @@ void BdrBleComponent::handle_get_list_response_(const uint8_t *payload,
     }
 
     offset += step_len;
+    processed++;
     // Guard against misaligned continuation if next header does not look like a valid item header
     if (i + 1 < count && offset + 8 <= len) {
       uint8_t next_status = payload[offset + 0];
@@ -1816,6 +1849,7 @@ void BdrBleComponent::handle_get_list_response_(const uint8_t *payload,
       }
     }
   }
+  return processed;
 }
 
 void BdrBleComponent::loop() {
@@ -2229,15 +2263,17 @@ void BdrBleComponent::loop() {
     if (this->pending_readback_.pending &&
         this->active_req_.kind == RequestKind::NONE && !channel_busy &&
         (now - this->last_action_ms_ >= MIN_TX_INTERVAL_MS)) {
-      PendingReadback rb = this->pending_readback_;
-      this->pending_readback_ = {};
+      const PendingReadback rb = this->pending_readback_;
       if (this->send_read_param_(rb.node_id, rb.index, rb.sub_index)) {
+        this->pending_readback_ = {};
         this->active_req_.kind = RequestKind::READ;
         this->active_req_.node_id = rb.node_id;
         this->active_req_.index = rb.index;
         this->active_req_.sub_index = rb.sub_index;
         this->active_req_.started_ms = now;
         this->active_req_.last_activity_ms = now;
+      } else {
+        this->last_action_ms_ = now;
       }
       return;
     }
@@ -2246,8 +2282,7 @@ void BdrBleComponent::loop() {
     if (!this->write_queue_.empty() &&
         this->active_req_.kind == RequestKind::NONE && !channel_busy &&
         (now - this->last_action_ms_ >= MIN_TX_INTERVAL_MS)) {
-      PendingWrite pw = this->write_queue_.front();
-      this->write_queue_.pop_front();
+      const PendingWrite &pw = this->write_queue_.front();
       if (this->send_write_param_(pw.node_id, pw.index, pw.sub_index,
                                   pw.data.data(), pw.data.size())) {
         this->active_req_.kind = RequestKind::WRITE;
@@ -2256,6 +2291,9 @@ void BdrBleComponent::loop() {
         this->active_req_.sub_index = pw.sub_index;
         this->active_req_.started_ms = now;
         this->active_req_.last_activity_ms = now;
+        this->write_queue_.pop_front();
+      } else {
+        this->last_action_ms_ = now;
       }
       return;
     }
@@ -2331,36 +2369,43 @@ void BdrBleComponent::loop() {
       if (first_grp == nullptr) {
         this->registry_.clear_active_sweeps();
         this->sweep_active_ = false;
+        this->access_denied_reauths_ = 0;
       } else if (this->get_list_stage_ > 2 ||
                  this->effective_batch_size_ <= 1 ||
                  first_grp->items[first_grp->sweep_cursor].single_read_only) {
-        const auto &dp = first_grp->items[first_grp->sweep_cursor++];
+        const auto &dp = first_grp->items[first_grp->sweep_cursor];
         if (this->send_read_param_(dp.node_id, dp.index, dp.sub_index)) {
+          first_grp->sweep_cursor++;
           this->active_req_.kind = RequestKind::READ;
           this->active_req_.node_id = dp.node_id;
           this->active_req_.index = dp.index;
           this->active_req_.sub_index = dp.sub_index;
           this->active_req_.started_ms = now;
           this->active_req_.last_activity_ms = now;
+        } else {
+          this->last_action_ms_ = now;
         }
         return;
       } else {
         // Pack due datapoints across all active sweep groups up to effective_batch_size_
-        // and effective_max_rx_bytes_
+        // and effective_max_rx_bytes_ without mutating sweep_cursor until TX succeeds
         const DatapointRegistration *batch_items[GET_LIST_PROTOCOL_MAX_ITEMS];
+        BatchItemCursor batch_cursors[GET_LIST_PROTOCOL_MAX_ITEMS];
         size_t batch_count = 0;
         size_t estimated_rx_bytes = 7;
         bool stop_filling = false;
 
-        for (auto &grp : groups) {
+        for (size_t g = 0; g < groups.size(); g++) {
+          auto &grp = groups[g];
           if (!grp.in_sweep) {
             continue;
           }
-          while (grp.sweep_cursor < grp.items.size() &&
+          size_t cur = grp.sweep_cursor;
+          while (cur < grp.items.size() &&
                  batch_count < this->effective_batch_size_) {
-            const auto &cand = grp.items[grp.sweep_cursor];
+            const auto &cand = grp.items[cur];
             if (cand.unsupported) {
-              grp.sweep_cursor++;
+              cur++;
               continue;
             }
             if (cand.single_read_only) {
@@ -2377,9 +2422,12 @@ void BdrBleComponent::loop() {
               stop_filling = true;
               break;
             }
-            batch_items[batch_count++] = &cand;
+            batch_items[batch_count] = &cand;
+            batch_cursors[batch_count] = {static_cast<uint16_t>(g),
+                                          static_cast<uint16_t>(cur)};
+            batch_count++;
             estimated_rx_bytes += item_cost;
-            grp.sweep_cursor++;
+            cur++;
           }
           if (stop_filling || batch_count >= this->effective_batch_size_) {
             break;
@@ -2389,6 +2437,11 @@ void BdrBleComponent::loop() {
         if (batch_count > 1) {
           const auto &first_dp = *batch_items[0];
           if (this->send_get_list_batch_(batch_items, batch_count)) {
+            for (size_t k = 0; k < batch_count; k++) {
+              groups[batch_cursors[k].group_idx].sweep_cursor =
+                  static_cast<size_t>(batch_cursors[k].item_idx) + 1;
+              this->active_list_items_[k] = batch_cursors[k];
+            }
             this->active_req_.kind = RequestKind::GET_LIST;
             this->active_req_.expected_list_count =
                 static_cast<uint8_t>(batch_count);
@@ -2397,22 +2450,29 @@ void BdrBleComponent::loop() {
             this->active_req_.first_list_sub = first_dp.sub_index;
             this->active_req_.started_ms = now;
             this->active_req_.last_activity_ms = now;
+          } else {
+            this->last_action_ms_ = now;
           }
           return;
         } else if (batch_count == 1) {
           const auto &dp = *batch_items[0];
           if (this->send_read_param_(dp.node_id, dp.index, dp.sub_index)) {
+            groups[batch_cursors[0].group_idx].sweep_cursor =
+                static_cast<size_t>(batch_cursors[0].item_idx) + 1;
             this->active_req_.kind = RequestKind::READ;
             this->active_req_.node_id = dp.node_id;
             this->active_req_.index = dp.index;
             this->active_req_.sub_index = dp.sub_index;
             this->active_req_.started_ms = now;
             this->active_req_.last_activity_ms = now;
+          } else {
+            this->last_action_ms_ = now;
           }
           return;
         } else {
           this->registry_.clear_active_sweeps();
           this->sweep_active_ = false;
+          this->access_denied_reauths_ = 0;
         }
       }
     }

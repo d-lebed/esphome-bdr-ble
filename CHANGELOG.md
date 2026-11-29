@@ -22,6 +22,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Logs free heap and largest contiguous block when starting on-demand discovery (and at `DEBUG` level during boot metadata loading).
 
 ### Fixed
+- **Strict `{0, 1}` Boolean Enum Detection & Invalid `0xFF` Sentinel Rejection:**
+  - Tightened `is_boolean_enum_table()` to require an exact `{0, 1}` key set (both `0` and `1` present, no other values) instead of matching any enum containing `1` without `0xFF`, preventing 1-byte `0xFF` invalid/unplugged sentinels on multi-state enums from being rewritten to option `1`.
+  - 1-byte `0xFF` values on non-boolean enums that do not explicitly define `0xFF` are now rejected as invalid readings instead of publishing `255` / `ON`.
+- **Bounded RUB Re-Authentication on `0x06010000` & Granted `RUB_ACK` Level Enforcement:**
+  - Recorded the authorization level actually granted in `RUB_ACK` (`payload[7]`) and clamped effective authorization checks (`0x502B` sub-index filtering, `handle_access_denied_()`, and `mark_datapoint_unsupported()`) to `min(configured, granted)`.
+  - Guarded `0x06010000` (`Unsupported Access`) RUB re-authentication per datapoint (`access_reauth_tried`, cleared on a successful read) and per sweep (`MAX_ACCESS_DENIED_REAUTHS = 2`), preventing unbounded re-authentication loops when a `0x502B`-advertised datapoint repeatedly denies access.
+- **Partial `GetListResponse` Continuation:**
+  - Accepted partial `GetListResponse` (`0x09`) frames with `0 < count <= expected_list_count` and matching first datapoint, dispatching the returned prefix and rewinding active sweep cursors so the next poll tick fetches the remaining tail items.
+- **Commit Write Queue, Readback & Sweep Cursors Only After GATT TX Succeeds:**
+  - Deferred clearing `pending_readback_`, popping `write_queue_`, and advancing `PollGroup::sweep_cursor` until `send_read_param_()`, `send_write_param_()`, or `send_get_list_batch_()` returns `true` (with `MIN_TX_INTERVAL_MS` retry pacing on TX failure), preventing silent loss of writes, readbacks, or poll batches during transient BLE congestion.
+- **Signed `-1` Hardware Bounds in `0x502B` Descriptors:**
+  - Updated `0x502B` descriptor limit detection and `check_signed_bounds()` to treat limits on signed types (`I8`/`I16`/`I32`) as absent only when *both* `min` and `max` equal `0xFFFFFFFF`, preserving valid signed bounds where `min` or `max` is `-1` (`0xFFFFFFFF`).
 - **Prevent Permanent Disabling of Known-Working or `0x502B`-Advertised Datapoints on Transient SDO Aborts:**
   - `BdrDatapointRegistry::mark_datapoint_unsupported()` no longer disables polling (`unsupported = true`) for datapoints that have already succeeded (`ever_succeeded`) or are advertised by the appliance in `0x502B` at `<= auth_level`, preventing transient ODU↔IDU bus glitches from silently killing active sensors (such as `HM009` / `HM012`) mid-session.
   - Unknown datapoints (neither `ever_succeeded` nor present in `0x502B`) now require 3 consecutive permanent-abort strikes (`MAX_CONSECUTIVE_UNSUPPORTED = 3`, reset on any successful read) before Auto-Skip disables them.

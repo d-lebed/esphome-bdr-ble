@@ -74,6 +74,11 @@ struct ActiveRequest {
   uint32_t last_activity_ms{0};
 };
 
+struct BatchItemCursor {
+  uint16_t group_idx{0};
+  uint16_t item_idx{0};
+};
+
 class BdrBleComponent : public Component, public ble_client::BLEClientNode {
  public:
   void setup() override;
@@ -201,6 +206,10 @@ class BdrBleComponent : public Component, public ble_client::BLEClientNode {
   uint8_t resolve_node_id_(uint8_t node_id) const {
     return (node_id == 0xFF) ? this->default_node_id_ : node_id;
   }
+  uint8_t effective_auth_level_() const {
+    return effective_rub_auth_level(this->auth_level_,
+                                    this->granted_auth_level_);
+  }
 
   void reset_session_state_(bool clear_writes);
   void reset_active_transaction_();
@@ -240,7 +249,7 @@ class BdrBleComponent : public Component, public ble_client::BLEClientNode {
   void handle_direct_payload_(const uint8_t *payload, size_t len);
   void handle_single_read_ack_(uint8_t node_id, uint16_t index, uint8_t sub_index,
                                const uint8_t *data, size_t data_len);
-  void handle_get_list_response_(const uint8_t *payload, size_t len);
+  size_t handle_get_list_response_(const uint8_t *payload, size_t len);
   void handle_access_denied_(uint8_t node_id, uint16_t index, uint8_t sub_index,
                              uint8_t status_code, uint32_t abort_code,
                              bool from_get_list);
@@ -250,6 +259,8 @@ class BdrBleComponent : public Component, public ble_client::BLEClientNode {
   bool cccd_manual_write_sent_{false};
   uint8_t default_node_id_{0x01};
   uint8_t auth_level_{4};
+  uint8_t granted_auth_level_{0};
+  uint8_t access_denied_reauths_{0};
   uint8_t configured_batch_size_{0};  // 0 = auto based on largest poll group; 1..100 = manual
   uint8_t effective_batch_size_{GET_LIST_DEFAULT_MAX_ITEMS};
   size_t effective_max_rx_bytes_{GET_LIST_MIN_RESPONSE_BYTES};
@@ -309,6 +320,7 @@ class BdrBleComponent : public Component, public ble_client::BLEClientNode {
   bool pending_rub_reauth_{false};
   uint8_t pending_rub_auth_req_[16]{};
   ActiveRequest active_req_;
+  BatchItemCursor active_list_items_[GET_LIST_PROTOCOL_MAX_ITEMS]{};
   bool sweep_active_{false};
   uint8_t get_list_stage_{0};  // 0=initial v2.00 try, 1=retry v2.00 once, 2=confirmed, 3=fallback to single 0x00
   uint16_t negotiated_mtu_{23};

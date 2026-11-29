@@ -553,36 +553,7 @@
       <a class="nav-item" href="#discovery-workflow" data-i18n="nav_discovery">Discovery Guide</a>
       <a class="nav-item" href="#configuration" data-i18n="nav_config">YAML Reference</a>
       <a class="nav-item" href="#faq" data-i18n="nav_faq">FAQ</a>
-      <select id="lang-select" class="lang-select" aria-label="Language selector" onchange="setPageLang(this.value)">
-        <option value="en">🇬🇧 English</option>
-        <option value="bg">🇧🇬 Български</option>
-        <option value="cs">🇨🇿 Čeština</option>
-        <option value="da">🇩🇰 Dansk</option>
-        <option value="de">🇩🇪 Deutsch</option>
-        <option value="et">🇪🇪 Eesti</option>
-        <option value="el">🇬🇷 Ελληνικά</option>
-        <option value="es">🇪🇸 Español</option>
-        <option value="fr">🇫🇷 Français</option>
-        <option value="hr">🇭🇷 Hrvatski</option>
-        <option value="it">🇮🇹 Italiano</option>
-        <option value="lv">🇱🇻 Latviešu</option>
-        <option value="lt">🇱🇹 Lietuvių</option>
-        <option value="hu">🇭🇺 Magyar</option>
-        <option value="nl">🇳🇱 Nederlands</option>
-        <option value="nb">🇳🇴 Norsk</option>
-        <option value="pl">🇵🇱 Polski</option>
-        <option value="pt">🇵🇹 Português</option>
-        <option value="ro">🇷🇴 Română</option>
-        <option value="ru">🇷🇺 Русский</option>
-        <option value="sk">🇸🇰 Slovenčina</option>
-        <option value="sl">🇸🇮 Slovenščina</option>
-        <option value="sr">🇷🇸 Srpski</option>
-        <option value="fi">🇫🇮 Suomi</option>
-        <option value="sv">🇸🇪 Svenska</option>
-        <option value="tr">🇹🇷 Türkçe</option>
-        <option value="uk">🇺🇦 Українська</option>
-        <option value="zh">🇨🇳 中文</option>
-      </select>
+      <div id="lang-picker"></div>
       <a class="btn btn-primary" href="./configurator.html" data-i18n="nav_configurator">⚡ Open YAML Configurator</a>
       <a class="btn" href="https://github.com/d-lebed/esphome-bdr-ble" target="_blank" rel="noopener">GitHub</a>
       <a class="bmc-link" href="https://www.buymeacoffee.com/lebiadz" target="_blank" rel="noopener" title="Buy Me a Coffee"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy Me A Coffee" /></a>
@@ -1182,6 +1153,7 @@ datetime:
   </footer>
 
   <script src="./i18n/index_i18n.js"></script>
+  <script src="./i18n/lang_picker.js"></script>
   <script>
     const LANG_STORAGE_KEY = "bdr_ble_lang";
     const SUPPORTED_LANGS = [
@@ -1192,6 +1164,9 @@ datetime:
     const EN_ORIGINAL = {};
     let activePageLang = "en";
     const loadingDocsLangs = {};
+    const langPicker = window.initBdrLangPicker
+      ? window.initBdrLangPicker("lang-picker", (lang) => setPageLang(lang))
+      : null;
 
     function normalizeLangCode(raw) {
       const code = (raw || "").toLowerCase().slice(0, 2);
@@ -1251,8 +1226,7 @@ datetime:
       try { localStorage.setItem(LANG_STORAGE_KEY, lang); } catch (_) {}
       document.documentElement.lang = lang;
 
-      const sel = document.getElementById("lang-select");
-      if (sel && sel.value !== lang) sel.value = lang;
+      if (langPicker) langPicker.setValue(lang);
 
       ensureDocsLangLoaded(lang, () => applyPageLang(lang));
     }

@@ -865,6 +865,7 @@
   </style>
   <script src="./obd_catalog.js"></script>
   <script src="./i18n/configurator_ui_i18n.js"></script>
+  <script src="./i18n/lang_picker.js"></script>
 </head>
 <body>
   <header>
@@ -874,36 +875,7 @@
       <span class="save-status" id="save-status" title="Your selection and filters are automatically saved in localStorage">✓ Auto-saved in browser</span>
     </h1>
     <div class="header-actions">
-      <select id="lang-select" class="lang-select" aria-label="Language selector" onchange="setAppLang(this.value)">
-        <option value="en">🇬🇧 English</option>
-        <option value="bg">🇧🇬 Български</option>
-        <option value="cs">🇨🇿 Čeština</option>
-        <option value="da">🇩🇰 Dansk</option>
-        <option value="de">🇩🇪 Deutsch</option>
-        <option value="et">🇪🇪 Eesti</option>
-        <option value="el">🇬🇷 Ελληνικά</option>
-        <option value="es">🇪🇸 Español</option>
-        <option value="fr">🇫🇷 Français</option>
-        <option value="hr">🇭🇷 Hrvatski</option>
-        <option value="it">🇮🇹 Italiano</option>
-        <option value="lv">🇱🇻 Latviešu</option>
-        <option value="lt">🇱🇹 Lietuvių</option>
-        <option value="hu">🇭🇺 Magyar</option>
-        <option value="nl">🇳🇱 Nederlands</option>
-        <option value="nb">🇳🇴 Norsk</option>
-        <option value="pl">🇵🇱 Polski</option>
-        <option value="pt">🇵🇹 Português</option>
-        <option value="ro">🇷🇴 Română</option>
-        <option value="ru">🇷🇺 Русский</option>
-        <option value="sk">🇸🇰 Slovenčina</option>
-        <option value="sl">🇸🇮 Slovenščina</option>
-        <option value="sr">🇷🇸 Srpski</option>
-        <option value="fi">🇫🇮 Suomi</option>
-        <option value="sv">🇸🇪 Svenska</option>
-        <option value="tr">🇹🇷 Türkçe</option>
-        <option value="uk">🇺🇦 Українська</option>
-        <option value="zh">🇨🇳 中文</option>
-      </select>
+      <div id="lang-picker" data-size="sm"></div>
       <a href="./" style="text-decoration:none;"><button type="button" id="ui-btn-docs">← Documentation</button></a>
       <button id="ui-btn-sel-vis" onclick="selectVisible()" title="Add up to 100 currently visible rows to your selection">Select Visible</button>
       <button id="ui-btn-clear" onclick="clearAll()" title="Uncheck all selected datapoints">Clear Selection</button>
@@ -2479,14 +2451,15 @@
       URL.revokeObjectURL(url);
     }
 
+    let langPicker = null;
+
     function setAppLang(lang, skipRender) {
       lang = normalizeLangCode(lang);
       currentLang = lang;
       try { localStorage.setItem(LANG_STORAGE_KEY, lang); } catch (_) {}
       document.documentElement.lang = lang;
 
-      const sel = document.getElementById("lang-select");
-      if (sel && sel.value !== lang) sel.value = lang;
+      if (langPicker) langPicker.setValue(lang);
 
       const t = UI_STRINGS[lang] || UI_STRINGS.en;
       const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
@@ -2597,6 +2570,9 @@
     }
 
     window.addEventListener("DOMContentLoaded", () => {
+      if (window.initBdrLangPicker) {
+        langPicker = window.initBdrLangPicker("lang-picker", (lang) => setAppLang(lang));
+      }
       const params = new URLSearchParams(window.location.search);
       let initLang = params.get("lang");
       if (!initLang) {

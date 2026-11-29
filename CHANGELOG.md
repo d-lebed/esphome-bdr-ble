@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- **Custom Viewport-Aware 28-Language Picker (`docs/i18n/lang_picker.js`):**
+  - Replaced the native `<select>` language dropdown in `docs/index.html` and `docs/configurator.html` with a lightweight custom multi-column popover picker appended to `document.body`, eliminating Safari macOS AppKit emoji lag and browser-window overflow while displaying all 28 languages simultaneously without scrollbars on laptop/desktop screens.
+
 ---
 
 ## [1.8.0] - 2026-11-29

@@ -410,6 +410,35 @@ void test_known_supported_datapoint_guard() {
   assert(MAX_CONSECUTIVE_UNSUPPORTED == 3);
 }
 
+void test_get_list_batch_sizing() {
+  // Auto batch sizing tiers based on largest poll group size
+  assert(compute_auto_batch_size(0) == 16);
+  assert(compute_auto_batch_size(12) == 16);
+  assert(compute_auto_batch_size(24) == 16);
+  assert(compute_auto_batch_size(25) == 32);
+  assert(compute_auto_batch_size(64) == 32);
+  assert(compute_auto_batch_size(65) == 48);
+  assert(compute_auto_batch_size(128) == 48);
+  assert(compute_auto_batch_size(129) == 64);
+  assert(compute_auto_batch_size(250) == 64);
+
+  // Scaled response byte budget (15 B/item, clamped to [240, 1518])
+  assert(compute_get_list_response_budget(1) == 240);
+  assert(compute_get_list_response_budget(16) == 240);
+  assert(compute_get_list_response_budget(32) == 480);
+  assert(compute_get_list_response_budget(48) == 720);
+  assert(compute_get_list_response_budget(64) == 960);
+  assert(compute_get_list_response_budget(100) == 1500);
+  assert(compute_get_list_response_budget(120) ==
+         GET_LIST_PROTOCOL_MAX_RESPONSE_BYTES);
+
+  // GetList timeout scaling
+  assert(compute_get_list_timeout_ms(16) == REQUEST_TIMEOUT_MS);
+  assert(compute_get_list_timeout_ms(32) == REQUEST_TIMEOUT_MS);
+  assert(compute_get_list_timeout_ms(48) == REQUEST_TIMEOUT_MS + 16UL * 60UL);
+  assert(compute_get_list_timeout_ms(100) == REQUEST_TIMEOUT_MS + 68UL * 60UL);
+}
+
 }  // namespace
 
 int main() {
@@ -423,6 +452,7 @@ int main() {
   test_snapshot_auth_level_filtering();
   test_rx_watchdog_calculation();
   test_known_supported_datapoint_guard();
+  test_get_list_batch_sizing();
   std::printf("All bdr_protocol & bdr_transport unit tests passed!\n");
   return 0;
 }

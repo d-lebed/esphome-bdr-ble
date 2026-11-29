@@ -18,6 +18,7 @@ MULTI_CONF = True
 CONF_BDR_BLE_ID = "bdr_ble_id"
 CONF_NODE_ID = "node_id"
 CONF_AUTH_LEVEL = "auth_level"
+CONF_BATCH_SIZE = "batch_size"
 CONF_PIN = "pin"
 CONF_LOG_SNAPSHOT = "log_snapshot"
 CONF_PARAMETER = "parameter"
@@ -30,12 +31,20 @@ BdrBleComponent = bdr_ble_ns.class_(
 )
 DiscoverAction = bdr_ble_ns.class_("DiscoverAction", automation.Action)
 
+
+def _validate_batch_size(value):
+    if isinstance(value, str) and value.strip().lower() == "auto":
+        return 0
+    return cv.int_range(min=1, max=100)(value)
+
+
 CONFIG_SCHEMA = (
     cv.Schema(
         {
             cv.GenerateID(): cv.declare_id(BdrBleComponent),
             cv.Optional(CONF_NODE_ID, default=0x01): cv.int_range(min=0, max=255),
             cv.Optional(CONF_AUTH_LEVEL, default=4): cv.int_range(min=0, max=4),
+            cv.Optional(CONF_BATCH_SIZE, default="auto"): _validate_batch_size,
             cv.Optional(CONF_PIN): cv.int_range(min=0, max=999999),
             cv.Optional(CONF_LOG_SNAPSHOT): cv.boolean,
         }
@@ -73,6 +82,7 @@ async def to_code(config):
     await ble_client.register_ble_node(var, config)
     cg.add(var.set_default_node_id(config[CONF_NODE_ID]))
     cg.add(var.set_auth_level(config[CONF_AUTH_LEVEL]))
+    cg.add(var.set_batch_size(config[CONF_BATCH_SIZE]))
     if CONF_LOG_SNAPSHOT in config:
         _LOGGER.warning(
             "'log_snapshot' is deprecated and no longer dumps BDR_SNAPSHOT on reconnect; "

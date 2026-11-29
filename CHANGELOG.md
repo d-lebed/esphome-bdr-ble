@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- **Configurable & Auto-Scaled `GetList` Batch Size (`batch_size:` Hub Option):**
+  - Added optional `batch_size:` on `bdr_ble:` accepting `auto` (default) or an integer `1..100` (`1` forces sequential single-read `0x00` polling).
+  - In `auto` mode, `bdr_ble` automatically selects a BLE-safe batch size based on the largest configured poll group (`≤ 24 → 16`, `25..64 → 32`, `65..128 → 48`, `> 128 → 64`), scales the estimated response byte budget proportionally (`15 B/item`, clamped to `240..1518 B`), pre-allocates `tx_frame_buf_` accordingly, and scales the `GetList` timeout above 32 items (`4 s + 60 ms` per extra item).
+
 ### Changed
 - **ESP32 Heap Hardening for Large `0x502B` Scans & High Entity Counts:**
   - Pre-allocates `DirectChannelTransport::rx_reassembly_buf_` to its full `MAX_RX_REASSEMBLY_LEN` (4096 B) once during `setup()` so `ESP_GATTC_NOTIFY_EVT` never reallocates when receiving >2 kB `0x502B` blocks under a fragmented heap.

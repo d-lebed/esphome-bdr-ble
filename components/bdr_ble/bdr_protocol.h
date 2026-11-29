@@ -38,8 +38,10 @@ inline constexpr const char *UUID_SVC3_ACK = "e2c47825-6dff-4d79-b74a-5bdc4f4661
 inline constexpr uint8_t DIRECT_CHANNEL_CAN = 0x01;
 inline constexpr uint8_t SEGMENT_FINAL = 0xFF;
 inline constexpr size_t DIRECT_TX_MAX_CHUNK_DATA = 19;  // 1B seq + 19B payload = 20B BLE packet
-inline constexpr size_t GET_LIST_MAX_ITEMS = 16;
-inline constexpr size_t GET_LIST_MAX_RESPONSE_BYTES = 240;
+inline constexpr size_t GET_LIST_PROTOCOL_MAX_ITEMS = 100;
+inline constexpr size_t GET_LIST_PROTOCOL_MAX_RESPONSE_BYTES = 1518;
+inline constexpr size_t GET_LIST_DEFAULT_MAX_ITEMS = 16;
+inline constexpr size_t GET_LIST_MIN_RESPONSE_BYTES = 240;
 
 inline constexpr uint8_t MSG_TYPE_SDO = 0x00;
 inline constexpr uint8_t MSG_TYPE_RUB_AUTH = 0x02;
@@ -117,6 +119,45 @@ inline constexpr uint32_t compute_rx_watchdog_ms(uint32_t min_poll_interval_ms) 
                         ? 3630000UL
                         : (min_poll_interval_ms * 4UL + 30000UL);
   return (scaled < RX_WATCHDOG_MIN_MS) ? RX_WATCHDOG_MIN_MS : scaled;
+}
+
+/// Automatically select a safe BLE GetList batch size (16..64) based on the
+/// largest poll group's datapoint count.
+inline constexpr uint8_t compute_auto_batch_size(size_t max_group_items) {
+  if (max_group_items <= 24) {
+    return 16;
+  }
+  if (max_group_items <= 64) {
+    return 32;
+  }
+  if (max_group_items <= 128) {
+    return 48;
+  }
+  return 64;
+}
+
+/// Scale the estimated GetListResponse byte budget with batch size (15 B/item,
+/// clamped to [GET_LIST_MIN_RESPONSE_BYTES, GET_LIST_PROTOCOL_MAX_RESPONSE_BYTES]).
+inline constexpr size_t compute_get_list_response_budget(uint8_t batch_size) {
+  size_t scaled = static_cast<size_t>(batch_size) * 15U;
+  if (scaled < GET_LIST_MIN_RESPONSE_BYTES) {
+    return GET_LIST_MIN_RESPONSE_BYTES;
+  }
+  if (scaled > GET_LIST_PROTOCOL_MAX_RESPONSE_BYTES) {
+    return GET_LIST_PROTOCOL_MAX_RESPONSE_BYTES;
+  }
+  return scaled;
+}
+
+/// Compute the timeout (ms) for an active GetListRequest of `item_count` items.
+/// Keeps the canonical 4 s timeout up to 32 items and adds 60 ms per extra item
+/// so large batches (48..100 items) have headroom on slower multi-node CAN buses.
+inline constexpr uint32_t compute_get_list_timeout_ms(uint8_t item_count) {
+  if (item_count <= 32) {
+    return REQUEST_TIMEOUT_MS;
+  }
+  return REQUEST_TIMEOUT_MS +
+         static_cast<uint32_t>(item_count - 32) * 60UL;
 }
 
 // Standard CANopen SDO Abort codes

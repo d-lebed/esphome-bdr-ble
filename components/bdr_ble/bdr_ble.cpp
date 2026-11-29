@@ -10,16 +10,44 @@
 namespace esphome::bdr_ble {
 
 void BdrBleComponent::setup() {
-  this->transport_.reserve_buffers();
+  size_t max_group_items = 0;
+  for (const auto &grp : this->registry_.groups()) {
+    if (grp.items.size() > max_group_items) {
+      max_group_items = grp.items.size();
+    }
+  }
+  this->effective_batch_size_ =
+      (this->configured_batch_size_ > 0)
+          ? this->configured_batch_size_
+          : compute_auto_batch_size(max_group_items);
+  this->effective_max_rx_bytes_ =
+      compute_get_list_response_budget(this->effective_batch_size_);
+  const size_t tx_reserve =
+      10U + static_cast<size_t>(this->effective_batch_size_) * 5U;
+  this->transport_.reserve_buffers(tx_reserve);
   this->registry_.reserve();
-  ESP_LOGI(TAG, "BDR Thermea BLE component initialized (%zu poll groups)",
-           this->registry_.groups().size());
+  ESP_LOGI(TAG,
+           "BDR Thermea BLE component initialized (%zu poll groups, batch_size=%u [%s])",
+           this->registry_.groups().size(),
+           static_cast<unsigned>(this->effective_batch_size_),
+           (this->configured_batch_size_ == 0) ? "auto" : "manual");
 }
 
 void BdrBleComponent::dump_config() {
   ESP_LOGCONFIG(TAG, "BDR Thermea BLE Boiler Controller:");
   ESP_LOGCONFIG(TAG, "  Default Node ID: 0x%02X", this->default_node_id_);
   ESP_LOGCONFIG(TAG, "  Auth Level: %u", this->auth_level_);
+  if (this->configured_batch_size_ == 0) {
+    ESP_LOGCONFIG(TAG, "  GetList Batch Size: %u (auto, max_rx=%zu B)",
+                  static_cast<unsigned>(this->effective_batch_size_),
+                  this->effective_max_rx_bytes_);
+  } else if (this->effective_batch_size_ == 1) {
+    ESP_LOGCONFIG(TAG, "  GetList Batch Size: 1 (manual, single-read mode)");
+  } else {
+    ESP_LOGCONFIG(TAG, "  GetList Batch Size: %u (manual, max_rx=%zu B)",
+                  static_cast<unsigned>(this->effective_batch_size_),
+                  this->effective_max_rx_bytes_);
+  }
   this->build_configured_snapshot_nodes_();
   if (!this->active_snapshot_nodes_.empty()) {
     char nbuf[64];
@@ -765,12 +793,13 @@ bool BdrBleComponent::send_write_param_(uint8_t node_id, uint16_t index,
 }
 
 bool BdrBleComponent::send_get_list_batch_(const PollGroup &grp,
-                                           const size_t *item_indices,
+                                           const uint16_t *item_indices,
                                            size_t count) {
-  if (item_indices == nullptr || count == 0 || count > GET_LIST_MAX_ITEMS) {
+  if (item_indices == nullptr || count == 0 ||
+      count > GET_LIST_PROTOCOL_MAX_ITEMS) {
     return false;
   }
-  uint8_t req[7 + GET_LIST_MAX_ITEMS * 5];
+  uint8_t req[7 + GET_LIST_PROTOCOL_MAX_ITEMS * 5];
   req[0] = 0x02;
   req[1] = 0x00;
   req[2] = 0x00;
@@ -2126,9 +2155,13 @@ void BdrBleComponent::loop() {
       return;
     }
 
-    // Check if an active request timed out
+    // Check if an active request timed out (scale timeout for large GetList batches)
+    const uint32_t req_timeout_ms =
+        (this->active_req_.kind == RequestKind::GET_LIST)
+            ? compute_get_list_timeout_ms(this->active_req_.expected_list_count)
+            : REQUEST_TIMEOUT_MS;
     if (this->active_req_.kind != RequestKind::NONE && !channel_busy &&
-        (now - this->active_req_.last_activity_ms >= REQUEST_TIMEOUT_MS)) {
+        (now - this->active_req_.last_activity_ms >= req_timeout_ms)) {
       ActiveRequest timed_out = this->active_req_;
       this->reset_active_transaction_();
       this->cooldown_until_ms_ = now + POST_TIMEOUT_COOLDOWN_MS;
@@ -2290,13 +2323,13 @@ void BdrBleComponent::loop() {
           return;
         }
 
-        // HIGH-06 & MEDIUM-10: Stack-allocated batch array with 240-byte response budget
-        size_t batch_indices[GET_LIST_MAX_ITEMS];
+        // Stack-allocated batch array bounded by effective_batch_size_ and scaled RX byte budget
+        uint16_t batch_indices[GET_LIST_PROTOCOL_MAX_ITEMS];
         size_t batch_count = 0;
         size_t estimated_rx_bytes = 7;
         size_t scan_idx = this->active_item_idx_;
         while (scan_idx < grp.items.size() &&
-               batch_count < GET_LIST_MAX_ITEMS) {
+               batch_count < this->effective_batch_size_) {
           const auto &cand = grp.items[scan_idx];
           if (cand.single_read_only) {
             break;
@@ -2308,10 +2341,10 @@ void BdrBleComponent::loop() {
                     : ((cand.max_len > 0) ? cand.max_len : 4);
             size_t item_cost = 8 + item_wire;
             if (batch_count > 0 &&
-                estimated_rx_bytes + item_cost > GET_LIST_MAX_RESPONSE_BYTES) {
+                estimated_rx_bytes + item_cost > this->effective_max_rx_bytes_) {
               break;
             }
-            batch_indices[batch_count++] = scan_idx;
+            batch_indices[batch_count++] = static_cast<uint16_t>(scan_idx);
             estimated_rx_bytes += item_cost;
           }
           scan_idx++;

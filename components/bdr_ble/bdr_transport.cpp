@@ -4,8 +4,8 @@
 
 namespace esphome::bdr_ble {
 
-void DirectChannelTransport::reserve_buffers() {
-  this->tx_frame_buf_.reserve(128);
+void DirectChannelTransport::reserve_buffers(size_t tx_reserve) {
+  this->tx_frame_buf_.reserve(tx_reserve > 128U ? tx_reserve : 128U);
   // Pre-allocate full RX capacity once during setup() so ESP_GATTC_NOTIFY_EVT never
   // reallocates on large (>2 kB) 0x502B responses under a fragmented ESP32 heap.
   this->rx_reassembly_buf_.reserve(MAX_RX_REASSEMBLY_LEN);

@@ -865,6 +865,7 @@ text_sensor:
   pin: !secret strateo_ble_pin    # Optional: 6-digit BLE pairing passkey (0..999999); omit for GTW-IoT
   node_id: 1                      # Optional: Default CANopen Node ID (default: 1 = main Control Unit)
   auth_level: 3                   # Optional: TEA authorization level 1..4 (default: 4)
+  batch_size: auto                # Optional: 'auto' (scales 16..64 by largest poll group) or 1..100 (1 = single-read)
 
 button:
   - platform: bdr_ble

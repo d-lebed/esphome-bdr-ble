@@ -84,6 +84,12 @@ class BdrBleComponent : public Component, public ble_client::BLEClientNode {
   void set_default_node_id(uint8_t node_id) { this->default_node_id_ = node_id; }
   uint8_t get_default_node_id() const { return this->default_node_id_; }
   void set_auth_level(uint8_t auth_level) { this->auth_level_ = auth_level; }
+  void set_batch_size(uint8_t batch_size) {
+    this->configured_batch_size_ =
+        (batch_size > GET_LIST_PROTOCOL_MAX_ITEMS)
+            ? static_cast<uint8_t>(GET_LIST_PROTOCOL_MAX_ITEMS)
+            : batch_size;
+  }
   void set_pin(uint32_t pin) {
     this->pin_ = pin;
     this->has_pin_ = true;
@@ -226,7 +232,7 @@ class BdrBleComponent : public Component, public ble_client::BLEClientNode {
   bool send_read_param_(uint8_t node_id, uint16_t index, uint8_t sub_index);
   bool send_write_param_(uint8_t node_id, uint16_t index, uint8_t sub_index,
                          const uint8_t *data, size_t data_len);
-  bool send_get_list_batch_(const PollGroup &grp, const size_t *item_indices,
+  bool send_get_list_batch_(const PollGroup &grp, const uint16_t *item_indices,
                             size_t count);
 
   void handle_notify_(uint16_t handle, const uint8_t *data, uint16_t len);
@@ -244,6 +250,9 @@ class BdrBleComponent : public Component, public ble_client::BLEClientNode {
   bool cccd_manual_write_sent_{false};
   uint8_t default_node_id_{0x01};
   uint8_t auth_level_{4};
+  uint8_t configured_batch_size_{0};  // 0 = auto based on largest poll group; 1..100 = manual
+  uint8_t effective_batch_size_{GET_LIST_DEFAULT_MAX_ITEMS};
+  size_t effective_max_rx_bytes_{GET_LIST_MIN_RESPONSE_BYTES};
   uint32_t pin_{0};
   bool has_pin_{false};
   bool pairing_failed_{false};

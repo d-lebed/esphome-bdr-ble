@@ -24,7 +24,7 @@ class DirectChannelTransport {
   static constexpr size_t MAX_RX_REASSEMBLY_LEN = 4096;
   static constexpr uint32_t RX_STALE_TIMEOUT_MS = 1000;
 
-  void reserve_buffers();
+  void reserve_buffers(size_t tx_reserve = 128);
   void reset();
   void reset_tx();
   void reset_rx();

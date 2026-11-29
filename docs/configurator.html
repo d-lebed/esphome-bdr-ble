@@ -171,6 +171,21 @@
       flex-wrap: wrap;
       align-items: center;
     }
+    .filter-selects-row {
+      flex-wrap: nowrap;
+    }
+    .filter-selects-row select {
+      flex: 1 1 0;
+      min-width: 0;
+    }
+    @media (max-width: 640px) {
+      .filter-selects-row {
+        flex-wrap: wrap;
+      }
+      .filter-selects-row select {
+        flex: 1 1 100%;
+      }
+    }
     .filter-group {
       display: flex;
       flex-direction: column;
@@ -514,12 +529,33 @@
     <div class="header-actions">
       <select id="lang-select" class="lang-select" aria-label="Language selector" onchange="setAppLang(this.value)">
         <option value="en">🇬🇧 English</option>
+        <option value="bg">🇧🇬 Български</option>
+        <option value="cs">🇨🇿 Čeština</option>
+        <option value="da">🇩🇰 Dansk</option>
         <option value="de">🇩🇪 Deutsch</option>
-        <option value="fr">🇫🇷 Français</option>
-        <option value="nl">🇳🇱 Nederlands</option>
-        <option value="pl">🇵🇱 Polski</option>
-        <option value="it">🇮🇹 Italiano</option>
+        <option value="et">🇪🇪 Eesti</option>
+        <option value="el">🇬🇷 Ελληνικά</option>
         <option value="es">🇪🇸 Español</option>
+        <option value="fr">🇫🇷 Français</option>
+        <option value="hr">🇭🇷 Hrvatski</option>
+        <option value="it">🇮🇹 Italiano</option>
+        <option value="lv">🇱🇻 Latviešu</option>
+        <option value="lt">🇱🇹 Lietuvių</option>
+        <option value="hu">🇭🇺 Magyar</option>
+        <option value="nl">🇳🇱 Nederlands</option>
+        <option value="nb">🇳🇴 Norsk</option>
+        <option value="pl">🇵🇱 Polski</option>
+        <option value="pt">🇵🇹 Português</option>
+        <option value="ro">🇷🇴 Română</option>
+        <option value="ru">🇷🇺 Русский</option>
+        <option value="sk">🇸🇰 Slovenčina</option>
+        <option value="sl">🇸🇮 Slovenščina</option>
+        <option value="sr">🇷🇸 Srpski</option>
+        <option value="fi">🇫🇮 Suomi</option>
+        <option value="sv">🇸🇪 Svenska</option>
+        <option value="tr">🇹🇷 Türkçe</option>
+        <option value="uk">🇺🇦 Українська</option>
+        <option value="zh">🇨🇳 中文</option>
       </select>
       <a href="./" style="text-decoration:none;"><button type="button" id="ui-btn-docs">← Documentation</button></a>
       <button id="ui-btn-sel-vis" onclick="selectVisible()" title="Add up to 100 currently visible rows to your selection">Select Visible</button>
@@ -569,8 +605,7 @@
           <span id="snapshot-badge" style="display:none; font-size:12px; color:#4ade80; font-weight:600;"></span>
           <button id="snapshot-clear-btn" style="display:none;" onclick="clearSnapshot()">Clear Snapshot</button>
         </div>
-        <div class="filter-row">
-          <input type="text" id="search-input" placeholder="Search by code (AM027, DP070), name (EN/DE/PL), OBD name (varAp...), hex (0x3654), or FG..." oninput="onFilterChange()" />
+        <div class="filter-row filter-selects-row">
           <select id="subsystem-filter" onchange="onFilterChange()">
             <option value="ALL" id="ui-sub-all">All Subsystems</option>
             <option value="AP" id="ui-sub-ap">Appliance / General (AM / AC / AP)</option>
@@ -614,6 +649,9 @@
             <span id="ui-only-coded">Only with menu code (AM/AC/DM/DP...)</span>
           </label>
         </div>
+        <div class="filter-row">
+          <input type="text" id="search-input" placeholder="Search by code (AM027, DP070), name (EN/DE/PL), OBD name (varAp...), hex (0x3654), or FG..." oninput="onFilterChange()" />
+        </div>
         <div class="stats-bar">
           <span id="filter-stats">Showing 0 datapoints</span>
           <span id="ui-stats-hint">Click any row checkbox to add/remove · Click an FG badge to filter by Function Group</span>
@@ -654,6 +692,10 @@
             <input type="checkbox" id="opt-include-names" checked onchange="onYamlOptionChange()" />
             <span id="ui-opt-names">Include <code>name:</code></span>
           </label>
+          <label class="checkbox-label" title="Keep English entity names in generated YAML for clean Home Assistant entity_ids and to avoid non-ASCII hash collisions">
+            <input type="checkbox" id="opt-english-names" onchange="onYamlOptionChange()" />
+            <span id="ui-opt-english-names">Use English <code>name:</code> in YAML</span>
+          </label>
           <label class="checkbox-label">
             <input type="checkbox" id="opt-prefix-code" onchange="onYamlOptionChange()" />
             <span id="ui-opt-prefix">Prefix <code>name:</code> with menu code (<code>AM027 ...</code>)</span>
@@ -686,7 +728,16 @@
 
     const STORAGE_KEY = "bdr_ble_configurator_state_v1";
     const LANG_STORAGE_KEY = "bdr_ble_lang";
-    const SUPPORTED_LANGS = ["en", "de", "fr", "nl", "pl", "it", "es"];
+    const SUPPORTED_LANGS = [
+      "en", "bg", "cs", "da", "de", "el", "es", "et", "fi", "fr", "hr", "hu",
+      "it", "lt", "lv", "nb", "nl", "pl", "pt", "ro", "ru", "sk", "sl", "sr",
+      "sv", "tr", "uk", "zh"
+    ];
+    function normalizeLangCode(raw) {
+      const code = (raw || "").toLowerCase().slice(0, 2);
+      if (code === "no") return "nb";
+      return SUPPORTED_LANGS.includes(code) ? code : "en";
+    }
     const FG_META = CATALOG.function_groups || {};
     const DEVICE_MODELS = CATALOG.device_models || {};
     let currentLang = "en";
@@ -893,6 +944,7 @@
           viewMode: currentViewMode,
           optFull: document.getElementById("opt-full-config").checked,
           optNames: document.getElementById("opt-include-names").checked,
+          optEnglishNames: document.getElementById("opt-english-names").checked,
           optPrefix: document.getElementById("opt-prefix-code").checked,
           optComments: document.getElementById("opt-include-comments").checked,
           optAuthLevel: document.getElementById("opt-auth-level").value
@@ -926,6 +978,7 @@
         if (typeof state.onlyCoded === "boolean") document.getElementById("only-coded").checked = state.onlyCoded;
         if (typeof state.optFull === "boolean") document.getElementById("opt-full-config").checked = state.optFull;
         if (typeof state.optNames === "boolean") document.getElementById("opt-include-names").checked = state.optNames;
+        if (typeof state.optEnglishNames === "boolean") document.getElementById("opt-english-names").checked = state.optEnglishNames;
         if (typeof state.optPrefix === "boolean") document.getElementById("opt-prefix-code").checked = state.optPrefix;
         if (typeof state.optComments === "boolean") document.getElementById("opt-include-comments").checked = state.optComments;
         if (state.optAuthLevel) document.getElementById("opt-auth-level").value = state.optAuthLevel;
@@ -1405,6 +1458,7 @@
       document.getElementById("only-coded").checked = true;
       document.getElementById("opt-full-config").checked = false;
       document.getElementById("opt-include-names").checked = true;
+      document.getElementById("opt-english-names").checked = false;
       document.getElementById("opt-prefix-code").checked = false;
       document.getElementById("opt-include-comments").checked = true;
       document.getElementById("opt-auth-level").value = "AUTO";
@@ -1576,9 +1630,14 @@
       tbody.innerHTML = rowsHtml.join("");
     }
 
-    function formatSensorName(dp, prefixCode) {
-      const loc = getLocalizedDp(dp);
-      const rawTitle = loc.title || dp.baseTitle || dp.cleanLabel || dp.cleanDesc || dp.name;
+    function formatSensorName(dp, prefixCode, useEnglishNames) {
+      let rawTitle;
+      if (useEnglishNames) {
+        rawTitle = dp.baseTitle || dp.cleanLabel || dp.cleanDesc || dp.name;
+      } else {
+        const loc = getLocalizedDp(dp);
+        rawTitle = loc.title || dp.baseTitle || dp.cleanLabel || dp.cleanDesc || dp.name;
+      }
       const title = String(rawTitle || "").replace(/\//g, "\u2044");
       const nodeSuffix = (dp.nodeId && dp.nodeId !== 1) ? (" (Node " + dp.nodeId + ")") : "";
       if (prefixCode && dp.code) {
@@ -1603,6 +1662,7 @@
     function updateYaml() {
       const fullConfig = document.getElementById("opt-full-config").checked;
       const includeNames = document.getElementById("opt-include-names").checked;
+      const useEnglishNames = document.getElementById("opt-english-names").checked;
       const prefixCode = document.getElementById("opt-prefix-code").checked;
       const includeComments = document.getElementById("opt-include-comments").checked;
       const authOpt = document.getElementById("opt-auth-level").value;
@@ -1700,7 +1760,7 @@
           lines.push("        node_id: " + dp.nodeId);
         }
         if (includeNames) {
-          const safeName = formatSensorName(dp, prefixCode).split('"').join('\\"');
+          const safeName = formatSensorName(dp, prefixCode, useEnglishNames).split('"').join('\\"');
           lines.push('        name: "' + safeName + '"');
         }
       }
@@ -1845,7 +1905,7 @@
     }
 
     function setAppLang(lang, skipRender) {
-      if (!SUPPORTED_LANGS.includes(lang)) lang = "en";
+      lang = normalizeLangCode(lang);
       currentLang = lang;
       try { localStorage.setItem(LANG_STORAGE_KEY, lang); } catch (_) {}
       document.documentElement.lang = lang;
@@ -1919,6 +1979,7 @@
       setTxt("ui-btn-download", t.btnDownload);
       setTxt("ui-opt-full", t.optFull);
       setHtml("ui-opt-names", t.optNames);
+      setHtml("ui-opt-english-names", t.optEnglishNames || UI_STRINGS.en.optEnglishNames);
       setHtml("ui-opt-prefix", t.optPrefix);
       setTxt("ui-opt-comments", t.optComments);
       setTxt("ui-auth-auto", t.authAuto);
@@ -1945,8 +2006,7 @@
         try { initLang = localStorage.getItem(LANG_STORAGE_KEY); } catch (_) {}
       }
       if (!initLang) {
-        const nav = (navigator.language || "").toLowerCase().slice(0, 2);
-        initLang = SUPPORTED_LANGS.includes(nav) ? nav : "en";
+        initLang = normalizeLangCode(navigator.language || "");
       }
       setAppLang(initLang, true);
       ensureCatalogLangLoaded(initLang, () => {

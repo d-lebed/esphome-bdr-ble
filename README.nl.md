@@ -6,7 +6,7 @@
 [![License](https://img.shields.io/badge/license-Apache%202.0-blue?style=flat-square)](./LICENSE)
 [![Buy Me a Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-support-FFDD00?style=flat-square&logo=buy-me-a-coffee&logoColor=black)](https://buymeacoffee.com/lebiadz)
 
-🌐 **Taal:** [English](./README.md) | [Deutsch](./README.de.md) | [Français](./README.fr.md) | **Nederlands** | [Polski](./README.pl.md) | [Italiano](./README.it.md) | [Español](./README.es.md)
+🌐 **Taal:** [English](./README.md) | [Deutsch](./README.de.md) | [Français](./README.fr.md) | **Nederlands** | [Polski](./README.pl.md) | [Italiano](./README.it.md) | [Español](./README.es.md) | [Русский](./README.ru.md)
 
 Een **externe ESPHome-component (`bdr_ble`)** voor het uitlezen en aansturen van warmtepompen, CV-ketels en warmtepompboilers van de **BDR Thermea Group** (**Remeha**, **De Dietrich**, **Baxi**, **Brötje**, **Chappée**, **Oertli**) in **Home Assistant** via **Bluetooth Low Energy (BLE)**.
 

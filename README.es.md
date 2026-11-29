@@ -6,7 +6,7 @@
 [![License](https://img.shields.io/badge/license-Apache%202.0-blue?style=flat-square)](./LICENSE)
 [![Buy Me a Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-support-FFDD00?style=flat-square&logo=buy-me-a-coffee&logoColor=black)](https://buymeacoffee.com/lebiadz)
 
-🌐 **Idioma:** [English](./README.md) | [Deutsch](./README.de.md) | [Français](./README.fr.md) | [Nederlands](./README.nl.md) | [Polski](./README.pl.md) | [Italiano](./README.it.md) | **Español**
+🌐 **Idioma:** [English](./README.md) | [Deutsch](./README.de.md) | [Français](./README.fr.md) | [Nederlands](./README.nl.md) | [Polski](./README.pl.md) | [Italiano](./README.it.md) | **Español** | [Русский](./README.ru.md)
 
 Un **componente externo de ESPHome (`bdr_ble`)** para monitorizar y controlar bombas de calor (aerotermia), calderas de condensación y calentadores termodinámicos del grupo **BDR Thermea** (**Baxi**, **De Dietrich**, **Remeha**, **Brötje**, **Chappée**, **Oertli**) en **Home Assistant** mediante **Bluetooth Low Energy (BLE)**.
 

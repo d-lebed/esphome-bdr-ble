@@ -555,12 +555,33 @@
       <a class="nav-item" href="#faq" data-i18n="nav_faq">FAQ</a>
       <select id="lang-select" class="lang-select" aria-label="Language selector" onchange="setPageLang(this.value)">
         <option value="en">🇬🇧 English</option>
+        <option value="bg">🇧🇬 Български</option>
+        <option value="cs">🇨🇿 Čeština</option>
+        <option value="da">🇩🇰 Dansk</option>
         <option value="de">🇩🇪 Deutsch</option>
-        <option value="fr">🇫🇷 Français</option>
-        <option value="nl">🇳🇱 Nederlands</option>
-        <option value="pl">🇵🇱 Polski</option>
-        <option value="it">🇮🇹 Italiano</option>
+        <option value="et">🇪🇪 Eesti</option>
+        <option value="el">🇬🇷 Ελληνικά</option>
         <option value="es">🇪🇸 Español</option>
+        <option value="fr">🇫🇷 Français</option>
+        <option value="hr">🇭🇷 Hrvatski</option>
+        <option value="it">🇮🇹 Italiano</option>
+        <option value="lv">🇱🇻 Latviešu</option>
+        <option value="lt">🇱🇹 Lietuvių</option>
+        <option value="hu">🇭🇺 Magyar</option>
+        <option value="nl">🇳🇱 Nederlands</option>
+        <option value="nb">🇳🇴 Norsk</option>
+        <option value="pl">🇵🇱 Polski</option>
+        <option value="pt">🇵🇹 Português</option>
+        <option value="ro">🇷🇴 Română</option>
+        <option value="ru">🇷🇺 Русский</option>
+        <option value="sk">🇸🇰 Slovenčina</option>
+        <option value="sl">🇸🇮 Slovenščina</option>
+        <option value="sr">🇷🇸 Srpski</option>
+        <option value="fi">🇫🇮 Suomi</option>
+        <option value="sv">🇸🇪 Svenska</option>
+        <option value="tr">🇹🇷 Türkçe</option>
+        <option value="uk">🇺🇦 Українська</option>
+        <option value="zh">🇨🇳 中文</option>
       </select>
       <a class="btn btn-primary" href="./configurator.html" data-i18n="nav_configurator">⚡ Open YAML Configurator</a>
       <a class="btn" href="https://github.com/d-lebed/esphome-bdr-ble" target="_blank" rel="noopener">GitHub</a>
@@ -1163,17 +1184,48 @@ datetime:
   <script src="./i18n/index_i18n.js"></script>
   <script>
     const LANG_STORAGE_KEY = "bdr_ble_lang";
-    const SUPPORTED_LANGS = ["en", "de", "fr", "nl", "pl", "it", "es"];
+    const SUPPORTED_LANGS = [
+      "en", "bg", "cs", "da", "de", "el", "es", "et", "fi", "fr", "hr", "hu",
+      "it", "lt", "lv", "nb", "nl", "pl", "pt", "ro", "ru", "sk", "sl", "sr",
+      "sv", "tr", "uk", "zh"
+    ];
     const EN_ORIGINAL = {};
+    let activePageLang = "en";
+    const loadingDocsLangs = {};
 
-    function setPageLang(lang) {
-      if (!SUPPORTED_LANGS.includes(lang)) lang = "en";
-      try { localStorage.setItem(LANG_STORAGE_KEY, lang); } catch (_) {}
-      document.documentElement.lang = lang;
+    function normalizeLangCode(raw) {
+      const code = (raw || "").toLowerCase().slice(0, 2);
+      if (code === "no") return "nb";
+      return SUPPORTED_LANGS.includes(code) ? code : "en";
+    }
 
-      const sel = document.getElementById("lang-select");
-      if (sel && sel.value !== lang) sel.value = lang;
+    function ensureDocsLangLoaded(lang, callback) {
+      if (lang === "en" || (window.BDR_INDEX_I18N && window.BDR_INDEX_I18N[lang])) {
+        if (callback) callback();
+        return;
+      }
+      if (loadingDocsLangs[lang]) {
+        loadingDocsLangs[lang].push(callback);
+        return;
+      }
+      loadingDocsLangs[lang] = [callback];
+      const script = document.createElement("script");
+      script.src = "./i18n/docs_" + lang + ".js";
+      const finish = () => {
+        const cbs = loadingDocsLangs[lang] || [];
+        delete loadingDocsLangs[lang];
+        cbs.forEach(fn => { if (fn) fn(); });
+      };
+      script.onload = finish;
+      script.onerror = () => {
+        console.warn("Could not load documentation translations for", lang);
+        finish();
+      };
+      document.head.appendChild(script);
+    }
 
+    function applyPageLang(lang) {
+      if (lang !== activePageLang) return;
       const dict = (window.BDR_INDEX_I18N && window.BDR_INDEX_I18N[lang]) || null;
       document.querySelectorAll("[data-i18n]").forEach(el => {
         const key = el.getAttribute("data-i18n");
@@ -1184,11 +1236,25 @@ datetime:
           el.innerHTML = EN_ORIGINAL[key];
         } else if (dict && dict[key]) {
           el.innerHTML = dict[key];
+        } else {
+          el.innerHTML = EN_ORIGINAL[key];
         }
       });
 
       buildAndSyncTocSubmenus();
       updateScrollSpy();
+    }
+
+    function setPageLang(lang) {
+      lang = normalizeLangCode(lang);
+      activePageLang = lang;
+      try { localStorage.setItem(LANG_STORAGE_KEY, lang); } catch (_) {}
+      document.documentElement.lang = lang;
+
+      const sel = document.getElementById("lang-select");
+      if (sel && sel.value !== lang) sel.value = lang;
+
+      ensureDocsLangLoaded(lang, () => applyPageLang(lang));
     }
 
     function buildAndSyncTocSubmenus() {
@@ -1331,8 +1397,7 @@ datetime:
         try { lang = localStorage.getItem(LANG_STORAGE_KEY); } catch (_) {}
       }
       if (!lang) {
-        const nav = (navigator.language || "").toLowerCase().slice(0, 2);
-        lang = SUPPORTED_LANGS.includes(nav) ? nav : "en";
+        lang = normalizeLangCode(navigator.language || "");
       }
       setPageLang(lang);
     })();

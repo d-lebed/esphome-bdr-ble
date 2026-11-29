@@ -6,7 +6,7 @@
 [![License](https://img.shields.io/badge/license-Apache%202.0-blue?style=flat-square)](./LICENSE)
 [![Buy Me a Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-support-FFDD00?style=flat-square&logo=buy-me-a-coffee&logoColor=black)](https://buymeacoffee.com/lebiadz)
 
-🌐 **Sprache:** [English](./README.md) | **Deutsch** | [Français](./README.fr.md) | [Nederlands](./README.nl.md) | [Polski](./README.pl.md) | [Italiano](./README.it.md) | [Español](./README.es.md)
+🌐 **Sprache:** [English](./README.md) | **Deutsch** | [Français](./README.fr.md) | [Nederlands](./README.nl.md) | [Polski](./README.pl.md) | [Italiano](./README.it.md) | [Español](./README.es.md) | [Русский](./README.ru.md)
 
 Eine **externe ESPHome-Komponente (`bdr_ble`)** zur Überwachung und Steuerung von Wärmepumpen, Brennwertkesseln und Warmwasserspeichern der **BDR Thermea Group** (**Brötje**, **Remeha**, **De Dietrich**, **Baxi**, **Oertli**, **Chappée**) in **Home Assistant** über **Bluetooth Low Energy (BLE)**.
 

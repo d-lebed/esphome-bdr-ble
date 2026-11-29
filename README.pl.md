@@ -6,7 +6,7 @@
 [![License](https://img.shields.io/badge/license-Apache%202.0-blue?style=flat-square)](./LICENSE)
 [![Buy Me a Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-support-FFDD00?style=flat-square&logo=buy-me-a-coffee&logoColor=black)](https://buymeacoffee.com/lebiadz)
 
-🌐 **Język:** [English](./README.md) | [Deutsch](./README.de.md) | [Français](./README.fr.md) | [Nederlands](./README.nl.md) | **Polski** | [Italiano](./README.it.md) | [Español](./README.es.md)
+🌐 **Język:** [English](./README.md) | [Deutsch](./README.de.md) | [Français](./README.fr.md) | [Nederlands](./README.nl.md) | **Polski** | [Italiano](./README.it.md) | [Español](./README.es.md) | [Русский](./README.ru.md)
 
 **Zewnętrzny komponent ESPHome (`bdr_ble`)** do monitorowania i sterowania pompami ciepła, kotłami kondensacyjnymi oraz podgrzewaczami c.w.u. grupy **BDR Thermea** (**De Dietrich**, **Baxi**, **Remeha**, **Brötje**, **Chappée**, **Oertli**) w systemie **Home Assistant** przez **Bluetooth Low Energy (BLE)**.
 

@@ -1,5 +1,5 @@
 // Documentation page translations for docs/index.html (DE, FR, NL, PL, IT, ES)
-window.BDR_INDEX_I18N = {
+window.BDR_INDEX_I18N = Object.assign(window.BDR_INDEX_I18N || {}, {
   de: {
     nav_models: "Unterstützte Modelle",
     nav_quickstart: "Schnellstart",
@@ -576,4 +576,4 @@ window.BDR_INDEX_I18N = {
     sec_disc_legal_title: "Descargo de responsabilidad, asunción de riesgos y aviso legal",
     legal_callout: "<strong>LEER DETENIDAMENTE ANTES DE USAR ESTE SOFTWARE:</strong><p style=\"margin: 6px 0 0;\">Las calderas y bombas de calor son equipos térmicos, hidráulicos y eléctricos de alta potencia. Una configuración inadecuada o conexiones no autorizadas pueden causar daños graves y la <strong>pérdida inmediata de la garantía del fabricante y del instalador</strong>.</p>"
   }
-};
+});

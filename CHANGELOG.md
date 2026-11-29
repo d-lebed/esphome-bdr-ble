@@ -8,6 +8,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **Full 28-Language Web Documentation & Configurator Localization + Russian README:**
+  - Exported all 21 remaining localized OBD datapoint, Function Group, and Enum dictionaries (`bg`, `cs`, `da`, `el`, `et`, `fi`, `hr`, `hu`, `lt`, `lv`, `nb`, `pt`, `ro`, `ru`, `sk`, `sl`, `sr`, `sv`, `tr`, `uk`, `zh`) to `docs/i18n/<lang>.js` (bringing total support to all 28 languages) and pretty-printed all 27 catalog JS bundles line-by-line for clean Git diffs.
+  - Added localized interactive configurator UI strings for all 21 new languages in `docs/i18n/configurator_ui_i18n.js`, added a **"Use English `name:` in YAML"** checkbox in `docs/configurator.html` (generating clean English Home Assistant `entity_id`s while keeping the UI and YAML comments in the selected language), improved the filter panel layout (non-wrapping Subsystem/Physical Type/Class dropdown row with a dedicated full-width search bar at the bottom of the filter panel), and wired lazy-loaded documentation translations (`docs/i18n/docs_<lang>.js`) into `docs/index.html` and `docs/configurator.html` with Norwegian `no` → `nb` browser locale auto-detection.
+  - Added [`README.ru.md`](./README.ru.md) (Russian) and updated the language switcher bar across all `README*.md` files.
 - **Cross-Interval Poll Coalescing & Phase-Locked Scheduling:**
   - Poll groups now advance on a drift-free, wraparound-safe phase-locked grid (`advance_poll_cycle_anchor`) with a bounded early-coalescing lead window (`min(10% of interval, 1 s)`).
   - When multiple intervals coincide (e.g. `10s + 30s` every 30 s, or `10s + 30s + 60s` every 60 s), their due datapoints are packed together into shared `GetListRequest` batches up to `batch_size` and the RX byte budget, cutting BLE round-trips while keeping priority writes and `single_read_only` fallbacks intact.

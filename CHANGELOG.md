@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+---
+
+## [1.8.0] - 2026-11-29
+
 ### Added
 - **Full 28-Language Web Documentation & Configurator Localization + Russian README:**
   - Exported all 21 remaining localized OBD datapoint, Function Group, and Enum dictionaries (`bg`, `cs`, `da`, `el`, `et`, `fi`, `hr`, `hu`, `lt`, `lv`, `nb`, `pt`, `ro`, `ru`, `sk`, `sl`, `sr`, `sv`, `tr`, `uk`, `zh`) to `docs/i18n/<lang>.js` (bringing total support to all 28 languages), extracted the base English OBD catalog from inline `docs/configurator.html` into `docs/obd_catalog.js` (cutting `configurator.html` from ~1 MB to ~98 KB), and pretty-printed all catalog JS bundles line-by-line for clean Git diffs.
@@ -282,7 +286,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Comprehensive Protocol Specification (`docs/PROTOCOL_SPECIFICATION.md`):**
   - Complete documentation of the GATT table, TEA cipher variants, `DirectChannel` segmentation, `RUB v2.01` single and batch `GetList` framing, `0x502B` menu descriptor layout.
 
-[Unreleased]: https://github.com/d-lebed/esphome-bdr-ble/compare/v1.7.0...HEAD
+[Unreleased]: https://github.com/d-lebed/esphome-bdr-ble/compare/v1.8.0...HEAD
+[1.8.0]: https://github.com/d-lebed/esphome-bdr-ble/compare/v1.7.0...v1.8.0
 [1.7.0]: https://github.com/d-lebed/esphome-bdr-ble/compare/v1.6.0...v1.7.0
 [1.6.0]: https://github.com/d-lebed/esphome-bdr-ble/compare/v1.5.1...v1.6.0
 [1.5.1]: https://github.com/d-lebed/esphome-bdr-ble/compare/v1.5.0...v1.5.1

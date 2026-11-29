@@ -13,6 +13,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Updated `docs/index.html`, `docs/configurator.html`, localized `README.<lang>.md` links, JSON-LD `url`, and GitHub repository links on localized Pages (`de`, `es`, `fr`, `it`, `nl`, `pl`, `ru` → `README.<lang>.md`) to stay on each language's own URL while preserving `?lang=` bookmark redirects and standalone local `file://` usage.
 
 ### Changed
+- **Fully Responsive Documentation Layout & Mobile Navigation (`docs/index.html`, `docs/i18n/lang_picker.js`):**
+  - Replaced the wrapping multi-row sticky navbar on mobile/tablet (`<= 920px`) with a compact single-row 59 px header (brand + language picker + `☰` hamburger button) and a slide-down mobile navigation drawer with backdrop and `Esc`/link auto-close; hid redundant top section links on `921px..1480px` desktop widths where the sticky left TOC is already visible, eliminating horizontal navbar overflow in long languages.
+  - Fixed mobile horizontal page scrolling by switching the single-column `.layout` grid to `minmax(0, 1fr)`, adding `min-width: 0` and `overflow-x: clip`, wrapping long inline `<code>` tokens (`overflow-wrap: anywhere`), keeping `<pre>` code blocks and `.table-scroll` tables smoothly scrollable inside their containers, and making the mobile Table of Contents collapsible (`41 px` collapsed bar).
 - **Custom Viewport-Aware 28-Language Picker (`docs/i18n/lang_picker.js`):**
   - Replaced the native `<select>` language dropdown in `docs/index.html` and `docs/configurator.html` with a lightweight custom multi-column popover picker appended to `document.body`, eliminating Safari macOS AppKit emoji lag and browser-window overflow while displaying all 28 languages simultaneously without scrollbars on laptop/desktop screens.
 

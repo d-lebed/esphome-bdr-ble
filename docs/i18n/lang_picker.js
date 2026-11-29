@@ -65,6 +65,18 @@
         padding: 5px 10px;
         font-size: 12.5px;
       }
+      @media (max-width: 640px) {
+        .bdr-lang-trigger {
+          padding: 6px 9px;
+          font-size: 12.5px;
+          gap: 5px;
+          max-width: 140px;
+        }
+        .bdr-lang-trigger > span:nth-child(2) {
+          overflow: hidden;
+          text-overflow: ellipsis;
+        }
+      }
       .bdr-lang-trigger:hover,
       .bdr-lang-trigger:focus-visible,
       .bdr-lang-trigger[aria-expanded="true"] {

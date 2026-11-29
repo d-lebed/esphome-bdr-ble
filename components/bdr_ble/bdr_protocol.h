@@ -95,7 +95,17 @@ inline constexpr uint32_t PAIRING_BACKOFF_SECONDS[4] = {90, 180, 300, 600};
 inline constexpr uint32_t MIN_TX_INTERVAL_MS = 60;
 inline constexpr size_t MAX_WRITE_QUEUE_SIZE = 16;
 inline constexpr uint8_t MAX_CONSECUTIVE_TIMEOUTS = 10;
+inline constexpr uint8_t MAX_CONSECUTIVE_UNSUPPORTED = 3;
 inline constexpr uint8_t MAX_TX_STALLS = 3;
+
+/// Returns true if a datapoint is known to exist and be accessible on the appliance
+/// (either previously read successfully or advertised in 0x502B at <= auth_level).
+inline constexpr bool is_known_supported_datapoint(bool ever_succeeded,
+                                                   uint8_t discovered_level,
+                                                   uint8_t auth_level) {
+  return ever_succeeded ||
+         (discovered_level > 0 && discovered_level <= auth_level);
+}
 
 /// Compute the dynamic RX liveness watchdog timeout (ms) from the shortest active poll interval.
 /// Returns 0 when no supported datapoints are configured (e.g. discovery-only configs).

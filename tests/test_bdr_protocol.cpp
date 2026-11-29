@@ -392,6 +392,24 @@ void test_rx_watchdog_calculation() {
   assert(compute_rx_watchdog_ms(3600000) == 3630000UL);
 }
 
+void test_known_supported_datapoint_guard() {
+  // Any datapoint that previously succeeded is always known-supported
+  assert(is_known_supported_datapoint(true, 0, 1));
+  assert(is_known_supported_datapoint(true, 5, 1));
+
+  // Level 1..auth_level datapoints advertised in 0x502B are known-supported even before first read
+  assert(is_known_supported_datapoint(false, 1, 1));
+  assert(is_known_supported_datapoint(false, 1, 3));
+  assert(is_known_supported_datapoint(false, 3, 3));
+
+  // Undiscovered (level 0) or above configured auth_level are not known-supported
+  assert(!is_known_supported_datapoint(false, 0, 3));
+  assert(!is_known_supported_datapoint(false, 4, 3));
+  assert(!is_known_supported_datapoint(false, 1, 0));
+
+  assert(MAX_CONSECUTIVE_UNSUPPORTED == 3);
+}
+
 }  // namespace
 
 int main() {
@@ -404,6 +422,7 @@ int main() {
   test_direct_channel_transport();
   test_snapshot_auth_level_filtering();
   test_rx_watchdog_calculation();
+  test_known_supported_datapoint_guard();
   std::printf("All bdr_protocol & bdr_transport unit tests passed!\n");
   return 0;
 }

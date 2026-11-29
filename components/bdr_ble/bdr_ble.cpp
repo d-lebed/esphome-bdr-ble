@@ -121,6 +121,7 @@ void BdrBleComponent::begin_snapshot_scan_(bool discovery) {
 
   if (discovery) {
     this->active_snapshot_nodes_.clear();
+    this->registry_.reset_polling_flags();
     this->can_node_count_probed_ = false;
     this->can_node_probe_done_ = false;
     this->publish_status_("Discovering CAN nodes & snapshot");
@@ -1392,7 +1393,8 @@ void BdrBleComponent::handle_direct_payload_(const uint8_t *payload,
                cat == SdoAbortCategory::PERMANENT_UNSUPPORTED ||
                cat == SdoAbortCategory::GET_LIST_INCOMPATIBLE) {
       this->registry_.mark_datapoint_unsupported(
-          node_id, index, sub_index, FUNC_READ_NEG_ACK, abort_code);
+          node_id, index, sub_index, FUNC_READ_NEG_ACK, abort_code,
+          this->auth_level_);
     } else {
       ESP_LOGW(TAG, "Transient SDO read abort on 0x%04X:%02X: 0x%08X (%s)",
                index, sub_index, static_cast<unsigned>(abort_code),
@@ -1633,8 +1635,8 @@ void BdrBleComponent::handle_access_denied_(uint8_t node_id, uint16_t index,
   const auto *dp = this->registry_.find_datapoint(node_id, index, sub_index);
   bool known_accessible =
       (dp != nullptr) &&
-      (dp->ever_succeeded ||
-       (dp->discovered_level > 1 && dp->discovered_level <= this->auth_level_));
+      is_known_supported_datapoint(dp->ever_succeeded, dp->discovered_level,
+                                   this->auth_level_);
   if (known_accessible && this->state_ == STATE_READY) {
     ESP_LOGW(TAG,
              "Datapoint 0x%04X:%02X returned Unsupported Access (0x06010000) after previously succeeding; "
@@ -1651,7 +1653,7 @@ void BdrBleComponent::handle_access_denied_(uint8_t node_id, uint16_t index,
         node_id, index, sub_index, status_code, abort_code);
   } else {
     this->registry_.mark_datapoint_unsupported(
-        node_id, index, sub_index, status_code, abort_code);
+        node_id, index, sub_index, status_code, abort_code, this->auth_level_);
   }
 }
 
@@ -1726,7 +1728,7 @@ void BdrBleComponent::handle_get_list_response_(const uint8_t *payload,
       switch (cat) {
         case SdoAbortCategory::PERMANENT_UNSUPPORTED:
           this->registry_.mark_datapoint_unsupported(
-              node_id, index, sub_index, status, abort_code);
+              node_id, index, sub_index, status, abort_code, this->auth_level_);
           break;
 
         case SdoAbortCategory::AUTH_OR_ACCESS_DENIED:

@@ -59,6 +59,7 @@ struct DatapointRegistration {
   bool ever_succeeded{false};
   bool unsupported{false};
   bool single_read_only{false};
+  uint8_t unsupported_strikes{0};
   const EnumEntry *enum_table{nullptr};
   size_t enum_table_len{0};
 
@@ -122,8 +123,11 @@ class BdrDatapointRegistry {
                               uint8_t sub_index, uint32_t raw_val,
                               uint32_t &out_min, uint32_t &out_max) const;
 
-  /// Reset per-connection flags (`unsupported`, `single_read_only`, `discovered_snapshots_`)
+  /// Reset per-connection flags (`unsupported`, `single_read_only`, `unsupported_strikes`, `discovered_snapshots_`)
   void on_connect();
+
+  /// Re-enable all datapoints by clearing `unsupported`, `single_read_only`, and `unsupported_strikes`
+  void reset_polling_flags();
 
   /// Clear previously collected 0x502B snapshot entries before starting an on-demand discovery scan
   void clear_discovered_snapshots();
@@ -153,7 +157,7 @@ class BdrDatapointRegistry {
 
   void mark_datapoint_unsupported(uint8_t node_id, uint16_t index,
                                   uint8_t sub_index, uint8_t status_code,
-                                  uint32_t abort_code = 0);
+                                  uint32_t abort_code, uint8_t auth_level);
 
   void mark_datapoint_single_read_only(uint8_t node_id, uint16_t index,
                                        uint8_t sub_index, uint8_t status_code,

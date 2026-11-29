@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- **Prevent Permanent Disabling of Known-Working or `0x502B`-Advertised Datapoints on Transient SDO Aborts:**
+  - `BdrDatapointRegistry::mark_datapoint_unsupported()` no longer disables polling (`unsupported = true`) for datapoints that have already succeeded (`ever_succeeded`) or are advertised by the appliance in `0x502B` at `<= auth_level`, preventing transient ODU↔IDU bus glitches from silently killing active sensors (such as `HM009` / `HM012`) mid-session.
+  - Unknown datapoints (neither `ever_succeeded` nor present in `0x502B`) now require 3 consecutive permanent-abort strikes (`MAX_CONSECUTIVE_UNSUPPORTED = 3`, reset on any successful read) before Auto-Skip disables them.
+  - Fixed `handle_access_denied_()` to treat Level 1 `0x502B` datapoints (`discovered_level > 0` instead of `> 1`) as known-accessible when evaluating `0x06010000` (`Unsupported Access`) responses.
+  - Triggering on-demand discovery (`button: platform: bdr_ble` / `bdr_ble.discover`) now resets `unsupported`, `single_read_only`, and strike flags via `BdrDatapointRegistry::reset_polling_flags()` so previously skipped datapoints resume polling without requiring a BLE reconnect.
+
 ---
 
 ## [1.7.0] - 2026-11-27

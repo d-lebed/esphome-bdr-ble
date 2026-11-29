@@ -274,10 +274,15 @@ void BdrDatapointRegistry::on_connect() {
   this->snapshot_header_logged_ = false;
   this->snapshot_node_log_idx_ = 0;
   this->snapshot_log_cursor_ = 0;
+  this->reset_polling_flags();
+}
+
+void BdrDatapointRegistry::reset_polling_flags() {
   for (auto &grp : this->poll_groups_) {
     for (auto &dp : grp.items) {
       dp.unsupported = false;
       dp.single_read_only = false;
+      dp.unsupported_strikes = 0;
     }
   }
 }
@@ -547,12 +552,12 @@ void BdrDatapointRegistry::mark_datapoint_unsupported(uint8_t node_id,
                                                       uint16_t index,
                                                       uint8_t sub_index,
                                                       uint8_t status_code,
-                                                      uint32_t abort_code) {
+                                                      uint32_t abort_code,
+                                                      uint8_t auth_level) {
   auto *dp = this->find_datapoint(node_id, index, sub_index);
   if (dp == nullptr || dp->unsupported) {
     return;
   }
-  dp->unsupported = true;
   const char *entity_name = "unregistered";
 #ifdef USE_SENSOR
   if (!dp->sensors.empty() && dp->sensors[0] != nullptr) {
@@ -589,10 +594,34 @@ void BdrDatapointRegistry::mark_datapoint_unsupported(uint8_t node_id,
     entity_name = entity_log_name(dp->datetimes[0], 0);
   }
 #endif
+  if (is_known_supported_datapoint(dp->ever_succeeded, dp->discovered_level,
+                                   auth_level)) {
+    ESP_LOGW(TAG,
+             "Known datapoint 0x%04X:%02X (%s) returned transient SDO abort "
+             "(status=0x%02X, abort=0x%08X: %s); keeping active",
+             index, sub_index, entity_name, status_code,
+             static_cast<unsigned>(abort_code), sdo_abort_code_str(abort_code));
+    return;
+  }
+  if (dp->unsupported_strikes < 255) {
+    dp->unsupported_strikes++;
+  }
+  if (dp->unsupported_strikes < MAX_CONSECUTIVE_UNSUPPORTED) {
+    ESP_LOGW(TAG,
+             "Datapoint 0x%04X:%02X (%s) returned unsupported abort (%u/%u, "
+             "status=0x%02X, abort=0x%08X: %s); will retry",
+             index, sub_index, entity_name,
+             static_cast<unsigned>(dp->unsupported_strikes),
+             static_cast<unsigned>(MAX_CONSECUTIVE_UNSUPPORTED), status_code,
+             static_cast<unsigned>(abort_code), sdo_abort_code_str(abort_code));
+    return;
+  }
+  dp->unsupported = true;
   ESP_LOGW(TAG,
-           "Datapoint 0x%04X:%02X (%s) reported unsupported by boiler "
-           "(status=0x%02X, abort=0x%08X: %s); disabling polling",
-           index, sub_index, entity_name, status_code,
+           "Datapoint 0x%04X:%02X (%s) reported unsupported by boiler %u "
+           "consecutive times (status=0x%02X, abort=0x%08X: %s); disabling polling",
+           index, sub_index, entity_name,
+           static_cast<unsigned>(dp->unsupported_strikes), status_code,
            static_cast<unsigned>(abort_code), sdo_abort_code_str(abort_code));
 }
 
@@ -670,6 +699,7 @@ void BdrDatapointRegistry::dispatch_datapoint_value(uint8_t node_id,
 
   if (valid_numeric) {
     dp->ever_succeeded = true;
+    dp->unsupported_strikes = 0;
     if (data_len <= 255) {
       dp->observed_len = static_cast<uint8_t>(data_len);
     }
@@ -736,6 +766,7 @@ void BdrDatapointRegistry::dispatch_datapoint_value(uint8_t node_id,
     std::string str_val;
     if (decode_visible_string(data, data_len, dp->max_len, str_val)) {
       dp->ever_succeeded = true;
+      dp->unsupported_strikes = 0;
       for (auto *txt : dp->texts) {
         txt->publish_state(str_val);
       }
@@ -752,6 +783,7 @@ void BdrDatapointRegistry::dispatch_datapoint_value(uint8_t node_id,
     BdrDateTime dt_val;
     if (decode_time_of_day_parts(data, data_len, dt_val)) {
       dp->ever_succeeded = true;
+      dp->unsupported_strikes = 0;
       for (auto *dt_ent : dp->datetimes) {
         if (dt_ent != nullptr) {
           dt_ent->apply_boiler_value(dt_val);
@@ -804,6 +836,7 @@ void BdrDatapointRegistry::dispatch_datapoint_value(uint8_t node_id,
     }
     if (valid_text) {
       dp->ever_succeeded = true;
+      dp->unsupported_strikes = 0;
       for (auto *ts : dp->text_sensors) {
         ts->publish_state(text_val);
       }

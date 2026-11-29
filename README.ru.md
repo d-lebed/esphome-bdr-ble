@@ -1,7 +1,7 @@
 # Компонент BLE ESPHome для котлов и тепловых насосов BDR Thermea / De Dietrich / Baxi / Remeha (`bdr_ble`)
 
-[![Documentation](https://img.shields.io/badge/docs-GitHub%20Pages-38bdf8?style=flat-square)](https://d-lebed.github.io/esphome-bdr-ble/?lang=ru)
-[![Interactive YAML Configurator](https://img.shields.io/badge/configurator-Interactive%20YAML%20Builder-22c55e?style=flat-square)](https://d-lebed.github.io/esphome-bdr-ble/configurator.html?lang=ru)
+[![Documentation](https://img.shields.io/badge/docs-GitHub%20Pages-38bdf8?style=flat-square)](https://d-lebed.github.io/esphome-bdr-ble/ru/)
+[![Interactive YAML Configurator](https://img.shields.io/badge/configurator-Interactive%20YAML%20Builder-22c55e?style=flat-square)](https://d-lebed.github.io/esphome-bdr-ble/ru/configurator.html)
 [![Release](https://img.shields.io/github/v/release/d-lebed/esphome-bdr-ble?style=flat-square)](https://github.com/d-lebed/esphome-bdr-ble/releases)
 [![License](https://img.shields.io/badge/license-Apache%202.0-blue?style=flat-square)](./LICENSE)
 [![Buy Me a Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-support-FFDD00?style=flat-square&logo=buy-me-a-coffee&logoColor=black)](https://buymeacoffee.com/lebiadz)
@@ -16,13 +16,13 @@
 
 ## 📖 Документация и интерактивный YAML-конфигуратор
 
-- **📘 [Полная документация и руководство по настройке (GitHub Pages — Русский)](https://d-lebed.github.io/esphome-bdr-ble/?lang=ru)**
-  - [Поддерживаемые котлы и тепловые насосы (`EHC-*`, `CU-*`, `SCB-*`)](https://d-lebed.github.io/esphome-bdr-ble/?lang=ru#compatibility)
-  - [Требования и сопряжение по BLE](https://d-lebed.github.io/esphome-bdr-ble/?lang=ru#requirements)
-  - [Поиск поддерживаемых датчиков за 3 шага (`BDR_SNAPSHOT`)](https://d-lebed.github.io/esphome-bdr-ble/?lang=ru#discovery-workflow)
-  - [Справочник конфигурации (`sensor`, `binary_sensor`, `text_sensor`, `number`, `select`, `text`, `datetime`, `button`)](https://d-lebed.github.io/esphome-bdr-ble/?lang=ru#configuration)
-  - [FAQ и устранение неполадок](https://d-lebed.github.io/esphome-bdr-ble/?lang=ru#faq)
-- **⚡ [Интерактивный YAML-конфигуратор ESPHome (с русскими названиями параметров)](https://d-lebed.github.io/esphome-bdr-ble/configurator.html?lang=ru)**
+- **📘 [Полная документация и руководство по настройке (GitHub Pages — Русский)](https://d-lebed.github.io/esphome-bdr-ble/ru/)**
+  - [Поддерживаемые котлы и тепловые насосы (`EHC-*`, `CU-*`, `SCB-*`)](https://d-lebed.github.io/esphome-bdr-ble/ru/#compatibility)
+  - [Требования и сопряжение по BLE](https://d-lebed.github.io/esphome-bdr-ble/ru/#requirements)
+  - [Поиск поддерживаемых датчиков за 3 шага (`BDR_SNAPSHOT`)](https://d-lebed.github.io/esphome-bdr-ble/ru/#discovery-workflow)
+  - [Справочник конфигурации (`sensor`, `binary_sensor`, `text_sensor`, `number`, `select`, `text`, `datetime`, `button`)](https://d-lebed.github.io/esphome-bdr-ble/ru/#configuration)
+  - [FAQ и устранение неполадок](https://d-lebed.github.io/esphome-bdr-ble/ru/#faq)
+- **⚡ [Интерактивный YAML-конфигуратор ESPHome (с русскими названиями параметров)](https://d-lebed.github.io/esphome-bdr-ble/ru/configurator.html)**
   - Просматривайте все **3 092 точки данных OBD BDR Thermea**, фильтруйте по модели платы контроллера (`EHC-08`, `CU-08` и др.) или вставьте ваш лог `BDR_SNAPSHOT:` из ESPHome для генерации готового YAML.
 - **🔬 [Спецификация протокола BLE BDR Thermea / De Dietrich (English)](./docs/PROTOCOL_SPECIFICATION.md)**
 - **📋 [История изменений (Changelog)](./CHANGELOG.md)**
@@ -55,13 +55,13 @@
 - **⚠️ Теоретическая / непроверенная совместимость (общая платформа MK3 BLE / CAN-IP):**
   - Другие устройства BDR Thermea, оснащённые **модулем MK3 HMI / BLE** или **GTW-IoT** (`EHC-04`, `EHC-05`, `EHC-07`, `EHC-09`, `EHC-14`, `EHC-16`, `CU-08` / `CU-GH08`, `CU-09`, `CU-16`, `CU-13`, `CU-OH02`, `CU-HW01`, `CU-EB`, `EEC-01 / SCB-*` марок **De Dietrich**, **Baxi**, **Remeha**, **Brötje**, **Chappée** и **Oertli**), используют тот же BLE GATT-сервис и словарь `obd_catalog.json` в официальном сервисном приложении, но **НЕ проверялись автором на реальном оборудовании**.
 
-👉 См. **[Таблицу аппаратной совместимости в документации](https://d-lebed.github.io/esphome-bdr-ble/?lang=ru#compatibility)**.
+👉 См. **[Таблицу аппаратной совместимости в документации](https://d-lebed.github.io/esphome-bdr-ble/ru/#compatibility)**.
 
 ---
 
 ## Быстрый старт
 
-См. [`example.yaml`](./example.yaml) и **[Полную документацию](https://d-lebed.github.io/esphome-bdr-ble/?lang=ru#quick-start)** для подробных инструкций:
+См. [`example.yaml`](./example.yaml) и **[Полную документацию](https://d-lebed.github.io/esphome-bdr-ble/ru/#quick-start)** для подробных инструкций:
 
 ```yaml
 external_components:

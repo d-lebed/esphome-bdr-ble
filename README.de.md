@@ -1,7 +1,7 @@
 # ESPHome BDR Thermea / Brötje / Remeha / De Dietrich / Baxi BLE-Komponente (`bdr_ble`)
 
-[![Documentation](https://img.shields.io/badge/docs-GitHub%20Pages-38bdf8?style=flat-square)](https://d-lebed.github.io/esphome-bdr-ble/?lang=de)
-[![Interactive YAML Configurator](https://img.shields.io/badge/configurator-Interactive%20YAML%20Builder-22c55e?style=flat-square)](https://d-lebed.github.io/esphome-bdr-ble/configurator.html?lang=de)
+[![Documentation](https://img.shields.io/badge/docs-GitHub%20Pages-38bdf8?style=flat-square)](https://d-lebed.github.io/esphome-bdr-ble/de/)
+[![Interactive YAML Configurator](https://img.shields.io/badge/configurator-Interactive%20YAML%20Builder-22c55e?style=flat-square)](https://d-lebed.github.io/esphome-bdr-ble/de/configurator.html)
 [![Release](https://img.shields.io/github/v/release/d-lebed/esphome-bdr-ble?style=flat-square)](https://github.com/d-lebed/esphome-bdr-ble/releases)
 [![License](https://img.shields.io/badge/license-Apache%202.0-blue?style=flat-square)](./LICENSE)
 [![Buy Me a Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-support-FFDD00?style=flat-square&logo=buy-me-a-coffee&logoColor=black)](https://buymeacoffee.com/lebiadz)
@@ -16,13 +16,13 @@ Die Komponente kommuniziert direkt mit der integrierten **MK3 / EHC-08 / CU-GH08
 
 ## 📖 Dokumentation & Interaktiver YAML-Konfigurator
 
-- **📘 [Vollständige Dokumentation & Einrichtungsanleitung (GitHub Pages — Deutsch)](https://d-lebed.github.io/esphome-bdr-ble/?lang=de)**
-  - [Unterstützte Heizkessel & Wärmepumpen (`EHC-*`, `CU-*`, `SCB-*`)](https://d-lebed.github.io/esphome-bdr-ble/?lang=de#compatibility)
-  - [BLE-Kopplung & Voraussetzungen](https://d-lebed.github.io/esphome-bdr-ble/?lang=de#requirements)
-  - [3-Schritte-Sensorerkennung (`BDR_SNAPSHOT`)](https://d-lebed.github.io/esphome-bdr-ble/?lang=de#discovery-workflow)
-  - [Konfigurationsreferenz (`sensor`, `binary_sensor`, `text_sensor`, `number`, `select`)](https://d-lebed.github.io/esphome-bdr-ble/?lang=de#configuration)
-  - [FAQ & Fehlerbehebung](https://d-lebed.github.io/esphome-bdr-ble/?lang=de#faq)
-- **⚡ [Interaktiver ESPHome YAML-Konfigurator (mit deutschen Parameternamen)](https://d-lebed.github.io/esphome-bdr-ble/configurator.html?lang=de)**
+- **📘 [Vollständige Dokumentation & Einrichtungsanleitung (GitHub Pages — Deutsch)](https://d-lebed.github.io/esphome-bdr-ble/de/)**
+  - [Unterstützte Heizkessel & Wärmepumpen (`EHC-*`, `CU-*`, `SCB-*`)](https://d-lebed.github.io/esphome-bdr-ble/de/#compatibility)
+  - [BLE-Kopplung & Voraussetzungen](https://d-lebed.github.io/esphome-bdr-ble/de/#requirements)
+  - [3-Schritte-Sensorerkennung (`BDR_SNAPSHOT`)](https://d-lebed.github.io/esphome-bdr-ble/de/#discovery-workflow)
+  - [Konfigurationsreferenz (`sensor`, `binary_sensor`, `text_sensor`, `number`, `select`)](https://d-lebed.github.io/esphome-bdr-ble/de/#configuration)
+  - [FAQ & Fehlerbehebung](https://d-lebed.github.io/esphome-bdr-ble/de/#faq)
+- **⚡ [Interaktiver ESPHome YAML-Konfigurator (mit deutschen Parameternamen)](https://d-lebed.github.io/esphome-bdr-ble/de/configurator.html)**
   - Durchsuchen Sie alle **3.092 BDR Thermea OBD-Datenpunkte** (auf Deutsch, Englisch oder Polnisch), filtern Sie nach Reglerplatine (`EHC-08`, `CU-08` usw.) oder fügen Sie Ihr `BDR_SNAPSHOT:`-Log aus ESPHome ein, um fertiges YAML zu generieren.
 - **🔬 [BDR Thermea / De Dietrich BLE-Protokollspezifikation (Englisch)](./docs/PROTOCOL_SPECIFICATION.md)**
 - **📋 [Changelog](./CHANGELOG.md)**
@@ -56,7 +56,7 @@ Die Komponente kommuniziert direkt mit der integrierten **MK3 / EHC-08 / CU-GH08
 
 ## Schnellstart (Quick Start)
 
-Siehe [`example.yaml`](./example.yaml) und die **[vollständige Dokumentation](https://d-lebed.github.io/esphome-bdr-ble/?lang=de#quick-start)**:
+Siehe [`example.yaml`](./example.yaml) und die **[vollständige Dokumentation](https://d-lebed.github.io/esphome-bdr-ble/de/#quick-start)**:
 
 ```yaml
 external_components:

@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- **Static Pre-Rendered 28-Language GitHub Pages Build & Multilingual SEO (`scripts/build_pages.js`, `.github/workflows/pages.yml`):**
+  - Added a zero-dependency Node.js static site generator (`scripts/build_pages.js`) and GitHub Actions Pages workflow (`.github/workflows/pages.yml`) that pre-renders all 28 language versions of both the documentation (`/<lang>/`) and interactive YAML configurator (`/<lang>/configurator.html`) with localized `<title>`, `<meta description>`, OpenGraph/Twitter tags, `<link rel="canonical">`, 29 `<link rel="alternate" hreflang="...">` tags, and a full multilingual `sitemap.xml` (56 URLs with `xhtml:link` alternates).
+  - Updated `docs/index.html`, `docs/configurator.html`, and localized `README.<lang>.md` links to route directly to static `/<lang>/` pages on GitHub Pages while preserving `?lang=` bookmark redirects and standalone local `file://` usage.
+
 ### Changed
 - **Custom Viewport-Aware 28-Language Picker (`docs/i18n/lang_picker.js`):**
   - Replaced the native `<select>` language dropdown in `docs/index.html` and `docs/configurator.html` with a lightweight custom multi-column popover picker appended to `document.body`, eliminating Safari macOS AppKit emoji lag and browser-window overflow while displaying all 28 languages simultaneously without scrollbars on laptop/desktop screens.

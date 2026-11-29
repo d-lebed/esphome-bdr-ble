@@ -1,7 +1,7 @@
 # Componente BLE ESPHome per Baxi / De Dietrich / BDR Thermea / Remeha / Brötje (`bdr_ble`)
 
-[![Documentation](https://img.shields.io/badge/docs-GitHub%20Pages-38bdf8?style=flat-square)](https://d-lebed.github.io/esphome-bdr-ble/?lang=it)
-[![Interactive YAML Configurator](https://img.shields.io/badge/configurator-Interactive%20YAML%20Builder-22c55e?style=flat-square)](https://d-lebed.github.io/esphome-bdr-ble/configurator.html?lang=it)
+[![Documentation](https://img.shields.io/badge/docs-GitHub%20Pages-38bdf8?style=flat-square)](https://d-lebed.github.io/esphome-bdr-ble/it/)
+[![Interactive YAML Configurator](https://img.shields.io/badge/configurator-Interactive%20YAML%20Builder-22c55e?style=flat-square)](https://d-lebed.github.io/esphome-bdr-ble/it/configurator.html)
 [![Release](https://img.shields.io/github/v/release/d-lebed/esphome-bdr-ble?style=flat-square)](https://github.com/d-lebed/esphome-bdr-ble/releases)
 [![License](https://img.shields.io/badge/license-Apache%202.0-blue?style=flat-square)](./LICENSE)
 [![Buy Me a Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-support-FFDD00?style=flat-square&logo=buy-me-a-coffee&logoColor=black)](https://buymeacoffee.com/lebiadz)
@@ -16,13 +16,13 @@ Comunica direttamente con l'**interfaccia Bluetooth integrata MK3 / EHC-08 / CU-
 
 ## 📖 Documentazione & Configuratore YAML Interattivo
 
-- **📘 [Documentazione completa & Guida all'installazione (GitHub Pages — Italiano)](https://d-lebed.github.io/esphome-bdr-ble/?lang=it)**
-  - [Caldaie e Pompe di calore supportate (`EHC-*`, `CU-*`, `SCB-*`)](https://d-lebed.github.io/esphome-bdr-ble/?lang=it#compatibility)
-  - [Requisiti & Associazione BLE](https://d-lebed.github.io/esphome-bdr-ble/?lang=it#requirements)
-  - [Rilevamento sensori in 3 passi (`BDR_SNAPSHOT`)](https://d-lebed.github.io/esphome-bdr-ble/?lang=it#discovery-workflow)
-  - [Riferimento configurazione (`sensor`, `binary_sensor`, `text_sensor`, `number`, `select`)](https://d-lebed.github.io/esphome-bdr-ble/?lang=it#configuration)
-  - [FAQ & Risoluzione problemi](https://d-lebed.github.io/esphome-bdr-ble/?lang=it#faq)
-- **⚡ [Configuratore YAML ESPHome Interattivo (con nomi dei parametri in italiano)](https://d-lebed.github.io/esphome-bdr-ble/configurator.html?lang=it)**
+- **📘 [Documentazione completa & Guida all'installazione (GitHub Pages — Italiano)](https://d-lebed.github.io/esphome-bdr-ble/it/)**
+  - [Caldaie e Pompe di calore supportate (`EHC-*`, `CU-*`, `SCB-*`)](https://d-lebed.github.io/esphome-bdr-ble/it/#compatibility)
+  - [Requisiti & Associazione BLE](https://d-lebed.github.io/esphome-bdr-ble/it/#requirements)
+  - [Rilevamento sensori in 3 passi (`BDR_SNAPSHOT`)](https://d-lebed.github.io/esphome-bdr-ble/it/#discovery-workflow)
+  - [Riferimento configurazione (`sensor`, `binary_sensor`, `text_sensor`, `number`, `select`)](https://d-lebed.github.io/esphome-bdr-ble/it/#configuration)
+  - [FAQ & Risoluzione problemi](https://d-lebed.github.io/esphome-bdr-ble/it/#faq)
+- **⚡ [Configuratore YAML ESPHome Interattivo (con nomi dei parametri in italiano)](https://d-lebed.github.io/esphome-bdr-ble/it/configurator.html)**
   - Esplora tutti i **3.092 parametri OBD BDR Thermea**, filtra per modello di scheda (`EHC-08`, `CU-08`, ecc.) o incolla il log `BDR_SNAPSHOT:` da ESPHome per generare codice YAML pronto all'uso.
 - **🔬 [Specifica del protocollo BLE BDR Thermea / De Dietrich (Inglese)](./docs/PROTOCOL_SPECIFICATION.md)**
 - **📋 [Changelog](./CHANGELOG.md)**
@@ -46,7 +46,7 @@ Comunica direttamente con l'**interfaccia Bluetooth integrata MK3 / EHC-08 / CU-
 
 ## Avvio rapido (Quick Start)
 
-Vedi [`example.yaml`](./example.yaml) e la **[Documentazione completa](https://d-lebed.github.io/esphome-bdr-ble/?lang=it#quick-start)**:
+Vedi [`example.yaml`](./example.yaml) e la **[Documentazione completa](https://d-lebed.github.io/esphome-bdr-ble/it/#quick-start)**:
 
 ```yaml
 external_components:

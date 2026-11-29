@@ -1156,22 +1156,40 @@ datetime:
   <script src="./i18n/lang_picker.js"></script>
   <script>
     const LANG_STORAGE_KEY = "bdr_ble_lang";
+    const STATIC_LANG = document.documentElement.dataset.staticLang || "";
+    const ASSET_BASE = document.documentElement.dataset.basePrefix || "./";
     const SUPPORTED_LANGS = [
       "en", "bg", "cs", "da", "de", "el", "es", "et", "fi", "fr", "hr", "hu",
       "it", "lt", "lv", "nb", "nl", "pl", "pt", "ro", "ru", "sk", "sl", "sr",
       "sv", "tr", "uk", "zh"
     ];
     const EN_ORIGINAL = {};
-    let activePageLang = "en";
+    let activePageLang = STATIC_LANG || "en";
     const loadingDocsLangs = {};
     const langPicker = window.initBdrLangPicker
-      ? window.initBdrLangPicker("lang-picker", (lang) => setPageLang(lang))
+      ? window.initBdrLangPicker("lang-picker", (lang) => onSelectPageLang(lang))
       : null;
 
     function normalizeLangCode(raw) {
       const code = (raw || "").toLowerCase().slice(0, 2);
       if (code === "no") return "nb";
       return SUPPORTED_LANGS.includes(code) ? code : "en";
+    }
+
+    function staticPageUrl(lang) {
+      return ASSET_BASE + (lang === "en" ? "" : (lang + "/")) + window.location.hash;
+    }
+
+    function onSelectPageLang(lang) {
+      lang = normalizeLangCode(lang);
+      try { localStorage.setItem(LANG_STORAGE_KEY, lang); } catch (_) {}
+      if (STATIC_LANG) {
+        if (lang !== STATIC_LANG) {
+          window.location.href = staticPageUrl(lang);
+        }
+        return;
+      }
+      setPageLang(lang);
     }
 
     function ensureDocsLangLoaded(lang, callback) {
@@ -1185,7 +1203,7 @@ datetime:
       }
       loadingDocsLangs[lang] = [callback];
       const script = document.createElement("script");
-      script.src = "./i18n/docs_" + lang + ".js";
+      script.src = ASSET_BASE + "i18n/docs_" + lang + ".js";
       const finish = () => {
         const cbs = loadingDocsLangs[lang] || [];
         delete loadingDocsLangs[lang];
@@ -1366,7 +1384,22 @@ datetime:
 
     (function initLang() {
       const params = new URLSearchParams(window.location.search);
-      let lang = params.get("lang");
+      const qLang = params.get("lang");
+      if (STATIC_LANG) {
+        if (qLang) {
+          const norm = normalizeLangCode(qLang);
+          if (norm !== STATIC_LANG) {
+            window.location.replace(staticPageUrl(norm));
+            return;
+          }
+        }
+        activePageLang = STATIC_LANG;
+        if (langPicker) langPicker.setValue(STATIC_LANG);
+        buildAndSyncTocSubmenus();
+        updateScrollSpy();
+        return;
+      }
+      let lang = qLang;
       if (!lang) {
         try { lang = localStorage.getItem(LANG_STORAGE_KEY); } catch (_) {}
       }

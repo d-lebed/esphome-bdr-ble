@@ -1115,6 +1115,8 @@
 
     const STORAGE_KEY = "bdr_ble_configurator_state_v1";
     const LANG_STORAGE_KEY = "bdr_ble_lang";
+    const STATIC_LANG = document.documentElement.dataset.staticLang || "";
+    const ASSET_BASE = document.documentElement.dataset.basePrefix || "./";
     const SUPPORTED_LANGS = [
       "en", "bg", "cs", "da", "de", "el", "es", "et", "fi", "fr", "hr", "hu",
       "it", "lt", "lv", "nb", "nl", "pl", "pt", "ro", "ru", "sk", "sl", "sr",
@@ -1124,6 +1126,21 @@
       const code = (raw || "").toLowerCase().slice(0, 2);
       if (code === "no") return "nb";
       return SUPPORTED_LANGS.includes(code) ? code : "en";
+    }
+    function staticConfiguratorUrl(lang) {
+      return ASSET_BASE + (lang === "en" ? "configurator.html" : (lang + "/configurator.html"));
+    }
+    function onSelectAppLang(lang) {
+      lang = normalizeLangCode(lang);
+      try { localStorage.setItem(LANG_STORAGE_KEY, lang); } catch (_) {}
+      if (STATIC_LANG) {
+        if (lang !== STATIC_LANG) {
+          saveStateToStorage();
+          window.location.href = staticConfiguratorUrl(lang);
+        }
+        return;
+      }
+      setAppLang(lang);
     }
     const FG_META = CATALOG.function_groups || {};
     const DEVICE_MODELS = CATALOG.device_models || {};
@@ -1140,7 +1157,7 @@
         return;
       }
       const script = document.createElement("script");
-      script.src = "./i18n/" + lang + ".js";
+      script.src = ASSET_BASE + "i18n/" + lang + ".js";
       script.onload = () => {
         indexCatalogLangForSearch(lang);
         if (callback) callback();
@@ -2571,15 +2588,28 @@
 
     window.addEventListener("DOMContentLoaded", () => {
       if (window.initBdrLangPicker) {
-        langPicker = window.initBdrLangPicker("lang-picker", (lang) => setAppLang(lang));
+        langPicker = window.initBdrLangPicker("lang-picker", (lang) => onSelectAppLang(lang));
       }
       const params = new URLSearchParams(window.location.search);
-      let initLang = params.get("lang");
-      if (!initLang) {
-        try { initLang = localStorage.getItem(LANG_STORAGE_KEY); } catch (_) {}
-      }
-      if (!initLang) {
-        initLang = normalizeLangCode(navigator.language || "");
+      const qLang = params.get("lang");
+      let initLang;
+      if (STATIC_LANG) {
+        if (qLang) {
+          const norm = normalizeLangCode(qLang);
+          if (norm !== STATIC_LANG) {
+            window.location.replace(staticConfiguratorUrl(norm));
+            return;
+          }
+        }
+        initLang = STATIC_LANG;
+      } else {
+        initLang = qLang;
+        if (!initLang) {
+          try { initLang = localStorage.getItem(LANG_STORAGE_KEY); } catch (_) {}
+        }
+        if (!initLang) {
+          initLang = normalizeLangCode(navigator.language || "");
+        }
       }
       setAppLang(initLang, true);
       ensureCatalogLangLoaded(initLang, () => {

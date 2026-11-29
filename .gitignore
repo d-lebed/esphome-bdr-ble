@@ -4,6 +4,7 @@
 .pioenvs/
 .piolibdeps/
 build/
+_site/
 sdkconfig*
 
 # Secrets & local configs

@@ -132,9 +132,7 @@ bool is_boolean_enum_table(const EnumEntry *table, size_t len) {
          lookup_enum_label(table, len, 0xFF) == nullptr;
 }
 
-void BdrDatapointRegistry::reserve() {
-  this->discovered_snapshots_.reserve(4);
-}
+void BdrDatapointRegistry::reserve() {}
 
 DatapointRegistration *BdrDatapointRegistry::find_datapoint(uint8_t node_id,
                                                             uint16_t index,
@@ -269,11 +267,7 @@ BdrDatapointRegistry::find_or_create_node_snapshot_(uint8_t node_id) {
 }
 
 void BdrDatapointRegistry::on_connect() {
-  this->discovered_snapshots_.clear();
-  this->snapshot_logging_active_ = false;
-  this->snapshot_header_logged_ = false;
-  this->snapshot_node_log_idx_ = 0;
-  this->snapshot_log_cursor_ = 0;
+  this->clear_discovered_snapshots();
   this->reset_polling_flags();
 }
 
@@ -288,7 +282,7 @@ void BdrDatapointRegistry::reset_polling_flags() {
 }
 
 void BdrDatapointRegistry::clear_discovered_snapshots() {
-  this->discovered_snapshots_.clear();
+  std::vector<NodeSnapshot>().swap(this->discovered_snapshots_);
   this->snapshot_logging_active_ = false;
   this->snapshot_header_logged_ = false;
   this->snapshot_node_log_idx_ = 0;
@@ -333,7 +327,7 @@ void BdrDatapointRegistry::handle_snapshot_descriptor(uint8_t node_id,
                                                       uint8_t sub_index,
                                                       const uint8_t *data,
                                                       size_t data_len,
-                                                      bool info_log) {
+                                                      bool collect_snapshot) {
   if (data_len < 4) {
     ESP_LOGD(TAG, "Snapshot N%u 0x502B:%02X -> %zu bytes (empty)", node_id,
              sub_index, data_len);
@@ -343,7 +337,8 @@ void BdrDatapointRegistry::handle_snapshot_descriptor(uint8_t node_id,
       static_cast<uint16_t>(data[0]) | (static_cast<uint16_t>(data[1]) << 8);
   uint16_t parsed = 0;
   uint8_t dp_lvl = ((sub_index - 1) % 5) + 1;
-  auto &node_snap = this->find_or_create_node_snapshot_(node_id);
+  NodeSnapshot *node_snap =
+      collect_snapshot ? &this->find_or_create_node_snapshot_(node_id) : nullptr;
 
   for (uint16_t k = 0; k < count; k++) {
     size_t off = 4 + static_cast<size_t>(k) * 15;
@@ -431,27 +426,29 @@ void BdrDatapointRegistry::handle_snapshot_descriptor(uint8_t node_id,
       }
     }
 
-    uint32_t packed_key = (static_cast<uint32_t>(dp_idx) << 8) | dp_sub;
-    bool exists = false;
-    for (uint32_t existing : node_snap.entries) {
-      if ((existing >> 8) == packed_key) {
-        exists = true;
-        break;
+    if (node_snap != nullptr) {
+      uint32_t packed_key = (static_cast<uint32_t>(dp_idx) << 8) | dp_sub;
+      bool exists = false;
+      for (uint32_t existing : node_snap->entries) {
+        if ((existing >> 8) == packed_key) {
+          exists = true;
+          break;
+        }
       }
-    }
-    if (!exists) {
-      node_snap.entries.push_back((packed_key << 8) | dp_lvl);
+      if (!exists) {
+        node_snap->entries.push_back((packed_key << 8) | dp_lvl);
+      }
     }
     parsed++;
   }
-  if (info_log) {
+  if (node_snap != nullptr) {
     ESP_LOGI(TAG,
              "Snapshot N%u 0x502B:%02X -> %u descriptors (%zu bytes, node unique=%zu)",
-             node_id, sub_index, parsed, data_len, node_snap.entries.size());
+             node_id, sub_index, parsed, data_len, node_snap->entries.size());
   } else {
     ESP_LOGD(TAG,
-             "Snapshot N%u 0x502B:%02X -> %u descriptors (%zu bytes, node unique=%zu)",
-             node_id, sub_index, parsed, data_len, node_snap.entries.size());
+             "Snapshot N%u 0x502B:%02X -> %u descriptors (%zu bytes)",
+             node_id, sub_index, parsed, data_len);
   }
 }
 
@@ -542,7 +539,7 @@ bool BdrDatapointRegistry::log_snapshot_chunk(size_t max_lines) {
   }
 
   if (this->snapshot_node_log_idx_ >= this->discovered_snapshots_.size()) {
-    this->snapshot_logging_active_ = false;
+    this->clear_discovered_snapshots();
     return true;
   }
   return false;

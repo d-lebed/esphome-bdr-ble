@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- **ESP32 Heap Hardening for Large `0x502B` Scans & High Entity Counts:**
+  - Pre-allocates `DirectChannelTransport::rx_reassembly_buf_` to its full `MAX_RX_REASSEMBLY_LEN` (4096 B) once during `setup()` so `ESP_GATTC_NOTIFY_EVT` never reallocates when receiving >2 kB `0x502B` blocks under a fragmented heap.
+  - Skips collecting raw `discovered_snapshots_` vectors during the quiet once-per-boot metadata scan (only accumulating them during on-demand discovery) and releases their heap capacity immediately after `BDR_SNAPSHOT` logging finishes.
+  - Logs free heap and largest contiguous block when starting on-demand discovery (and at `DEBUG` level during boot metadata loading).
+
 ### Fixed
 - **Prevent Permanent Disabling of Known-Working or `0x502B`-Advertised Datapoints on Transient SDO Aborts:**
   - `BdrDatapointRegistry::mark_datapoint_unsupported()` no longer disables polling (`unsupported = true`) for datapoints that have already succeeded (`ever_succeeded`) or are advertised by the appliance in `0x502B` at `<= auth_level`, preventing transient ODU↔IDU bus glitches from silently killing active sensors (such as `HM009` / `HM012`) mid-session.

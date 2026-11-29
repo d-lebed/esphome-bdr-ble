@@ -129,7 +129,7 @@ class BdrDatapointRegistry {
   /// Re-enable all datapoints by clearing `unsupported`, `single_read_only`, and `unsupported_strikes`
   void reset_polling_flags();
 
-  /// Clear previously collected 0x502B snapshot entries before starting an on-demand discovery scan
+  /// Clear and release any collected 0x502B snapshot buffers
   void clear_discovered_snapshots();
 
   /// Reset poll cycle timestamps when entering STATE_READY
@@ -138,10 +138,11 @@ class BdrDatapointRegistry {
   /// Reset last_cycle_start_ms = 0 for any group containing `node_id` so it is re-polled immediately
   void trigger_immediate_repoll_for_node(uint8_t node_id);
 
-  /// Parse a 0x502B:01..15 menu descriptor response for `node_id`
+  /// Parse a 0x502B:01..15 menu descriptor response for `node_id`.
+  /// When `collect_snapshot` is true (on-demand discovery), also retains unique entries for `BDR_SNAPSHOT` logging.
   void handle_snapshot_descriptor(uint8_t node_id, uint8_t sub_index,
                                   const uint8_t *data, size_t data_len,
-                                  bool info_log = false);
+                                  bool collect_snapshot = false);
 
   /// Begin chunked BDR_SNAPSHOT logging across loop() ticks
   void begin_snapshot_logging(uint8_t default_node_id);

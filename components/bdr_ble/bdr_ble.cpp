@@ -1,5 +1,9 @@
 #include "bdr_ble.h"
 
+#ifdef USE_ESP32
+#include <esp_heap_caps.h>
+#endif
+
 #include <cstdio>
 #include <cstring>
 
@@ -125,13 +129,30 @@ void BdrBleComponent::begin_snapshot_scan_(bool discovery) {
     this->can_node_count_probed_ = false;
     this->can_node_probe_done_ = false;
     this->publish_status_("Discovering CAN nodes & snapshot");
+#ifdef USE_ESP32
+    ESP_LOGI(TAG,
+             "Starting CAN node discovery (0x1F85:00 + 0x2001:02) and 0x502B snapshot scan "
+             "(free heap=%u B, largest block=%u B)",
+             static_cast<unsigned>(heap_caps_get_free_size(MALLOC_CAP_8BIT)),
+             static_cast<unsigned>(
+                 heap_caps_get_largest_free_block(MALLOC_CAP_8BIT)));
+#else
     ESP_LOGI(TAG,
              "Starting CAN node discovery (0x1F85:00 + 0x2001:02) and 0x502B snapshot scan");
+#endif
   } else {
     this->can_node_count_probed_ = true;
     this->can_node_probe_done_ = true;
     this->build_configured_snapshot_nodes_();
     this->publish_status_("Connected (loading device limits)");
+#ifdef USE_ESP32
+    ESP_LOGD(TAG,
+             "Loading boot 0x502B metadata across %zu node(s) (free heap=%u B, largest block=%u B)",
+             this->active_snapshot_nodes_.size(),
+             static_cast<unsigned>(heap_caps_get_free_size(MALLOC_CAP_8BIT)),
+             static_cast<unsigned>(
+                 heap_caps_get_largest_free_block(MALLOC_CAP_8BIT)));
+#endif
   }
 
   this->state_ = STATE_READING_SNAPSHOT;

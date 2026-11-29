@@ -147,7 +147,7 @@ function buildHreflangTags(langs, pageType) {
   return lines.join("\n");
 }
 
-function buildIndexHtml(template, lang, langs, indexDict) {
+function buildIndexHtml(template, lang, langs, indexDict, hasLocalizedReadme) {
   const isEn = lang === "en";
   const basePrefix = isEn ? "./" : "../";
   const canonicalUrl = isEn ? `${SITE_ORIGIN}/` : `${SITE_ORIGIN}/${lang}/`;
@@ -203,6 +203,18 @@ function buildIndexHtml(template, lang, langs, indexDict) {
     /(<meta\s+property="og:url"\s+content=")[^"]*("\s*\/>)/i,
     `$1${canonicalUrl}$2`
   );
+  html = html.replace(
+    /"url":\s*"https:\/\/d-lebed\.github\.io\/esphome-bdr-ble\/"/g,
+    `"url": "${canonicalUrl}"`
+  );
+
+  // Point GitHub repository links to the localized README.<lang>.md when available
+  if (!isEn && hasLocalizedReadme) {
+    html = html.replace(
+      /href="https:\/\/github\.com\/d-lebed\/esphome-bdr-ble"/g,
+      `href="https://github.com/d-lebed/esphome-bdr-ble/blob/main/README.${lang}.md"`
+    );
+  }
 
   // Static pre-rendered pages do not need client-side index_i18n.js
   html = html.replace(/\s*<script src="\.\/i18n\/index_i18n\.js"><\/script>/g, "");
@@ -215,7 +227,7 @@ function buildIndexHtml(template, lang, langs, indexDict) {
   return html;
 }
 
-function buildConfiguratorHtml(template, lang, langs, uiDict, indexDict) {
+function buildConfiguratorHtml(template, lang, langs, uiDict, indexDict, hasLocalizedReadme) {
   const isEn = lang === "en";
   const basePrefix = isEn ? "./" : "../";
   const canonicalUrl = isEn
@@ -294,6 +306,14 @@ function buildConfiguratorHtml(template, lang, langs, uiDict, indexDict) {
     /<link\s+rel="canonical"\s+href="[^"]*"\s*\/>/i,
     `<link rel="canonical" href="${canonicalUrl}" />\n${hreflangBlock}`
   );
+
+  // Point GitHub link to the localized README.<lang>.md when available
+  if (!isEn && hasLocalizedReadme) {
+    html = html.replace(
+      /href="https:\/\/github\.com\/d-lebed\/esphome-bdr-ble"/g,
+      `href="https://github.com/d-lebed/esphome-bdr-ble/blob/main/README.${lang}.md"`
+    );
+  }
 
   // Rewrite shared script paths and preload the language's catalog dictionary
   if (!isEn) {
@@ -382,11 +402,12 @@ function main() {
   for (const lang of langs) {
     const dir = lang === "en" ? OUT_DIR : path.join(OUT_DIR, lang);
     fs.mkdirSync(dir, { recursive: true });
+    const hasLocalizedReadme = lang !== "en" && fs.existsSync(path.join(ROOT_DIR, `README.${lang}.md`));
 
-    const builtIndex = buildIndexHtml(indexTemplate, lang, langs, indexI18n[lang]);
+    const builtIndex = buildIndexHtml(indexTemplate, lang, langs, indexI18n[lang], hasLocalizedReadme);
     fs.writeFileSync(path.join(dir, "index.html"), builtIndex, "utf8");
 
-    const builtConfig = buildConfiguratorHtml(configTemplate, lang, langs, uiI18n[lang], indexI18n[lang]);
+    const builtConfig = buildConfiguratorHtml(configTemplate, lang, langs, uiI18n[lang], indexI18n[lang], hasLocalizedReadme);
     fs.writeFileSync(path.join(dir, "configurator.html"), builtConfig, "utf8");
   }
 

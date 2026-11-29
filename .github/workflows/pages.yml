@@ -6,6 +6,7 @@ on:
     paths:
       - "docs/**"
       - "scripts/build_pages.js"
+      - "README*.md"
       - ".github/workflows/pages.yml"
   workflow_dispatch:
 

@@ -649,7 +649,7 @@ void test_time_program() {
   assert(decode_time_program(empty_buf, sizeof(empty_buf), out));
   assert(out == "Empty");
 
-  // Activity-only schedule: 06:00 act=2 (slot 36), 22:00 act=1 (slot 132)
+  // Activity-only schedule: 06:00 2 (slot 36), 22:00 1 (slot 132)
   uint8_t act_buf[19] = {};
   act_buf[0] = 2;
   pack_switch(act_buf, 0, 0, 2, 36);
@@ -661,30 +661,29 @@ void test_time_program() {
   assert(prog.switches[1].hour == 22 && prog.switches[1].minute == 0 &&
          prog.switches[1].activity == 1 && prog.switches[1].temp_tenths == 0);
   assert(decode_time_program(act_buf, sizeof(act_buf), out));
-  assert(out == "06:00 act=2, 22:00 act=1");
+  assert(out == "06:00 2, 22:00 1");
 
-  // Schedule with explicit temperatures: 06:30 act=2 (21.5°C), 22:40 act=1 (18.0°C)
+  // Schedule with explicit temperatures (whole drops .0, fractional keeps .5)
   uint8_t temp_buf[19] = {};
   temp_buf[0] = 2;
-  pack_switch(temp_buf, 0, 215, 2, 39);
-  pack_switch(temp_buf, 1, 180, 1, 136);
+  pack_switch(temp_buf, 0, 215, 5, 39);
+  pack_switch(temp_buf, 1, 180, 0, 136);
   assert(decode_time_program(temp_buf, sizeof(temp_buf), out));
-  assert(out == "06:30 act=2 (21.5°C), 22:40 act=1 (18.0°C)");
+  assert(out == "06:30 5 21.5, 22:40 0 18");
 
   // All 6 switches including 0x0FFF sentinel temp and 24:00 (slot 144)
   uint8_t full_buf[19] = {};
   full_buf[0] = 6;
-  pack_switch(full_buf, 0, 0x0FFF, 0, 0);    // 00:00 act=0 (sentinel temp ignored)
-  pack_switch(full_buf, 1, 200, 2, 36);      // 06:00 act=2 (20.0°C)
-  pack_switch(full_buf, 2, 0, 3, 72);        // 12:00 act=3
-  pack_switch(full_buf, 3, 210, 2, 102);     // 17:00 act=2 (21.0°C)
-  pack_switch(full_buf, 4, 0, 5, 132);       // 22:00 act=5
-  pack_switch(full_buf, 5, 0, 1, 144);       // 24:00 act=1
+  pack_switch(full_buf, 0, 0x0FFF, 0, 0);    // 00:00 0 (sentinel temp ignored)
+  pack_switch(full_buf, 1, 200, 1, 36);      // 06:00 1 20
+  pack_switch(full_buf, 2, 0, 3, 72);        // 12:00 3
+  pack_switch(full_buf, 3, 215, 5, 102);     // 17:00 5 21.5
+  pack_switch(full_buf, 4, 550, 1, 132);     // 22:00 1 55
+  pack_switch(full_buf, 5, 0, 0, 144);       // 24:00 0
   assert(decode_time_program(full_buf, sizeof(full_buf), out));
   assert(out ==
-         "00:00 act=0, 06:00 act=2 (20.0°C), 12:00 act=3, "
-         "17:00 act=2 (21.0°C), 22:00 act=5, 24:00 act=1");
-  assert(out.size() < 255);
+         "00:00 0, 06:00 1 20, 12:00 3, 17:00 5 21.5, 22:00 1 55, 24:00 0");
+  assert(out.size() < 128);
 
   // Reject invalid lengths, null pointer, count > 6, and time_slot > 144
   assert(!decode_time_program(nullptr, 19, out));
@@ -703,6 +702,90 @@ void test_time_program() {
   bad_time[0] = 1;
   pack_switch(bad_time, 0, 0, 2, 145);
   assert(!decode_time_program(bad_time, sizeof(bad_time), out));
+
+  // --- Parser & Read-Modify-Write Encoder tests ---
+  BdrTimeProgram parsed;
+  bool has_temp[TIME_PROGRAM_MAX_SWITCHES] = {};
+  std::vector<uint8_t> encoded;
+
+  // Empty & whitespace
+  assert(parse_time_program("Empty", parsed, has_temp));
+  assert(parsed.count == 0);
+  assert(parse_time_program("   ", parsed, has_temp));
+  assert(parsed.count == 0);
+
+  // Unsorted input is chronologically sorted; H:MM and optional °C accepted; bounds 10..75 accepted
+  assert(parse_time_program("22:00 0 10.0, 6:00 1 75, 15:30 5 22.5°C, 24:00 0",
+                            parsed, has_temp));
+  assert(parsed.count == 4);
+  assert(parsed.switches[0].hour == 6 && parsed.switches[0].minute == 0 &&
+         parsed.switches[0].activity == 1 && parsed.switches[0].temp_tenths == 750 &&
+         has_temp[0]);
+  assert(parsed.switches[1].hour == 15 && parsed.switches[1].minute == 30 &&
+         parsed.switches[1].activity == 5 && parsed.switches[1].temp_tenths == 225 &&
+         has_temp[1]);
+  assert(parsed.switches[2].hour == 22 && parsed.switches[2].minute == 0 &&
+         parsed.switches[2].activity == 0 && parsed.switches[2].temp_tenths == 100 &&
+         has_temp[2]);
+  assert(parsed.switches[3].hour == 24 && parsed.switches[3].minute == 0 &&
+         parsed.switches[3].activity == 0 && !has_temp[3]);
+
+  // Reject out-of-range temperatures (< 10 or > 75), non-10-min times, duplicates, >6 items, bad activity
+  assert(!parse_time_program("06:00 0 9.9", parsed, has_temp));
+  assert(!parse_time_program("06:00 0 0", parsed, has_temp));
+  assert(!parse_time_program("06:00 0 75.1", parsed, has_temp));
+  assert(!parse_time_program("06:00 0 80", parsed, has_temp));
+  assert(!parse_time_program("06:05 0 50", parsed, has_temp));
+  assert(!parse_time_program("24:10 0 50", parsed, has_temp));
+  assert(!parse_time_program("06:00 16 50", parsed, has_temp));
+  assert(!parse_time_program("06:00 0 50, 06:00 1 55", parsed, has_temp));
+  assert(!parse_time_program("06:00 0 50,", parsed, has_temp));
+  assert(!parse_time_program(
+      "01:00 0, 02:00 1, 03:00 0, 04:00 1, 05:00 0, 06:00 1, 07:00 0", parsed,
+      has_temp));
+
+  // RMW encoder requires a 19-byte prior read buffer
+  assert(parse_time_program("06:00 0, 15:00 1", parsed, has_temp));
+  assert(!encode_time_program(nullptr, 19, parsed, has_temp, encoded));
+  assert(!encode_time_program(empty_buf, 18, parsed, has_temp, encoded));
+
+  // RMW preserves cached temperatures for omitted temps and leaves untouched trailing slots intact
+  uint8_t prev_dhw[19] = {};
+  prev_dhw[0] = 4;
+  pack_switch(prev_dhw, 0, 500, 0, 36);   // 06:00 0 50
+  pack_switch(prev_dhw, 1, 550, 1, 90);   // 15:00 1 55
+  pack_switch(prev_dhw, 2, 500, 0, 102);  // 17:00 0 50
+  pack_switch(prev_dhw, 3, 550, 1, 132);  // 22:00 1 55
+  prev_dhw[16] = 0xAA;  // sentinel trailing bytes in unused slot 5
+  prev_dhw[17] = 0xBB;
+  prev_dhw[18] = 0xCC;
+
+  // Shrink from 4 -> 2 switches without specifying temps: preserves 50 and 55 + trailing slots 2..5
+  assert(parse_time_program("07:00 0, 18:00 1", parsed, has_temp));
+  assert(encode_time_program(prev_dhw, sizeof(prev_dhw), parsed, has_temp,
+                             encoded));
+  assert(encoded.size() == 19);
+  assert(encoded[0] == 2);
+  assert(encoded[7] == prev_dhw[7] && encoded[8] == prev_dhw[8] &&
+         encoded[9] == prev_dhw[9]);  // slot 2 untouched
+  assert(encoded[16] == 0xAA && encoded[17] == 0xBB &&
+         encoded[18] == 0xCC);        // slot 5 untouched
+  assert(decode_time_program(encoded.data(), encoded.size(), out));
+  assert(out == "07:00 0 50, 18:00 1 55");
+
+  // Explicit Custom activity temp (act=5, 22.5°C) overrides; unseen act without temp stays 0
+  assert(parse_time_program("06:00 1, 18:00 5 22.5, 22:00 2", parsed, has_temp));
+  assert(encode_time_program(prev_dhw, sizeof(prev_dhw), parsed, has_temp,
+                             encoded));
+  assert(decode_time_program(encoded.data(), encoded.size(), out));
+  assert(out == "06:00 1 55, 18:00 5 22.5, 22:00 2");
+
+  // Identical edit produces byte-for-byte identical buffer (enables no-op write skip)
+  assert(parse_time_program("06:00 0 50, 15:00 1 55, 17:00 0 50, 22:00 1 55",
+                            parsed, has_temp));
+  assert(encode_time_program(prev_dhw, sizeof(prev_dhw), parsed, has_temp,
+                             encoded));
+  assert(std::memcmp(encoded.data(), prev_dhw, 19) == 0);
 }
 
 }  // namespace

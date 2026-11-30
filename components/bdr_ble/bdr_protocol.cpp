@@ -657,18 +657,26 @@ bool decode_time_program(const uint8_t *data, size_t data_len,
     return true;
   }
 
-  char entry[40];
+  char entry[32];
   for (uint8_t i = 0; i < prog.count; i++) {
     const auto &sw = prog.switches[i];
     if (sw.temp_tenths > 0) {
-      snprintf(entry, sizeof(entry), "%02u:%02u act=%u (%u.%u°C)",
-               static_cast<unsigned>(sw.hour),
-               static_cast<unsigned>(sw.minute),
-               static_cast<unsigned>(sw.activity),
-               static_cast<unsigned>(sw.temp_tenths / 10U),
-               static_cast<unsigned>(sw.temp_tenths % 10U));
+      if ((sw.temp_tenths % 10U) == 0) {
+        snprintf(entry, sizeof(entry), "%02u:%02u %u %u",
+                 static_cast<unsigned>(sw.hour),
+                 static_cast<unsigned>(sw.minute),
+                 static_cast<unsigned>(sw.activity),
+                 static_cast<unsigned>(sw.temp_tenths / 10U));
+      } else {
+        snprintf(entry, sizeof(entry), "%02u:%02u %u %u.%u",
+                 static_cast<unsigned>(sw.hour),
+                 static_cast<unsigned>(sw.minute),
+                 static_cast<unsigned>(sw.activity),
+                 static_cast<unsigned>(sw.temp_tenths / 10U),
+                 static_cast<unsigned>(sw.temp_tenths % 10U));
+      }
     } else {
-      snprintf(entry, sizeof(entry), "%02u:%02u act=%u",
+      snprintf(entry, sizeof(entry), "%02u:%02u %u",
                static_cast<unsigned>(sw.hour),
                static_cast<unsigned>(sw.minute),
                static_cast<unsigned>(sw.activity));
@@ -679,6 +687,321 @@ bool decode_time_program(const uint8_t *data, size_t data_len,
     }
     out_str += entry;
   }
+  return true;
+}
+
+namespace {
+
+bool is_ascii_space(char c) {
+  return c == ' ' || c == '\t' || c == '\r' || c == '\n';
+}
+
+bool is_ascii_digit(char c) { return c >= '0' && c <= '9'; }
+
+bool parse_uint_range(const char *p, size_t len, uint32_t max_val,
+                      uint32_t &out_val) {
+  if (len == 0 || len > 4) {
+    return false;
+  }
+  uint32_t v = 0;
+  for (size_t i = 0; i < len; i++) {
+    if (!is_ascii_digit(p[i])) {
+      return false;
+    }
+    v = v * 10U + static_cast<uint32_t>(p[i] - '0');
+    if (v > max_val) {
+      return false;
+    }
+  }
+  out_val = v;
+  return true;
+}
+
+bool parse_temp_tenths(const char *p, size_t len, uint16_t &out_tenths) {
+  // Tolerate optional trailing "°C" (UTF-8 C2 B0 43) or 'C'/'c'
+  if (len >= 3 && static_cast<uint8_t>(p[len - 3]) == 0xC2 &&
+      static_cast<uint8_t>(p[len - 2]) == 0xB0 &&
+      (p[len - 1] == 'C' || p[len - 1] == 'c')) {
+    len -= 3;
+  } else if (len >= 1 && (p[len - 1] == 'C' || p[len - 1] == 'c')) {
+    len -= 1;
+  }
+  if (len == 0) {
+    return false;
+  }
+
+  size_t dot = len;
+  for (size_t i = 0; i < len; i++) {
+    if (p[i] == '.') {
+      if (dot != len) {
+        return false;  // multiple dots
+      }
+      dot = i;
+    }
+  }
+
+  uint32_t whole = 0;
+  uint32_t frac = 0;
+  if (dot == len) {
+    if (!parse_uint_range(p, len, 100U, whole)) {
+      return false;
+    }
+  } else {
+    size_t frac_len = len - dot - 1U;
+    if (dot == 0 || frac_len != 1U) {
+      return false;  // require whole part and exactly 1 decimal digit
+    }
+    if (!parse_uint_range(p, dot, 100U, whole) ||
+        !parse_uint_range(p + dot + 1U, 1U, 9U, frac)) {
+      return false;
+    }
+  }
+
+  uint32_t tenths = whole * 10U + frac;
+  if (tenths < TIME_PROGRAM_MIN_TEMP_TENTHS ||
+      tenths > TIME_PROGRAM_MAX_TEMP_TENTHS) {
+    return false;
+  }
+  out_tenths = static_cast<uint16_t>(tenths);
+  return true;
+}
+
+}  // namespace
+
+bool parse_time_program(const std::string &str, BdrTimeProgram &out_prog,
+                        bool out_has_temp[TIME_PROGRAM_MAX_SWITCHES]) {
+  out_prog = {};
+  if (out_has_temp == nullptr) {
+    return false;
+  }
+  for (uint8_t i = 0; i < TIME_PROGRAM_MAX_SWITCHES; i++) {
+    out_has_temp[i] = false;
+  }
+
+  size_t start = 0;
+  size_t end = str.size();
+  while (start < end && is_ascii_space(str[start])) {
+    start++;
+  }
+  while (end > start && is_ascii_space(str[end - 1])) {
+    end--;
+  }
+  if (start == end) {
+    return true;  // empty string -> 0 switches
+  }
+
+  // Case-insensitive "Empty"
+  if (end - start == 5) {
+    auto lower = [](char c) -> char {
+      return (c >= 'A' && c <= 'Z') ? static_cast<char>(c - 'A' + 'a') : c;
+    };
+    if (lower(str[start + 0]) == 'e' && lower(str[start + 1]) == 'm' &&
+        lower(str[start + 2]) == 'p' && lower(str[start + 3]) == 't' &&
+        lower(str[start + 4]) == 'y') {
+      return true;
+    }
+  }
+
+  uint8_t count = 0;
+  size_t pos = start;
+  while (pos <= end) {
+    size_t comma = str.find(',', pos);
+    size_t seg_end = (comma == std::string::npos || comma > end) ? end : comma;
+
+    size_t s = pos;
+    size_t e = seg_end;
+    while (s < e && is_ascii_space(str[s])) {
+      s++;
+    }
+    while (e > s && is_ascii_space(str[e - 1])) {
+      e--;
+    }
+    if (s == e || count >= TIME_PROGRAM_MAX_SWITCHES) {
+      return false;
+    }
+
+    // Split segment into 2 or 3 whitespace-separated tokens: HH:MM <act> [<temp>]
+    const char *tok_ptr[4] = {};
+    size_t tok_len[4] = {};
+    size_t ntok = 0;
+    size_t cur = s;
+    while (cur < e) {
+      while (cur < e && is_ascii_space(str[cur])) {
+        cur++;
+      }
+      if (cur >= e) {
+        break;
+      }
+      if (ntok >= 4) {
+        return false;
+      }
+      size_t t0 = cur;
+      while (cur < e && !is_ascii_space(str[cur])) {
+        cur++;
+      }
+      tok_ptr[ntok] = str.data() + t0;
+      tok_len[ntok] = cur - t0;
+      ntok++;
+    }
+    if (ntok != 2 && ntok != 3) {
+      return false;
+    }
+
+    // Token 0: H:MM or HH:MM on 10-minute boundary (00:00..24:00)
+    size_t colon = tok_len[0];
+    for (size_t k = 0; k < tok_len[0]; k++) {
+      if (tok_ptr[0][k] == ':') {
+        if (colon != tok_len[0]) {
+          return false;
+        }
+        colon = k;
+      }
+    }
+    if (colon == 0 || colon > 2 || tok_len[0] - colon - 1U != 2U) {
+      return false;
+    }
+    uint32_t hour = 0;
+    uint32_t minute = 0;
+    if (!parse_uint_range(tok_ptr[0], colon, 24U, hour) ||
+        !parse_uint_range(tok_ptr[0] + colon + 1U, 2U, 59U, minute)) {
+      return false;
+    }
+    if ((minute % 10U) != 0 || (hour * 60U + minute) > 1440U) {
+      return false;
+    }
+
+    // Token 1: activity index 0..15
+    uint32_t activity = 0;
+    if (!parse_uint_range(tok_ptr[1], tok_len[1], 15U, activity)) {
+      return false;
+    }
+
+    // Optional Token 2: explicit temperature in [10.0, 75.0] °C
+    uint16_t temp_tenths = 0;
+    bool has_temp = false;
+    if (ntok == 3) {
+      if (!parse_temp_tenths(tok_ptr[2], tok_len[2], temp_tenths)) {
+        return false;
+      }
+      has_temp = true;
+    }
+
+    out_prog.switches[count].hour = static_cast<uint8_t>(hour);
+    out_prog.switches[count].minute = static_cast<uint8_t>(minute);
+    out_prog.switches[count].activity = static_cast<uint8_t>(activity);
+    out_prog.switches[count].temp_tenths = temp_tenths;
+    out_has_temp[count] = has_temp;
+    count++;
+
+    if (comma == std::string::npos || comma >= end) {
+      break;
+    }
+    pos = comma + 1U;
+  }
+
+  // Insertion-sort switchpoints chronologically (preserving out_has_temp alignment)
+  for (uint8_t i = 1; i < count; i++) {
+    BdrTimeProgramSwitch key_sw = out_prog.switches[i];
+    bool key_has = out_has_temp[i];
+    uint16_t key_min = static_cast<uint16_t>(key_sw.hour) * 60U + key_sw.minute;
+    int j = static_cast<int>(i) - 1;
+    while (j >= 0) {
+      uint16_t cur_min =
+          static_cast<uint16_t>(out_prog.switches[j].hour) * 60U +
+          out_prog.switches[j].minute;
+      if (cur_min <= key_min) {
+        break;
+      }
+      out_prog.switches[j + 1] = out_prog.switches[j];
+      out_has_temp[j + 1] = out_has_temp[j];
+      j--;
+    }
+    out_prog.switches[j + 1] = key_sw;
+    out_has_temp[j + 1] = key_has;
+  }
+
+  // Reject duplicate timestamps
+  for (uint8_t i = 1; i < count; i++) {
+    uint16_t prev_min =
+        static_cast<uint16_t>(out_prog.switches[i - 1].hour) * 60U +
+        out_prog.switches[i - 1].minute;
+    uint16_t cur_min =
+        static_cast<uint16_t>(out_prog.switches[i].hour) * 60U +
+        out_prog.switches[i].minute;
+    if (prev_min == cur_min) {
+      return false;
+    }
+  }
+
+  out_prog.count = count;
+  return true;
+}
+
+bool encode_time_program(const uint8_t *prev_raw, size_t prev_raw_len,
+                         const BdrTimeProgram &parsed,
+                         const bool has_explicit_temp[TIME_PROGRAM_MAX_SWITCHES],
+                         std::vector<uint8_t> &out_bytes) {
+  out_bytes.clear();
+  if (prev_raw == nullptr || prev_raw_len != TIME_PROGRAM_PAYLOAD_LEN ||
+      has_explicit_temp == nullptr ||
+      parsed.count > TIME_PROGRAM_MAX_SWITCHES) {
+    return false;
+  }
+
+  BdrTimeProgram prev_prog;
+  bool have_prev_prog = decode_time_program_parts(prev_raw, prev_raw_len, prev_prog);
+
+  // Start from exact previous 19-byte buffer so unused trailing slots stay untouched
+  out_bytes.assign(prev_raw, prev_raw + TIME_PROGRAM_PAYLOAD_LEN);
+  out_bytes[0] = parsed.count;
+
+  for (uint8_t i = 0; i < parsed.count; i++) {
+    const auto &sw = parsed.switches[i];
+    uint16_t total_min = static_cast<uint16_t>(sw.hour) * 60U + sw.minute;
+    if ((sw.minute % 10U) != 0 || total_min > 1440U || sw.activity > 15U) {
+      out_bytes.clear();
+      return false;
+    }
+    uint8_t time_slot = static_cast<uint8_t>(total_min / 10U);
+
+    uint16_t temp_tenths = 0;
+    if (has_explicit_temp[i]) {
+      if (sw.temp_tenths < TIME_PROGRAM_MIN_TEMP_TENTHS ||
+          sw.temp_tenths > TIME_PROGRAM_MAX_TEMP_TENTHS) {
+        out_bytes.clear();
+        return false;
+      }
+      temp_tenths = sw.temp_tenths;
+    } else if (have_prev_prog) {
+      // Preserve last-read temperature: prefer exact (time, activity) match, then activity match
+      for (uint8_t k = 0; k < prev_prog.count; k++) {
+        if (prev_prog.switches[k].hour == sw.hour &&
+            prev_prog.switches[k].minute == sw.minute &&
+            prev_prog.switches[k].activity == sw.activity &&
+            prev_prog.switches[k].temp_tenths > 0) {
+          temp_tenths = prev_prog.switches[k].temp_tenths;
+          break;
+        }
+      }
+      if (temp_tenths == 0) {
+        for (uint8_t k = 0; k < prev_prog.count; k++) {
+          if (prev_prog.switches[k].activity == sw.activity &&
+              prev_prog.switches[k].temp_tenths > 0) {
+            temp_tenths = prev_prog.switches[k].temp_tenths;
+            break;
+          }
+        }
+      }
+    }
+
+    size_t off = 1U + static_cast<size_t>(i) * 3U;
+    uint16_t word = static_cast<uint16_t>((temp_tenths & 0x0FFFU) |
+                                          ((sw.activity & 0x0FU) << 12));
+    out_bytes[off] = static_cast<uint8_t>(word & 0xFFU);
+    out_bytes[off + 1] = static_cast<uint8_t>((word >> 8) & 0xFFU);
+    out_bytes[off + 2] = time_slot;
+  }
+
   return true;
 }
 

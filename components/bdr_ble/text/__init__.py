@@ -26,11 +26,12 @@ from .. import (
     BdrBleComponent,
     bdr_ble_ns,
 )
-from ..obd import infer_sensor_metadata
+from ..obd import DATA_TYPE_MAP, infer_sensor_metadata
 from ..schema_helpers import (
     CONF_RESOLVED_INDEX,
     CONF_RESOLVED_MAX_LEN,
     CONF_RESOLVED_SUB,
+    CONF_RESOLVED_TYPE,
     apply_default_name,
     iter_platform_items,
     make_platform_schema,
@@ -54,9 +55,10 @@ def _preprocess_text_item(value: Any) -> dict[str, Any]:
         "e.g. 'parZoneFriendlyName', 'parZoneFriendlyNameUserActivity', or 'AP089'",
     )
     dtype = dp["type"]
-    if dtype != "VisibleString":
+    if dtype not in ("VisibleString", "TimeProgram"):
         raise cv.Invalid(
-            f"OBD parameter '{cfg[CONF_PARAMETER]}' ({dp['name']}) has type '{dtype}' (not VisibleString). "
+            f"OBD parameter '{cfg[CONF_PARAMETER]}' ({dp['name']}) has type '{dtype}' "
+            f"(not VisibleString or TimeProgram). "
             f"Use 'number:' for numeric parameters or 'select:' for Enum parameters instead of 'text:'."
         )
     if not dp.get("rw", False):
@@ -69,7 +71,7 @@ def _preprocess_text_item(value: Any) -> dict[str, Any]:
             )
         else:
             raise cv.Invalid(
-                f"OBD string datapoint '{cfg[CONF_PARAMETER]}' ({dp['name']}) is read-only ({dp.get('cls', 'Signal')}). "
+                f"OBD datapoint '{cfg[CONF_PARAMETER]}' ({dp['name']}) is read-only ({dp.get('cls', 'Signal')}). "
                 f"Use 'text_sensor:' instead of 'text:'."
             )
 
@@ -77,14 +79,17 @@ def _preprocess_text_item(value: Any) -> dict[str, Any]:
     apply_default_name(cfg, meta["default_name"])
 
     if CONF_ICON not in cfg:
-        cfg[CONF_ICON] = "mdi:form-textbox"
+        cfg[CONF_ICON] = (
+            "mdi:calendar-clock" if dtype == "TimeProgram" else "mdi:form-textbox"
+        )
     if CONF_ENTITY_CATEGORY not in cfg:
         cfg[CONF_ENTITY_CATEGORY] = ENTITY_CATEGORY_CONFIG
     if CONF_MODE not in cfg:
         cfg[CONF_MODE] = "TEXT"
 
+    default_max_len = 128 if dtype == "TimeProgram" else dp.get("len", 20)
     min_len = int(cfg.get(CONF_MIN_LENGTH, 0))
-    max_len = max(1, min(255, int(cfg.get(CONF_MAX_LENGTH, dp.get("len", 20)))))
+    max_len = max(1, min(255, int(cfg.get(CONF_MAX_LENGTH, default_max_len))))
     if min_len > max_len:
         raise cv.Invalid(
             f"min_length ({min_len}) cannot be greater than max_length ({max_len}) "
@@ -93,6 +98,7 @@ def _preprocess_text_item(value: Any) -> dict[str, Any]:
 
     cfg[CONF_RESOLVED_INDEX] = dp["index"]
     cfg[CONF_RESOLVED_SUB] = dp["sub"]
+    cfg[CONF_RESOLVED_TYPE] = DATA_TYPE_MAP[dtype]
     cfg[CONF_RESOLVED_MAX_LEN] = max_len
     return cfg
 
@@ -112,6 +118,7 @@ _TEXT_ITEM_BASE = text.text_schema(
         cv.Optional(CONF_MAX_LENGTH): cv.int_range(min=1, max=255),
         cv.Required(CONF_RESOLVED_INDEX): cv.int_,
         cv.Required(CONF_RESOLVED_SUB): cv.int_,
+        cv.Required(CONF_RESOLVED_TYPE): cv.int_,
         cv.Required(CONF_RESOLVED_MAX_LEN): cv.int_,
     }
 )
@@ -130,6 +137,7 @@ async def to_code(config: dict[str, Any]) -> None:
     for item_cfg, interval_ms, node_id_val in iter_platform_items(config, CONF_TEXTS):
         min_len = int(item_cfg.get(CONF_MIN_LENGTH, 0))
         max_len = int(item_cfg[CONF_RESOLVED_MAX_LEN])
+        data_type = int(item_cfg[CONF_RESOLVED_TYPE])
 
         txt = await text.new_text(item_cfg, min_length=min_len, max_length=max_len)
         await cg.register_parented(txt, hub)
@@ -140,6 +148,7 @@ async def to_code(config: dict[str, Any]) -> None:
                 item_cfg[CONF_RESOLVED_INDEX],
                 item_cfg[CONF_RESOLVED_SUB],
                 max_len,
+                data_type,
             )
         )
         cg.add(
@@ -149,5 +158,6 @@ async def to_code(config: dict[str, Any]) -> None:
                 item_cfg[CONF_RESOLVED_SUB],
                 interval_ms,
                 node_id_val,
+                data_type,
             )
         )

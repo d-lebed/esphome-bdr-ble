@@ -403,12 +403,15 @@ void BdrBleComponent::register_select(BdrBleSelect *sel, uint16_t index,
 #ifdef USE_TEXT
 void BdrBleComponent::register_text(text::Text *txt, uint16_t index,
                                     uint8_t sub_index, uint32_t interval_ms,
-                                    uint8_t node_id) {
+                                    uint8_t node_id, uint8_t data_type) {
+  auto bdr_type = static_cast<BdrDataType>(data_type);
   auto &dp = this->registry_.get_or_create_datapoint(
-      interval_ms, this->resolve_node_id_(node_id), index, sub_index,
-      BDR_TYPE_VISIBLE_STRING, 1.0f);
-  if (txt != nullptr && txt->traits.get_max_length() > 0 &&
-      txt->traits.get_max_length() <= 255) {
+      interval_ms, this->resolve_node_id_(node_id), index, sub_index, bdr_type,
+      1.0f);
+  if (bdr_type == BDR_TYPE_TIME_PROGRAM) {
+    dp.max_len = TIME_PROGRAM_PAYLOAD_LEN;
+  } else if (txt != nullptr && txt->traits.get_max_length() > 0 &&
+             txt->traits.get_max_length() <= 255) {
     dp.max_len = static_cast<uint8_t>(txt->traits.get_max_length());
   }
   dp.texts.push_back(txt);

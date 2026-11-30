@@ -142,7 +142,8 @@ class BdrBleComponent : public Component, public ble_client::BLEClientNode {
 
 #ifdef USE_TEXT
   void register_text(text::Text *txt, uint16_t index, uint8_t sub_index,
-                     uint32_t interval_ms, uint8_t node_id = 0xFF);
+                     uint32_t interval_ms, uint8_t node_id = 0xFF,
+                     uint8_t data_type = BDR_TYPE_VISIBLE_STRING);
 #endif
 
 #ifdef USE_BDR_BLE_DATETIME
@@ -169,6 +170,15 @@ class BdrBleComponent : public Component, public ble_client::BLEClientNode {
     return this->registry_.check_datapoint_bounds(resolved_node, index,
                                                   sub_index, raw_val, out_min,
                                                   out_max);
+  }
+
+  bool get_cached_time_program(uint8_t node_id, uint16_t index,
+                               uint8_t sub_index,
+                               uint8_t out_raw[TIME_PROGRAM_PAYLOAD_LEN]) const {
+    uint8_t resolved_node =
+        (node_id == 0xFF) ? this->default_node_id_ : node_id;
+    return this->registry_.get_cached_time_program(resolved_node, index,
+                                                   sub_index, out_raw);
   }
 
   void gattc_event_handler(esp_gattc_cb_event_t event, esp_gatt_if_t gattc_if,

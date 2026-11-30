@@ -315,6 +315,8 @@ enum BdrDataType : uint8_t {
 
 inline constexpr size_t TIME_PROGRAM_PAYLOAD_LEN = 19;
 inline constexpr uint8_t TIME_PROGRAM_MAX_SWITCHES = 6;
+inline constexpr uint16_t TIME_PROGRAM_MIN_TEMP_TENTHS = 100;  // 10.0 °C
+inline constexpr uint16_t TIME_PROGRAM_MAX_TEMP_TENTHS = 750;  // 75.0 °C
 
 /// Flash-backed (.rodata) enum option entry emitted at compile time by obd.py / schema_helpers.py.
 struct EnumEntry {
@@ -422,10 +424,27 @@ struct BdrTimeProgram {
 bool decode_time_program_parts(const uint8_t *data, size_t data_len,
                                BdrTimeProgram &out_prog);
 
-/// Decode a 19-byte BDR TimeProgram schedule payload into a compact human-readable string
-/// (e.g. "06:00 act=2 (21.5°C), 22:00 act=1" or "Empty").
+/// Decode a 19-byte BDR TimeProgram schedule payload into a compact, locale-independent string
+/// ("06:00 0 50, 07:00 1 55", "06:00 1, 22:00 0" when temp=0, or "Empty").
 bool decode_time_program(const uint8_t *data, size_t data_len,
                          std::string &out_str);
+
+/// Parse a compact TimeProgram string ("HH:MM <act> [<temp>], ..." or "Empty") into
+/// chronologically sorted switchpoints.
+/// Enforces 0..6 switches, 10-minute increments (00:00..24:00), no duplicate timestamps,
+/// activity 0..15, and explicit temperatures strictly in [10.0, 75.0] °C.
+bool parse_time_program(const std::string &str, BdrTimeProgram &out_prog,
+                        bool out_has_temp[TIME_PROGRAM_MAX_SWITCHES]);
+
+/// Read-modify-write encoder for a 19-byte BDR TimeProgram payload.
+/// Starts from `prev_raw` (must be 19 bytes from a prior boiler read), updates byte[0]
+/// (`nrOfSwitchesDefined`) and active switch slots `0..parsed.count-1`, preserves
+/// omitted switchpoint temperatures from `prev_raw` (matching `(time, activity)`, then
+/// `activity`, else 0), and leaves unused trailing bytes intact.
+bool encode_time_program(const uint8_t *prev_raw, size_t prev_raw_len,
+                         const BdrTimeProgram &parsed,
+                         const bool has_explicit_temp[TIME_PROGRAM_MAX_SWITCHES],
+                         std::vector<uint8_t> &out_bytes);
 
 /// Classify a 32-bit CANopen SDO abort code into permanent, auth/access, GetList-incompatible, or transient.
 SdoAbortCategory classify_sdo_abort(uint32_t abort_code);

@@ -217,6 +217,21 @@ uint8_t BdrDatapointRegistry::get_datapoint_wire_size(
   return 1;
 }
 
+bool BdrDatapointRegistry::get_cached_time_program(
+    uint8_t node_id, uint16_t index, uint8_t sub_index,
+    uint8_t out_raw[TIME_PROGRAM_PAYLOAD_LEN]) const {
+  if (out_raw == nullptr) {
+    return false;
+  }
+  const auto *dp = this->find_datapoint(node_id, index, sub_index);
+  if (dp == nullptr ||
+      dp->last_raw_payload.size() != TIME_PROGRAM_PAYLOAD_LEN) {
+    return false;
+  }
+  std::memcpy(out_raw, dp->last_raw_payload.data(), TIME_PROGRAM_PAYLOAD_LEN);
+  return true;
+}
+
 bool BdrDatapointRegistry::check_datapoint_bounds(uint8_t node_id,
                                                   uint16_t index,
                                                   uint8_t sub_index,
@@ -253,6 +268,11 @@ BdrDatapointRegistry::find_or_create_node_snapshot_(uint8_t node_id) {
 void BdrDatapointRegistry::on_connect() {
   this->clear_discovered_snapshots();
   this->reset_polling_flags();
+  for (auto &grp : this->poll_groups_) {
+    for (auto &dp : grp.items) {
+      dp.last_raw_payload.clear();
+    }
+  }
 }
 
 void BdrDatapointRegistry::reset_polling_flags() {
@@ -773,6 +793,30 @@ void BdrDatapointRegistry::dispatch_datapoint_value(uint8_t node_id,
                "Ignoring invalid VisibleString payload on 0x%04X:%02X (len=%zu, expected=%u)",
                index, sub_index, data_len, dp->max_len);
     }
+  } else if (!dp->texts.empty() && dp->data_type == BDR_TYPE_TIME_PROGRAM) {
+    std::string sched_val;
+    if (decode_time_program(data, data_len, sched_val)) {
+      dp->ever_succeeded = true;
+      dp->unsupported_strikes = 0;
+      dp->access_reauth_tried = false;
+      dp->last_raw_payload.assign(data, data + data_len);
+      char raw_hex[64];
+      int hpos = 0;
+      for (size_t b = 0;
+           b < data_len && hpos < static_cast<int>(sizeof(raw_hex)) - 4; b++) {
+        hpos += snprintf(raw_hex + hpos, sizeof(raw_hex) - hpos, "%s%02X",
+                         (b > 0) ? " " : "", data[b]);
+      }
+      ESP_LOGD(TAG, "TimeProgram 0x%04X:%02X raw=[%s] -> %s", index, sub_index,
+               raw_hex, sched_val.c_str());
+      for (auto *txt : dp->texts) {
+        txt->publish_state(sched_val);
+      }
+    } else {
+      ESP_LOGW(TAG,
+               "Ignoring invalid TimeProgram payload on 0x%04X:%02X (len=%zu)",
+               index, sub_index, data_len);
+    }
   }
 #endif
 
@@ -837,6 +881,7 @@ void BdrDatapointRegistry::dispatch_datapoint_value(uint8_t node_id,
                  index, sub_index, data_len);
         valid_text = false;
       } else {
+        dp->last_raw_payload.assign(data, data + data_len);
         char raw_hex[64];
         int hpos = 0;
         for (size_t b = 0;

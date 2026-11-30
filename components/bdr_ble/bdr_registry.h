@@ -57,6 +57,7 @@ struct DatapointRegistration {
   uint8_t unsupported_strikes{0};
   const EnumEntry *enum_table{nullptr};
   size_t enum_table_len{0};
+  std::vector<uint8_t> last_raw_payload;
 
 #ifdef USE_SENSOR
   std::vector<sensor::Sensor *> sensors;
@@ -113,6 +114,12 @@ class BdrDatapointRegistry {
 
   uint8_t get_datapoint_wire_size(uint8_t node_id, uint16_t index,
                                   uint8_t sub_index) const;
+
+  /// Copy the last successfully read 19-byte raw TimeProgram payload for read-modify-write.
+  /// Returns false until the datapoint has been read at least once in the current session.
+  bool get_cached_time_program(uint8_t node_id, uint16_t index,
+                               uint8_t sub_index,
+                               uint8_t out_raw[TIME_PROGRAM_PAYLOAD_LEN]) const;
 
   /// Check an unsigned raw value against 0x502B hardware bounds if available.
   /// Returns true if allowed (or if no bounds were reported); returns false and fills out_min/out_max if out of range.

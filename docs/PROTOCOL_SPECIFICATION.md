@@ -233,6 +233,7 @@ After desegmenting from `ab9af948-fb86-492d-820d-bdea2dcb7ecf` (handle `20`), ve
   - `U32`, `I32`: **4 bytes LE**
   - `VisibleString`: fixed-length UTF-8 byte array null-padded (`0x00`) to `max_len` bytes (truncated safely on UTF-8 codepoint boundaries)
   - `TimeOfDay`: **6 bytes LE** CiA 301 `TIME_OF_DAY` (`[uint32_t ms_since_midnight (bits 0..27), uint16_t days_since_1984]`, valid range `1984-01-01` .. `2163-06-05`, or all zeros `00 00 00 00 00 00` to clear/unset)
+  - `TimeProgram`: **19 bytes** read-modify-write daily schedule (`byte[0]` = `nrOfSwitchesDefined` `0..6`, followed by `6 × 3`-byte switchpoints). Writes are only allowed after the first successful read in the current BLE session, validate `0..6` unique chronologically sorted 10-minute slots (`00:00..24:00`), activity `0..15`, and explicit temperatures in `[10.0, 75.0] °C`, preserve omitted temperatures and untouched trailing slots from the last-read buffer, and skip the BLE write when the resulting 19-byte buffer is unchanged.
 - **Write Positive Ack (`Function = 0x05`, 10 bytes)**:
   `02 01 00 00 05 03 <NodeId> <Index_HI> <Index_LO> <SubIndex>`
 - **Write Negative Ack / SDO Abort (`Function = 0x06`, 14 bytes)**:

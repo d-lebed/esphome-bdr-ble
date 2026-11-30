@@ -85,7 +85,8 @@ text_sensor:
     status:
       name: "BLE Status"
 
-  # Daily schedule TimeProgram parameters (formatted e.g. "06:00 act=2 (21.5°C), 22:00 act=1" or "Empty")
+  # Daily schedule TimeProgram parameters (formatted e.g. "06:00 0 50, 07:00 1 55", "06:00 1, 22:00 0", or "Empty")
+  # Use 'text:' instead of 'text_sensor:' to make schedules editable from Home Assistant (read-modify-write after first read)
   # - platform: bdr_ble
   #   update_interval: 60s
   #   sensors:

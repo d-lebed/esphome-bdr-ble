@@ -1267,7 +1267,8 @@
       const isWritableNumeric = dp.cls === "Parameter" && !!dp.rw && ["U8", "I8", "U16", "I16", "U32", "I32"].includes(dp.type);
       const isWritableString = dp.cls === "Parameter" && !!dp.rw && dp.type === "VisibleString";
       const isWritableDateTime = dp.cls === "Parameter" && !!dp.rw && dp.type === "TimeOfDay";
-      const isWritable = isWritableEnum || isWritableNumeric || isWritableString || isWritableDateTime;
+      const isWritableTimeProgram = dp.cls === "Parameter" && !!dp.rw && dp.type === "TimeProgram";
+      const isWritable = isWritableEnum || isWritableNumeric || isWritableString || isWritableDateTime || isWritableTimeProgram;
       const BOOLEAN_ENUMS = new Set([
         "OffOn", "InactiveActive", "YesNo", "EnableDisable",
         "AvailableNotAvailable", "CoolingAllowed", "CompressorLocked",
@@ -1281,7 +1282,7 @@
       let defaultPlatform = "sensor";
       if (isWritableEnum) defaultPlatform = "select";
       else if (isWritableNumeric) defaultPlatform = "number";
-      else if (isWritableString) defaultPlatform = "text";
+      else if (isWritableString || isWritableTimeProgram) defaultPlatform = "text";
       else if (isWritableDateTime) defaultPlatform = "datetime";
       else if (isBooleanEnum) defaultPlatform = "binary_sensor";
       else if (dp.type === "VisibleString" || dp.type === "TimeOfDay" || dp.type === "TimeProgram") defaultPlatform = "text_sensor";
@@ -1305,6 +1306,7 @@
         isWritableNumeric,
         isWritableString,
         isWritableDateTime,
+        isWritableTimeProgram,
         isWritable,
         isBooleanEnum,
         cleanLabel,
@@ -2165,7 +2167,7 @@
           html += "<option value=\"number\" " + (platVal === "number" ? "selected" : "") + ">number (rw)</option>";
           html += "<option value=\"sensor\" " + (platVal === "sensor" ? "selected" : "") + ">sensor (ro)</option>";
           html += "</select>";
-        } else if (dp.isWritableString) {
+        } else if (dp.isWritableString || dp.isWritableTimeProgram) {
           html += "<select onchange=\"updateRowField('" + dp.key + "', 'platform', this.value)\" " + (!isSel ? "disabled" : "") + ">";
           html += "<option value=\"text\" " + (platVal === "text" ? "selected" : "") + ">text (rw)</option>";
           html += "<option value=\"text_sensor\" " + (platVal === "text_sensor" ? "selected" : "") + ">text_sensor (ro)</option>";

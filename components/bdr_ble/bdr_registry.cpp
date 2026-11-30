@@ -159,6 +159,9 @@ DatapointRegistration &BdrDatapointRegistry::get_or_create_datapoint(
         } else if (data_type != BDR_TYPE_U16) {
           item.data_type = data_type;
         }
+        if (item.data_type == BDR_TYPE_TIME_PROGRAM && item.max_len == 0) {
+          item.max_len = TIME_PROGRAM_PAYLOAD_LEN;
+        }
         if (is_counter) {
           item.is_counter = true;
         }
@@ -185,6 +188,9 @@ DatapointRegistration &BdrDatapointRegistry::get_or_create_datapoint(
   reg.data_type = data_type;
   reg.scale = scale;
   reg.is_counter = is_counter;
+  if (data_type == BDR_TYPE_TIME_PROGRAM) {
+    reg.max_len = TIME_PROGRAM_PAYLOAD_LEN;
+  }
   target_group.items.push_back(std::move(reg));
   return target_group.items.back();
 }
@@ -823,6 +829,24 @@ void BdrDatapointRegistry::dispatch_datapoint_value(uint8_t node_id,
     } else if (dp->data_type == BDR_TYPE_TIME_OF_DAY) {
       if (!decode_time_of_day(data, data_len, text_val)) {
         valid_text = false;
+      }
+    } else if (dp->data_type == BDR_TYPE_TIME_PROGRAM) {
+      if (!decode_time_program(data, data_len, text_val)) {
+        ESP_LOGW(TAG,
+                 "Ignoring invalid TimeProgram payload on 0x%04X:%02X (len=%zu)",
+                 index, sub_index, data_len);
+        valid_text = false;
+      } else {
+        char raw_hex[64];
+        int hpos = 0;
+        for (size_t b = 0;
+             b < data_len && hpos < static_cast<int>(sizeof(raw_hex)) - 4;
+             b++) {
+          hpos += snprintf(raw_hex + hpos, sizeof(raw_hex) - hpos, "%s%02X",
+                           (b > 0) ? " " : "", data[b]);
+        }
+        ESP_LOGD(TAG, "TimeProgram 0x%04X:%02X raw=[%s] -> %s", index,
+                 sub_index, raw_hex, text_val.c_str());
       }
     } else {
       valid_text = false;

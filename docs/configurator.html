@@ -1259,7 +1259,7 @@
       else if (u === "bar" || u === "kPa" || u === "Pa" || u === "l/m" || u === "l") phys = "PRESS_FLOW";
       else if (u === "kW" || u === "W" || u === "%") phys = "POWER_MOD";
       else if (dp.type === "Enum") phys = "ENUM";
-      else if (dp.type === "VisibleString" || dp.type === "TimeOfDay") phys = "STRING_TIME";
+      else if (dp.type === "VisibleString" || dp.type === "TimeOfDay" || dp.type === "TimeProgram") phys = "STRING_TIME";
       else if (u === "V" || u === "A" || u === "µA" || u === "Hz" || u === "Rpm") phys = "ELEC_SPEED";
       else if (dp.cls === "Counter" || u === "Hours" || u === "HoursMinutes" || u === "Days") phys = "RUNTIME";
 
@@ -1275,7 +1275,7 @@
       ]);
       const isBooleanEnum = dp.type === "Enum" && BOOLEAN_ENUMS.has(dp.enum);
 
-      const defaultInterval = (dp.cls === "Counter" || u === "kWh" || u === "Hours")
+      const defaultInterval = (dp.cls === "Counter" || u === "kWh" || u === "Hours" || dp.type === "TimeProgram")
         ? "60s"
         : (dp.cls === "Parameter" ? "30s" : "10s");
       let defaultPlatform = "sensor";
@@ -1284,7 +1284,7 @@
       else if (isWritableString) defaultPlatform = "text";
       else if (isWritableDateTime) defaultPlatform = "datetime";
       else if (isBooleanEnum) defaultPlatform = "binary_sensor";
-      else if (dp.type === "VisibleString" || dp.type === "TimeOfDay") defaultPlatform = "text_sensor";
+      else if (dp.type === "VisibleString" || dp.type === "TimeOfDay" || dp.type === "TimeProgram") defaultPlatform = "text_sensor";
 
       const cleanLabel = (dp.label || "").replace(/\s+/g, " ").trim();
       const cleanDesc = (dp.desc || dp.name).replace(/\s+/g, " ").trim();

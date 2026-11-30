@@ -218,7 +218,7 @@ After desegmenting from `ab9af948-fb86-492d-820d-bdea2dcb7ecf` (handle `20`), ve
   `02 01 00 00 01 03 <NodeId> <Index_HI> <Index_LO> <SubIndex> <Data...>`
   where:
   - **`NodeId = 0x01`** is the main boiler/heat-pump Control Unit (`CU`) on De Dietrich Strateo (`EHC-08`).
-  - `payload[10..]` (`<Data...>`) contains the raw datapoint bytes in **Little-Endian** order (`U8`/`I8` = 1 byte, `U16`/`I16` = 2 bytes LE, `U32`/`I32` = 4 bytes LE, `Enum` = 1 or 2 bytes LE, `TimeOfDay` = 6 bytes CiA 301 LE `[uint32_t ms_since_midnight, uint16_t days_since_1984]`).
+  - `payload[10..]` (`<Data...>`) contains the raw datapoint bytes in **Little-Endian** order (`U8`/`I8` = 1 byte, `U16`/`I16` = 2 bytes LE, `U32`/`I32` = 4 bytes LE, `Enum` = 1 or 2 bytes LE, `TimeOfDay` = 6 bytes CiA 301 LE `[uint32_t ms_since_midnight, uint16_t days_since_1984]`, `TimeProgram` = 19 bytes daily schedule: `byte[0]` switchpoint count `0..6`, followed by `6 × 3` bytes where bits `0..11` LE = temperature in `0.1 °C`, bits `12..15` = 4-bit `switchActivity` index `0..15`, and byte `+2` = time since midnight in 10-minute increments `0..144`).
   - Invalid / unplugged sensor sentinels are filtered before publishing: `0xFF` (`U8`), `0x80` / `-128` (`I8`), `0xFFFF` (`U16` and 2-byte `Enum`), `0x8000` / `-32768` (`I16`), `0xFFFFFFFF` (`U32`), and `0x80000000` (`I32`). On 1-byte `Enum` datapoints, `0xFF` is normalized to `1` (`true`) only for strict `{0, 1}` boolean enum tables and rejected as an invalid sentinel on multi-state enums unless `0xFF` is explicitly defined in the enum table.
 - **Error / SDO Abort (`payload[3] == 0x00 && payload[4] == 0x02`)**:
   `02 01 00 00 02 03 <NodeId> <Index_HI> <Index_LO> <SubIndex> <SDO_Abort_Code_LE(4B)>`

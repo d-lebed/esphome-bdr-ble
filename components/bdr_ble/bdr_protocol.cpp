@@ -609,6 +609,79 @@ bool encode_time_of_day(uint16_t year, uint8_t month, uint8_t day,
   return true;
 }
 
+bool decode_time_program_parts(const uint8_t *data, size_t data_len,
+                               BdrTimeProgram &out_prog) {
+  out_prog = {};
+  if (data == nullptr || data_len != TIME_PROGRAM_PAYLOAD_LEN) {
+    return false;
+  }
+
+  uint8_t count = data[0];
+  if (count > TIME_PROGRAM_MAX_SWITCHES) {
+    return false;
+  }
+
+  for (uint8_t i = 0; i < count; i++) {
+    size_t off = 1U + static_cast<size_t>(i) * 3U;
+    uint16_t word = static_cast<uint16_t>(data[off]) |
+                    (static_cast<uint16_t>(data[off + 1]) << 8);
+    uint8_t time_slot = data[off + 2];
+    if (time_slot > 144U) {
+      return false;
+    }
+
+    uint16_t temp_tenths = word & 0x0FFFU;
+    uint8_t activity = static_cast<uint8_t>((word >> 12) & 0x0FU);
+    uint16_t total_min = static_cast<uint16_t>(time_slot) * 10U;
+
+    out_prog.switches[i].hour = static_cast<uint8_t>(total_min / 60U);
+    out_prog.switches[i].minute = static_cast<uint8_t>(total_min % 60U);
+    out_prog.switches[i].activity = activity;
+    out_prog.switches[i].temp_tenths =
+        (temp_tenths <= 1000U) ? temp_tenths : 0U;
+  }
+
+  out_prog.count = count;
+  return true;
+}
+
+bool decode_time_program(const uint8_t *data, size_t data_len,
+                         std::string &out_str) {
+  out_str.clear();
+  BdrTimeProgram prog;
+  if (!decode_time_program_parts(data, data_len, prog)) {
+    return false;
+  }
+  if (prog.count == 0) {
+    out_str = "Empty";
+    return true;
+  }
+
+  char entry[40];
+  for (uint8_t i = 0; i < prog.count; i++) {
+    const auto &sw = prog.switches[i];
+    if (sw.temp_tenths > 0) {
+      snprintf(entry, sizeof(entry), "%02u:%02u act=%u (%u.%u°C)",
+               static_cast<unsigned>(sw.hour),
+               static_cast<unsigned>(sw.minute),
+               static_cast<unsigned>(sw.activity),
+               static_cast<unsigned>(sw.temp_tenths / 10U),
+               static_cast<unsigned>(sw.temp_tenths % 10U));
+    } else {
+      snprintf(entry, sizeof(entry), "%02u:%02u act=%u",
+               static_cast<unsigned>(sw.hour),
+               static_cast<unsigned>(sw.minute),
+               static_cast<unsigned>(sw.activity));
+    }
+
+    if (i > 0) {
+      out_str += ", ";
+    }
+    out_str += entry;
+  }
+  return true;
+}
+
 SdoAbortCategory classify_sdo_abort(uint32_t abort_code) {
   switch (abort_code) {
     case SDO_ABORT_OBJECT_NOT_EXIST:

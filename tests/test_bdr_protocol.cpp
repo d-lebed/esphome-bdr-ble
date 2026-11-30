@@ -628,6 +628,83 @@ void test_matching_get_list_response() {
                                         sizeof(resp)));
 }
 
+void test_time_program() {
+  auto pack_switch = [](uint8_t *buf, uint8_t idx, uint16_t temp_tenths,
+                        uint8_t activity, uint8_t time_slot) {
+    size_t off = 1U + static_cast<size_t>(idx) * 3U;
+    uint16_t word = static_cast<uint16_t>((temp_tenths & 0x0FFFU) |
+                                          ((activity & 0x0FU) << 12));
+    buf[off] = static_cast<uint8_t>(word & 0xFFU);
+    buf[off + 1] = static_cast<uint8_t>((word >> 8) & 0xFFU);
+    buf[off + 2] = time_slot;
+  };
+
+  std::string out;
+  BdrTimeProgram prog;
+
+  // Empty schedule (0 switches)
+  uint8_t empty_buf[19] = {};
+  assert(decode_time_program_parts(empty_buf, sizeof(empty_buf), prog));
+  assert(prog.count == 0);
+  assert(decode_time_program(empty_buf, sizeof(empty_buf), out));
+  assert(out == "Empty");
+
+  // Activity-only schedule: 06:00 act=2 (slot 36), 22:00 act=1 (slot 132)
+  uint8_t act_buf[19] = {};
+  act_buf[0] = 2;
+  pack_switch(act_buf, 0, 0, 2, 36);
+  pack_switch(act_buf, 1, 0, 1, 132);
+  assert(decode_time_program_parts(act_buf, sizeof(act_buf), prog));
+  assert(prog.count == 2);
+  assert(prog.switches[0].hour == 6 && prog.switches[0].minute == 0 &&
+         prog.switches[0].activity == 2 && prog.switches[0].temp_tenths == 0);
+  assert(prog.switches[1].hour == 22 && prog.switches[1].minute == 0 &&
+         prog.switches[1].activity == 1 && prog.switches[1].temp_tenths == 0);
+  assert(decode_time_program(act_buf, sizeof(act_buf), out));
+  assert(out == "06:00 act=2, 22:00 act=1");
+
+  // Schedule with explicit temperatures: 06:30 act=2 (21.5°C), 22:40 act=1 (18.0°C)
+  uint8_t temp_buf[19] = {};
+  temp_buf[0] = 2;
+  pack_switch(temp_buf, 0, 215, 2, 39);
+  pack_switch(temp_buf, 1, 180, 1, 136);
+  assert(decode_time_program(temp_buf, sizeof(temp_buf), out));
+  assert(out == "06:30 act=2 (21.5°C), 22:40 act=1 (18.0°C)");
+
+  // All 6 switches including 0x0FFF sentinel temp and 24:00 (slot 144)
+  uint8_t full_buf[19] = {};
+  full_buf[0] = 6;
+  pack_switch(full_buf, 0, 0x0FFF, 0, 0);    // 00:00 act=0 (sentinel temp ignored)
+  pack_switch(full_buf, 1, 200, 2, 36);      // 06:00 act=2 (20.0°C)
+  pack_switch(full_buf, 2, 0, 3, 72);        // 12:00 act=3
+  pack_switch(full_buf, 3, 210, 2, 102);     // 17:00 act=2 (21.0°C)
+  pack_switch(full_buf, 4, 0, 5, 132);       // 22:00 act=5
+  pack_switch(full_buf, 5, 0, 1, 144);       // 24:00 act=1
+  assert(decode_time_program(full_buf, sizeof(full_buf), out));
+  assert(out ==
+         "00:00 act=0, 06:00 act=2 (20.0°C), 12:00 act=3, "
+         "17:00 act=2 (21.0°C), 22:00 act=5, 24:00 act=1");
+  assert(out.size() < 255);
+
+  // Reject invalid lengths, null pointer, count > 6, and time_slot > 144
+  assert(!decode_time_program(nullptr, 19, out));
+  assert(!decode_time_program(empty_buf, 4, out));
+  assert(!decode_time_program(empty_buf, 18, out));
+  uint8_t too_long[20] = {};
+  assert(!decode_time_program(too_long, sizeof(too_long), out));
+
+  uint8_t bad_count[19] = {};
+  bad_count[0] = 7;
+  assert(!decode_time_program(bad_count, sizeof(bad_count), out));
+  bad_count[0] = 0xFF;
+  assert(!decode_time_program(bad_count, sizeof(bad_count), out));
+
+  uint8_t bad_time[19] = {};
+  bad_time[0] = 1;
+  pack_switch(bad_time, 0, 0, 2, 145);
+  assert(!decode_time_program(bad_time, sizeof(bad_time), out));
+}
+
 }  // namespace
 
 int main() {
@@ -636,6 +713,7 @@ int main() {
   test_numeric_codecs_and_bounds();
   test_visible_string_and_utf8_truncate();
   test_time_of_day();
+  test_time_program();
   test_sdo_abort_classification();
   test_direct_channel_transport();
   test_snapshot_auth_level_filtering();

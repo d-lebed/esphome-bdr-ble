@@ -8,6 +8,7 @@ import esphome.codegen as cg
 from esphome.components import text_sensor
 import esphome.config_validation as cv
 from esphome.const import (
+    CONF_ICON,
     CONF_STATUS,
     CONF_TYPE,
     CONF_UPDATE_INTERVAL,
@@ -47,6 +48,8 @@ def _preprocess_text_sensor_item(value: Any) -> dict[str, Any]:
 
     meta = infer_sensor_metadata(dp)
     apply_default_name(cfg, meta["default_name"])
+    if CONF_ICON not in cfg and CONF_ICON in meta:
+        cfg[CONF_ICON] = meta[CONF_ICON]
 
     cfg[CONF_RESOLVED_INDEX] = dp["index"]
     cfg[CONF_RESOLVED_SUB] = dp["sub"]

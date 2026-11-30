@@ -85,6 +85,15 @@ text_sensor:
     status:
       name: "BLE Status"
 
+  # Daily schedule TimeProgram parameters (formatted e.g. "06:00 act=2 (21.5°C), 22:00 act=1" or "Empty")
+  # - platform: bdr_ble
+  #   update_interval: 60s
+  #   sensors:
+  #     - parameter: parZoneTimeProgramMonday1
+  #       name: "Zone 1 Schedule 1 Monday"
+  #     - parameter: parZoneDHWPrimaryTimeProgramMonday1
+  #       name: "DHW Schedule 1 Monday"
+
 binary_sensor:
   - platform: bdr_ble
     update_interval: 10s

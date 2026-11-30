@@ -37,10 +37,11 @@ DATA_TYPE_MAP: dict[str, int] = {
     "VisibleString": 7,
     "OctetString": 8,
     "TimeOfDay": 9,
+    "TimeProgram": 10,
 }
 
 NUMERIC_DATA_TYPES = {"U8", "I8", "U16", "I16", "U32", "I32", "Enum"}
-TEXT_DATA_TYPES = {"Enum", "VisibleString", "OctetString", "TimeOfDay"}
+TEXT_DATA_TYPES = {"Enum", "VisibleString", "OctetString", "TimeOfDay", "TimeProgram"}
 
 _HEX_INDEX_RE = re.compile(
     r"^(?:0x)?([0-9a-fA-F]{4})(?::(?:0x)?([0-9a-fA-F]{1,2}))?$"
@@ -252,6 +253,9 @@ def infer_sensor_metadata(dp: dict[str, Any]) -> dict[str, Any]:
             meta["state_class"] = STATE_CLASS_TOTAL_INCREASING
     elif unit_raw:
         meta["unit_of_measurement"] = unit_raw
+
+    if "icon" not in meta and dp.get("type") == "TimeProgram":
+        meta["icon"] = "mdi:calendar-clock"
 
     desc = dp.get("label", "") or dp.get("desc", "") or dp.get("name", "")
     # ESPHome reserves '/' in entity names for sub-device hierarchy (error in 2027.7.0+);

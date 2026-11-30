@@ -310,7 +310,11 @@ enum BdrDataType : uint8_t {
   BDR_TYPE_VISIBLE_STRING = 7,
   BDR_TYPE_OCTET_STRING = 8,
   BDR_TYPE_TIME_OF_DAY = 9,
+  BDR_TYPE_TIME_PROGRAM = 10,
 };
+
+inline constexpr size_t TIME_PROGRAM_PAYLOAD_LEN = 19;
+inline constexpr uint8_t TIME_PROGRAM_MAX_SWITCHES = 6;
 
 /// Flash-backed (.rodata) enum option entry emitted at compile time by obd.py / schema_helpers.py.
 struct EnumEntry {
@@ -395,6 +399,33 @@ bool decode_time_of_day(const uint8_t *data, size_t data_len,
 bool encode_time_of_day(uint16_t year, uint8_t month, uint8_t day,
                         uint8_t hour, uint8_t minute, uint8_t second,
                         std::vector<uint8_t> &out_bytes);
+
+/// Single switchpoint entry inside a 19-byte BDR daily TimeProgram schedule.
+struct BdrTimeProgramSwitch {
+  uint8_t hour{0};
+  uint8_t minute{0};
+  uint8_t activity{0};      // 4-bit raw switchActivity index (0..15)
+  uint16_t temp_tenths{0};  // Temperature in 0.1 °C units (0 when unset/unused)
+};
+
+/// Structured representation of a 19-byte BDR daily TimeProgram payload.
+struct BdrTimeProgram {
+  uint8_t count{0};  // 0..6 active switchpoints
+  BdrTimeProgramSwitch switches[TIME_PROGRAM_MAX_SWITCHES]{};
+};
+
+/// Decode a 19-byte BDR TimeProgram schedule payload into structured switchpoints.
+/// Layout: byte[0] = nrOfSwitchesDefined (0..6), followed by 6 × 3-byte entries:
+///   bits 0..11 (LE uint16): temperature in 0.1 °C
+///   bits 12..15: raw 4-bit switchActivity index (0..15)
+///   byte[+2]: time since midnight in 10-minute increments (0..144)
+bool decode_time_program_parts(const uint8_t *data, size_t data_len,
+                               BdrTimeProgram &out_prog);
+
+/// Decode a 19-byte BDR TimeProgram schedule payload into a compact human-readable string
+/// (e.g. "06:00 act=2 (21.5°C), 22:00 act=1" or "Empty").
+bool decode_time_program(const uint8_t *data, size_t data_len,
+                         std::string &out_str);
 
 /// Classify a 32-bit CANopen SDO abort code into permanent, auth/access, GetList-incompatible, or transient.
 SdoAbortCategory classify_sdo_abort(uint32_t abort_code);

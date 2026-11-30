@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+---
+
+## [1.9.0] - 2026-11-30
+
 ### Added
 - **Daily Schedule (`TimeProgram`) `text_sensor` & Writable `text` Support (`obd_catalog.json`, `obd.py`, `bdr_protocol.cpp`, `bdr_registry.cpp`, `text/`, `docs/configurator.html`):**
   - Tagged all 63 daily schedule datapoints (`parZoneTimeProgram*1..4`, `parZoneDHWPrimaryTimeProgram*1..3`, `parBufferTimeProgram*`, `parDhweTimeProgram*`) with dedicated type `TimeProgram` (`BDR_TYPE_TIME_PROGRAM = 10`) in `obd_catalog.json` and `docs/obd_catalog.js` while keeping other composite `Struct` tables safely rejected.
@@ -307,7 +311,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Comprehensive Protocol Specification (`docs/PROTOCOL_SPECIFICATION.md`):**
   - Complete documentation of the GATT table, TEA cipher variants, `DirectChannel` segmentation, `RUB v2.01` single and batch `GetList` framing, `0x502B` menu descriptor layout.
 
-[Unreleased]: https://github.com/d-lebed/esphome-bdr-ble/compare/v1.8.0...HEAD
+[Unreleased]: https://github.com/d-lebed/esphome-bdr-ble/compare/v1.9.0...HEAD
+[1.9.0]: https://github.com/d-lebed/esphome-bdr-ble/compare/v1.8.0...v1.9.0
 [1.8.0]: https://github.com/d-lebed/esphome-bdr-ble/compare/v1.7.0...v1.8.0
 [1.7.0]: https://github.com/d-lebed/esphome-bdr-ble/compare/v1.6.0...v1.7.0
 [1.6.0]: https://github.com/d-lebed/esphome-bdr-ble/compare/v1.5.1...v1.6.0

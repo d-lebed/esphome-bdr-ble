@@ -61,32 +61,6 @@ std::vector<uint8_t> wrap_direct_channel_frame(const uint8_t *payload,
   return frame;
 }
 
-namespace {
-
-bool check_unsigned_bounds(uint32_t val, bool has_bounds, uint32_t raw_min,
-                           uint32_t raw_max) {
-  if (!has_bounds || raw_min == 0xFFFFFFFFUL || raw_max == 0xFFFFFFFFUL ||
-      raw_min > raw_max) {
-    return true;
-  }
-  return val >= raw_min && val <= raw_max;
-}
-
-bool check_signed_bounds(int32_t val, bool has_bounds, uint32_t raw_min,
-                         uint32_t raw_max) {
-  if (!has_bounds || (raw_min == 0xFFFFFFFFUL && raw_max == 0xFFFFFFFFUL)) {
-    return true;
-  }
-  int32_t s_min = static_cast<int32_t>(raw_min);
-  int32_t s_max = static_cast<int32_t>(raw_max);
-  if (s_min > s_max) {
-    return true;
-  }
-  return val >= s_min && val <= s_max;
-}
-
-}  // namespace
-
 const char *lookup_enum_label(const EnumEntry *table, size_t len,
                               int32_t raw_val) {
   if (table == nullptr || len == 0 || raw_val < 0 || raw_val > 0xFFFF) {
@@ -122,8 +96,7 @@ bool is_boolean_enum_table(const EnumEntry *table, size_t len) {
 bool decode_numeric_datapoint(BdrDataType data_type, float scale,
                               const uint8_t *data, size_t data_len,
                               float &out_numeric, int32_t &out_raw_enum,
-                              uint8_t expected_len, bool has_bounds,
-                              uint32_t raw_min, uint32_t raw_max) {
+                              uint8_t expected_len) {
   out_numeric = 0.0f;
   out_raw_enum = 0;
   if (data == nullptr || data_len == 0) {
@@ -136,11 +109,7 @@ bool decode_numeric_datapoint(BdrDataType data_type, float scale,
   switch (data_type) {
     case BDR_TYPE_U8:
       if (data_len == 1 && data[0] != 0xFF) {
-        uint32_t v = data[0];
-        if (!check_unsigned_bounds(v, has_bounds, raw_min, raw_max)) {
-          return false;
-        }
-        out_numeric = static_cast<float>(v) * scale;
+        out_numeric = static_cast<float>(data[0]) * scale;
         return true;
       }
       return false;
@@ -148,7 +117,7 @@ bool decode_numeric_datapoint(BdrDataType data_type, float scale,
     case BDR_TYPE_I8:
       if (data_len == 1) {
         int8_t v = static_cast<int8_t>(data[0]);
-        if (v != -128 && check_signed_bounds(v, has_bounds, raw_min, raw_max)) {
+        if (v != -128) {
           out_numeric = static_cast<float>(v) * scale;
           return true;
         }
@@ -159,8 +128,7 @@ bool decode_numeric_datapoint(BdrDataType data_type, float scale,
       if (data_len == 2) {
         uint16_t v = static_cast<uint16_t>(data[0]) |
                      (static_cast<uint16_t>(data[1]) << 8);
-        if (v != 0xFFFF &&
-            check_unsigned_bounds(v, has_bounds, raw_min, raw_max)) {
+        if (v != 0xFFFF) {
           out_numeric = static_cast<float>(v) * scale;
           return true;
         }
@@ -172,8 +140,7 @@ bool decode_numeric_datapoint(BdrDataType data_type, float scale,
         int16_t v = static_cast<int16_t>(
             static_cast<uint16_t>(data[0]) |
             (static_cast<uint16_t>(data[1]) << 8));
-        if (v != -32768 &&
-            check_signed_bounds(v, has_bounds, raw_min, raw_max)) {
+        if (v != -32768) {
           out_numeric = static_cast<float>(v) * scale;
           return true;
         }
@@ -186,16 +153,14 @@ bool decode_numeric_datapoint(BdrDataType data_type, float scale,
                      (static_cast<uint32_t>(data[1]) << 8) |
                      (static_cast<uint32_t>(data[2]) << 16) |
                      (static_cast<uint32_t>(data[3]) << 24);
-        if (v != 0xFFFFFFFFUL &&
-            check_unsigned_bounds(v, has_bounds, raw_min, raw_max)) {
+        if (v != 0xFFFFFFFFUL) {
           out_numeric = static_cast<float>(v) * scale;
           return true;
         }
       } else if (data_len == 2 && expected_len == 2) {
         uint16_t v = static_cast<uint16_t>(data[0]) |
                      (static_cast<uint16_t>(data[1]) << 8);
-        if (v != 0xFFFF &&
-            check_unsigned_bounds(v, has_bounds, raw_min, raw_max)) {
+        if (v != 0xFFFF) {
           out_numeric = static_cast<float>(v) * scale;
           return true;
         }
@@ -209,8 +174,7 @@ bool decode_numeric_datapoint(BdrDataType data_type, float scale,
             (static_cast<uint32_t>(data[1]) << 8) |
             (static_cast<uint32_t>(data[2]) << 16) |
             (static_cast<uint32_t>(data[3]) << 24));
-        if (v != static_cast<int32_t>(0x80000000UL) &&
-            check_signed_bounds(v, has_bounds, raw_min, raw_max)) {
+        if (v != static_cast<int32_t>(0x80000000UL)) {
           out_numeric = static_cast<float>(v) * scale;
           return true;
         }
@@ -221,15 +185,11 @@ bool decode_numeric_datapoint(BdrDataType data_type, float scale,
       if (data_len == 2) {
         uint16_t u = static_cast<uint16_t>(data[0]) |
                      (static_cast<uint16_t>(data[1]) << 8);
-        if (u == 0xFFFF ||
-            !check_unsigned_bounds(u, has_bounds, raw_min, raw_max)) {
+        if (u == 0xFFFF) {
           return false;
         }
         out_raw_enum = static_cast<int32_t>(u);
       } else if (data_len == 1) {
-        if (!check_unsigned_bounds(data[0], has_bounds, raw_min, raw_max)) {
-          return false;
-        }
         out_raw_enum = data[0];
       } else {
         return false;

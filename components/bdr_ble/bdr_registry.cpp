@@ -686,7 +686,7 @@ void BdrDatapointRegistry::dispatch_datapoint_value(uint8_t node_id,
   int32_t raw_enum_val = 0;
   bool valid_numeric = decode_numeric_datapoint(
       dp->data_type, dp->scale, data, data_len, numeric_val, raw_enum_val,
-      dp->expected_len, dp->has_descriptor_bounds, dp->raw_min, dp->raw_max);
+      dp->expected_len);
 
   // CRITICAL-02: Counter single-cycle jump guard for total_increasing statistics
   if (valid_numeric && dp->is_counter) {

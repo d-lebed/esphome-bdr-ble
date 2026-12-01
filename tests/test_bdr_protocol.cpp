@@ -87,14 +87,15 @@ void test_numeric_codecs_and_bounds() {
   assert(!decode_numeric_datapoint(BDR_TYPE_U32, 1.0f, u32_sentinel, 4, val,
                                    raw_enum));
 
-  // CRITICAL-02: 0x502B hardware descriptor min/max bounds reject out-of-range garbage (including 0x2Fxxxxxx)
-  const uint8_t u32_garbage[4] = {0x00, 0x00, 0x00, 0x2F};  // 0x2F000000UL
-  assert(!decode_numeric_datapoint(BDR_TYPE_U32, 1.0f, u32_garbage, 4, val,
-                                   raw_enum, 4, true, 0, 1000000));
-  const uint8_t u32_in_range[4] = {0xE8, 0x03, 0x00, 0x00};  // 1000
-  assert(decode_numeric_datapoint(BDR_TYPE_U32, 1.0f, u32_in_range, 4, val,
-                                  raw_enum, 4, true, 0, 1000000));
-  assert(approx_eq(val, 1000.0f));
+  // Issue #3: U16 signals (e.g. HM031 0x431F COP) decode purely by wire length & sentinels,
+  // never dropped by mismatched 0x502B descriptor min/max ranges
+  const uint8_t hm031_cop[2] = {0xDA, 0x0D};  // 3546 * 0.001 = 3.546
+  const uint8_t u16_sentinel[2] = {0xFF, 0xFF};
+  assert(decode_numeric_datapoint(BDR_TYPE_U16, 0.001f, hm031_cop, 2, val,
+                                  raw_enum, 2));
+  assert(approx_eq(val, 3.546f));
+  assert(!decode_numeric_datapoint(BDR_TYPE_U16, 0.001f, u16_sentinel, 2, val,
+                                   raw_enum, 2));
 
   // CRITICAL-02: Exact byte length enforcement via expected_len
   assert(!decode_numeric_datapoint(BDR_TYPE_U32, 1.0f, i16_neg, 2, val,
@@ -105,17 +106,16 @@ void test_numeric_codecs_and_bounds() {
                                   2));
   assert(approx_eq(val, 100.0f));
 
-  // Signed bounds check on I16 (-300..900 -> -30.0..90.0 °C)
-  assert(decode_numeric_datapoint(
-      BDR_TYPE_I16, 0.1f, i16_neg, 2, val, raw_enum, 2, true,
-      static_cast<uint32_t>(static_cast<int32_t>(-300)),
-      static_cast<uint32_t>(static_cast<int32_t>(900))));
-  assert(!decode_numeric_datapoint(
-      BDR_TYPE_I16, 0.1f, i16_neg, 2, val, raw_enum, 2, true,
-      static_cast<uint32_t>(static_cast<int32_t>(0)),
-      static_cast<uint32_t>(static_cast<int32_t>(900))));
+  // I32 valid & INT32_MIN sentinel
+  const uint8_t i32_500[4] = {0xF4, 0x01, 0x00, 0x00};
+  const uint8_t i32_sentinel[4] = {0x00, 0x00, 0x00, 0x80};
+  assert(decode_numeric_datapoint(BDR_TYPE_I32, 1.0f, i32_500, 4, val, raw_enum,
+                                  4));
+  assert(approx_eq(val, 500.0f));
+  assert(!decode_numeric_datapoint(BDR_TYPE_I32, 1.0f, i32_sentinel, 4, val,
+                                   raw_enum, 4));
 
-  // Signed -1 (0xFFFFFFFF) min/max bounds from 0x502B must be enforced, not skipped
+  // Signed -1 (0xFFFFFFFF) min/max bounds from 0x502B must be recognized for writable limits
   assert(!has_descriptor_limits(0xFFFFFFFFUL, 0xFFFFFFFFUL, true));
   assert(!has_descriptor_limits(0xFFFFFFFFUL, 0xFFFFFFFFUL, false));
   assert(has_descriptor_limits(static_cast<uint32_t>(static_cast<int32_t>(-20)),
@@ -124,37 +124,6 @@ void test_numeric_codecs_and_bounds() {
   assert(!has_descriptor_limits(0UL, 0xFFFFFFFFUL, false));
   assert(!has_descriptor_limits(0xFFFFFFFFUL, 10UL, false));
   assert(has_descriptor_limits(0UL, 10UL, false));
-
-  // I16 range [-20 .. -1]: -10 accepted, -1 accepted, 0 rejected
-  const uint8_t i16_minus_10[2] = {0xF6, 0xFF};
-  const uint8_t i16_minus_1[2] = {0xFF, 0xFF};
-  const uint8_t i16_zero[2] = {0x00, 0x00};
-  const uint32_t raw_m20 = static_cast<uint32_t>(static_cast<int32_t>(-20));
-  const uint32_t raw_m1 = static_cast<uint32_t>(static_cast<int32_t>(-1));
-  assert(decode_numeric_datapoint(BDR_TYPE_I16, 1.0f, i16_minus_10, 2, val,
-                                  raw_enum, 2, true, raw_m20, raw_m1));
-  assert(approx_eq(val, -10.0f));
-  assert(decode_numeric_datapoint(BDR_TYPE_I16, 1.0f, i16_minus_1, 2, val,
-                                  raw_enum, 2, true, raw_m20, raw_m1));
-  assert(approx_eq(val, -1.0f));
-  assert(!decode_numeric_datapoint(BDR_TYPE_I16, 1.0f, i16_zero, 2, val,
-                                   raw_enum, 2, true, raw_m20, raw_m1));
-
-  // I8 range [-1 .. 10]: -1 accepted, 5 accepted, -5 rejected
-  const uint8_t i8_m1[1] = {0xFF};
-  const uint8_t i8_5[1] = {0x05};
-  const uint8_t i8_m5[1] = {0xFB};
-  assert(decode_numeric_datapoint(BDR_TYPE_I8, 1.0f, i8_m1, 1, val, raw_enum, 1,
-                                  true, raw_m1, 10UL));
-  assert(decode_numeric_datapoint(BDR_TYPE_I8, 1.0f, i8_5, 1, val, raw_enum, 1,
-                                  true, raw_m1, 10UL));
-  assert(!decode_numeric_datapoint(BDR_TYPE_I8, 1.0f, i8_m5, 1, val, raw_enum,
-                                   1, true, raw_m1, 10UL));
-
-  // I32 with both min and max = 0xFFFFFFFF (no limits sentinel) accepts any valid value
-  const uint8_t i32_500[4] = {0xF4, 0x01, 0x00, 0x00};
-  assert(decode_numeric_datapoint(BDR_TYPE_I32, 1.0f, i32_500, 4, val, raw_enum,
-                                  4, true, 0xFFFFFFFFUL, 0xFFFFFFFFUL));
 
   // Encode 1-byte and 2-byte enums (HIGH-07)
   std::vector<uint8_t> encoded;

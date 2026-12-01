@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- **Do Not Drop Incoming Read Values Against `0x502B` `min`/`max` Bounds (Issue #3):**
+  - Removed read-side `0x502B` `min`/`max` bounds rejection from `decode_numeric_datapoint()` (`bdr_protocol.h/.cpp`, `bdr_registry.cpp`) so valid telemetry signals whose firmware `0x502B` descriptor reports a mismatched range (such as `HM031` `0x431F` and `HM032` `0x4320` on Remeha Elga Ace reporting `0..1000` for `0.001`-scaled COP values like `3546`) are no longer silently dropped.
+  - Preserved exact `0x502B` wire-length checks, standard BDR invalid/unplugged sentinels (`0xFF`, `-128`, `0xFFFF`, `-32768`, `0xFFFFFFFF`, `INT32_MIN`), counter jump protection, and `0x502B` `min`/`max`/`step` enforcement on writable `number:` / `select:` UI limits and writes.
+
 ---
 
 ## [1.9.0] - 2026-11-30

@@ -347,14 +347,12 @@ void wrap_direct_channel_frame_into(const uint8_t *payload, size_t len,
                                     std::vector<uint8_t> &out_frame);
 
 /// Decode a Little-Endian numeric or enum datapoint payload into a scaled float and raw enum integer.
-/// Validates exact byte length, BDR invalid/unplugged sentinels, and optional 0x502B hardware min/max bounds.
+/// Validates exact byte length and standard BDR invalid/unplugged sentinels.
+/// 0x502B min/max bounds are enforced only on writable UI limits / writes, never to drop read values.
 bool decode_numeric_datapoint(BdrDataType data_type, float scale,
                               const uint8_t *data, size_t data_len,
                               float &out_numeric, int32_t &out_raw_enum,
-                              uint8_t expected_len = 0,
-                              bool has_bounds = false,
-                              uint32_t raw_min = 0,
-                              uint32_t raw_max = 0);
+                              uint8_t expected_len = 0);
 
 /// Encode a scaled float value into Little-Endian wire bytes according to BdrDataType.
 bool encode_numeric_datapoint(BdrDataType data_type, float scale, float value,

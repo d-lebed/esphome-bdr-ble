@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- **Publish `NAN` (`unknown`) When Boiler Returns Invalid/Unset Sentinels (`bdr_protocol.h/.cpp`, `bdr_registry.cpp`):**
+  - Extended `decode_numeric_datapoint()` with an `out_is_sentinel` flag distinguishing explicit valid-length BDR invalid/unplugged/expired sentinels (`0xFF`, `-128`, `0xFFFF`, `-32768`, `0xFFFFFFFF`, `INT32_MIN`, and undefined 1-byte `0xFF` on multi-state enums) from malformed/wrong-length frames.
+  - When a `sensor` or `number` entity previously held a finite value and the appliance later returns an explicit invalid/unset sentinel (e.g., an expired `AM046` internet outdoor temperature or an unplugged sensor), `dispatch_datapoint_value()` now publishes `NAN` once to transition Home Assistant cleanly to `unknown` instead of silently preserving stale values until ESP reboot.
+  - Added host C++20 unit tests in `tests/test_bdr_protocol.cpp` covering sentinel vs. wire-length mismatch detection across all numeric/enum types.
+
 ---
 
 ## [1.9.1] - 2026-12-01

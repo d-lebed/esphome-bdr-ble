@@ -96,9 +96,12 @@ bool is_boolean_enum_table(const EnumEntry *table, size_t len) {
 bool decode_numeric_datapoint(BdrDataType data_type, float scale,
                               const uint8_t *data, size_t data_len,
                               float &out_numeric, int32_t &out_raw_enum,
-                              uint8_t expected_len) {
+                              uint8_t expected_len, bool *out_is_sentinel) {
   out_numeric = 0.0f;
   out_raw_enum = 0;
+  if (out_is_sentinel != nullptr) {
+    *out_is_sentinel = false;
+  }
   if (data == nullptr || data_len == 0) {
     return false;
   }
@@ -108,9 +111,14 @@ bool decode_numeric_datapoint(BdrDataType data_type, float scale,
 
   switch (data_type) {
     case BDR_TYPE_U8:
-      if (data_len == 1 && data[0] != 0xFF) {
-        out_numeric = static_cast<float>(data[0]) * scale;
-        return true;
+      if (data_len == 1) {
+        if (data[0] != 0xFF) {
+          out_numeric = static_cast<float>(data[0]) * scale;
+          return true;
+        }
+        if (out_is_sentinel != nullptr) {
+          *out_is_sentinel = true;
+        }
       }
       return false;
 
@@ -120,6 +128,9 @@ bool decode_numeric_datapoint(BdrDataType data_type, float scale,
         if (v != -128) {
           out_numeric = static_cast<float>(v) * scale;
           return true;
+        }
+        if (out_is_sentinel != nullptr) {
+          *out_is_sentinel = true;
         }
       }
       return false;
@@ -132,6 +143,9 @@ bool decode_numeric_datapoint(BdrDataType data_type, float scale,
           out_numeric = static_cast<float>(v) * scale;
           return true;
         }
+        if (out_is_sentinel != nullptr) {
+          *out_is_sentinel = true;
+        }
       }
       return false;
 
@@ -143,6 +157,9 @@ bool decode_numeric_datapoint(BdrDataType data_type, float scale,
         if (v != -32768) {
           out_numeric = static_cast<float>(v) * scale;
           return true;
+        }
+        if (out_is_sentinel != nullptr) {
+          *out_is_sentinel = true;
         }
       }
       return false;
@@ -157,12 +174,18 @@ bool decode_numeric_datapoint(BdrDataType data_type, float scale,
           out_numeric = static_cast<float>(v) * scale;
           return true;
         }
+        if (out_is_sentinel != nullptr) {
+          *out_is_sentinel = true;
+        }
       } else if (data_len == 2 && expected_len == 2) {
         uint16_t v = static_cast<uint16_t>(data[0]) |
                      (static_cast<uint16_t>(data[1]) << 8);
         if (v != 0xFFFF) {
           out_numeric = static_cast<float>(v) * scale;
           return true;
+        }
+        if (out_is_sentinel != nullptr) {
+          *out_is_sentinel = true;
         }
       }
       return false;
@@ -178,6 +201,9 @@ bool decode_numeric_datapoint(BdrDataType data_type, float scale,
           out_numeric = static_cast<float>(v) * scale;
           return true;
         }
+        if (out_is_sentinel != nullptr) {
+          *out_is_sentinel = true;
+        }
       }
       return false;
 
@@ -186,6 +212,9 @@ bool decode_numeric_datapoint(BdrDataType data_type, float scale,
         uint16_t u = static_cast<uint16_t>(data[0]) |
                      (static_cast<uint16_t>(data[1]) << 8);
         if (u == 0xFFFF) {
+          if (out_is_sentinel != nullptr) {
+            *out_is_sentinel = true;
+          }
           return false;
         }
         out_raw_enum = static_cast<int32_t>(u);

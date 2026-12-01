@@ -684,9 +684,10 @@ void BdrDatapointRegistry::dispatch_datapoint_value(uint8_t node_id,
 
   float numeric_val = 0.0f;
   int32_t raw_enum_val = 0;
+  bool is_sentinel = false;
   bool valid_numeric = decode_numeric_datapoint(
       dp->data_type, dp->scale, data, data_len, numeric_val, raw_enum_val,
-      dp->expected_len);
+      dp->expected_len, &is_sentinel);
 
   // CRITICAL-02: Counter single-cycle jump guard for total_increasing statistics
   if (valid_numeric && dp->is_counter) {
@@ -724,10 +725,11 @@ void BdrDatapointRegistry::dispatch_datapoint_value(uint8_t node_id,
                lookup_enum_label(dp->enum_table, dp->enum_table_len, 0xFF) ==
                    nullptr) {
       valid_numeric = false;
+      is_sentinel = true;
     }
   }
 
-  if (valid_numeric) {
+  if (valid_numeric || is_sentinel) {
     dp->ever_succeeded = true;
     dp->unsupported_strikes = 0;
     dp->access_reauth_tried = false;
@@ -748,6 +750,12 @@ void BdrDatapointRegistry::dispatch_datapoint_value(uint8_t node_id,
     for (auto *sens : dp->sensors) {
       sens->publish_state(numeric_val);
     }
+  } else if (is_sentinel) {
+    for (auto *sens : dp->sensors) {
+      if (sens != nullptr && sens->has_state() && !std::isnan(sens->state)) {
+        sens->publish_state(NAN);
+      }
+    }
   }
 #endif
 
@@ -766,6 +774,12 @@ void BdrDatapointRegistry::dispatch_datapoint_value(uint8_t node_id,
   if (valid_numeric) {
     for (auto *num : dp->numbers) {
       num->publish_state(numeric_val);
+    }
+  } else if (is_sentinel) {
+    for (auto *num : dp->numbers) {
+      if (num != nullptr && num->has_state() && !std::isnan(num->state)) {
+        num->publish_state(NAN);
+      }
     }
   }
 #endif

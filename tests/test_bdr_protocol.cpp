@@ -115,6 +115,43 @@ void test_numeric_codecs_and_bounds() {
   assert(!decode_numeric_datapoint(BDR_TYPE_I32, 1.0f, i32_sentinel, 4, val,
                                    raw_enum, 4));
 
+  // Explicit invalid/unplugged sentinel flag distinguishes unset boiler readings from length errors
+  bool is_sentinel = false;
+  assert(decode_numeric_datapoint(BDR_TYPE_U8, 0.5f, u8_ok, 1, val, raw_enum, 0,
+                                  &is_sentinel));
+  assert(!is_sentinel);
+  assert(!decode_numeric_datapoint(BDR_TYPE_U8, 0.5f, u8_sentinel, 1, val,
+                                   raw_enum, 0, &is_sentinel));
+  assert(is_sentinel);
+  assert(!decode_numeric_datapoint(BDR_TYPE_I8, 1.0f, i8_sentinel, 1, val,
+                                   raw_enum, 0, &is_sentinel));
+  assert(is_sentinel);
+  assert(!decode_numeric_datapoint(BDR_TYPE_U16, 0.01f, u16_sentinel, 2, val,
+                                   raw_enum, 2, &is_sentinel));
+  assert(is_sentinel);
+  assert(!decode_numeric_datapoint(BDR_TYPE_I16, 0.01f, i16_sentinel, 2, val,
+                                   raw_enum, 2, &is_sentinel));
+  assert(is_sentinel);
+  assert(!decode_numeric_datapoint(BDR_TYPE_U32, 1.0f, u32_sentinel, 4, val,
+                                   raw_enum, 4, &is_sentinel));
+  assert(is_sentinel);
+  assert(!decode_numeric_datapoint(BDR_TYPE_U32, 1.0f, u16_sentinel, 2, val,
+                                   raw_enum, 2, &is_sentinel));
+  assert(is_sentinel);
+  assert(!decode_numeric_datapoint(BDR_TYPE_I32, 1.0f, i32_sentinel, 4, val,
+                                   raw_enum, 4, &is_sentinel));
+  assert(is_sentinel);
+  assert(!decode_numeric_datapoint(BDR_TYPE_ENUM, 1.0f, u16_sentinel, 2, val,
+                                   raw_enum, 2, &is_sentinel));
+  assert(is_sentinel);
+  // Wire-length mismatch must NOT be treated as an invalid/unset sentinel
+  assert(!decode_numeric_datapoint(BDR_TYPE_I16, 0.01f, u8_sentinel, 1, val,
+                                   raw_enum, 2, &is_sentinel));
+  assert(!is_sentinel);
+  assert(!decode_numeric_datapoint(BDR_TYPE_U32, 1.0f, u16_sentinel, 2, val,
+                                   raw_enum, 4, &is_sentinel));
+  assert(!is_sentinel);
+
   // Signed -1 (0xFFFFFFFF) min/max bounds from 0x502B must be recognized for writable limits
   assert(!has_descriptor_limits(0xFFFFFFFFUL, 0xFFFFFFFFUL, true));
   assert(!has_descriptor_limits(0xFFFFFFFFUL, 0xFFFFFFFFUL, false));

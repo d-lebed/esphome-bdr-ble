@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+---
+
+## [1.9.1] - 2026-12-01
+
 ### Fixed
 - **Do Not Drop Incoming Read Values Against `0x502B` `min`/`max` Bounds (Issue #3):**
   - Removed read-side `0x502B` `min`/`max` bounds rejection from `decode_numeric_datapoint()` (`bdr_protocol.h/.cpp`, `bdr_registry.cpp`) so valid telemetry signals whose firmware `0x502B` descriptor reports a mismatched range (such as `HM031` `0x431F` and `HM032` `0x4320` on Remeha Elga Ace reporting `0..1000` for `0.001`-scaled COP values like `3546`) are no longer silently dropped.
@@ -316,7 +320,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Comprehensive Protocol Specification (`docs/PROTOCOL_SPECIFICATION.md`):**
   - Complete documentation of the GATT table, TEA cipher variants, `DirectChannel` segmentation, `RUB v2.01` single and batch `GetList` framing, `0x502B` menu descriptor layout.
 
-[Unreleased]: https://github.com/d-lebed/esphome-bdr-ble/compare/v1.9.0...HEAD
+[Unreleased]: https://github.com/d-lebed/esphome-bdr-ble/compare/v1.9.1...HEAD
+[1.9.1]: https://github.com/d-lebed/esphome-bdr-ble/compare/v1.9.0...v1.9.1
 [1.9.0]: https://github.com/d-lebed/esphome-bdr-ble/compare/v1.8.0...v1.9.0
 [1.8.0]: https://github.com/d-lebed/esphome-bdr-ble/compare/v1.7.0...v1.8.0
 [1.7.0]: https://github.com/d-lebed/esphome-bdr-ble/compare/v1.6.0...v1.7.0

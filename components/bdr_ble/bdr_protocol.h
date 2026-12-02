@@ -99,6 +99,8 @@ inline constexpr uint32_t POLL_COALESCE_LEAD_MS = 1000;
 inline constexpr size_t MAX_WRITE_QUEUE_SIZE = 16;
 inline constexpr uint8_t MAX_CONSECUTIVE_TIMEOUTS = 10;
 inline constexpr uint8_t MAX_CONSECUTIVE_UNSUPPORTED = 3;
+inline constexpr uint8_t MAX_CONSECUTIVE_UNSUPPORTED_DISCOVERED = 10;
+inline constexpr uint8_t KNOWN_DATAPOINT_ABORT_LOG_INTERVAL = 30;
 inline constexpr uint8_t MAX_TX_STALLS = 3;
 inline constexpr uint8_t MAX_ACCESS_DENIED_REAUTHS = 2;
 
@@ -291,6 +293,43 @@ inline constexpr uint32_t SDO_ABORT_TRANSFER_FAILED = 0x08000020UL;
 inline constexpr uint32_t SDO_ABORT_LOCAL_CONTROL = 0x08000021UL;
 inline constexpr uint32_t SDO_ABORT_DEVICE_STATE = 0x08000022UL;
 inline constexpr uint32_t SDO_ABORT_NO_DATA = 0x08000024UL;
+
+/// Return the Auto-Skip consecutive-abort strike limit for a datapoint:
+///   1  -> write-only object (0x06010001): disable read polling immediately (writes remain enabled)
+///   0  -> previously succeeded datapoint: never auto-skip (keep polling across transient outages)
+///   10 -> advertised in 0x502B at <= auth_level, never succeeded yet: generous bounded retries
+///   3  -> unknown datapoint (not in 0x502B at <= auth_level, never succeeded)
+inline constexpr uint8_t compute_unsupported_strike_limit(
+    bool ever_succeeded, uint8_t discovered_level, uint8_t auth_level,
+    uint32_t abort_code) {
+  if (abort_code == SDO_ABORT_WRITE_ONLY) {
+    return 1;
+  }
+  if (ever_succeeded) {
+    return 0;
+  }
+  if (discovered_level > 0 && discovered_level <= auth_level) {
+    return MAX_CONSECUTIVE_UNSUPPORTED_DISCOVERED;
+  }
+  return MAX_CONSECUTIVE_UNSUPPORTED;
+}
+
+/// Advance a saturating abort strike counter (0..255) and a separate cadence phase
+/// (0..KNOWN_DATAPOINT_ABORT_LOG_INTERVAL-1) for a previously succeeded datapoint.
+/// Returns true when a WARN log should be emitted (on the 1st abort and every
+/// KNOWN_DATAPOINT_ABORT_LOG_INTERVAL aborts thereafter, continuing accurately even
+/// after `strike_count` saturates at 255).
+inline constexpr bool advance_known_datapoint_abort_warn(
+    uint8_t &strike_count, uint8_t &warn_phase) {
+  const bool is_first = (strike_count == 0);
+  if (strike_count < 255) {
+    strike_count++;
+  }
+  warn_phase = static_cast<uint8_t>(
+      (static_cast<uint16_t>(warn_phase) + 1U) %
+      KNOWN_DATAPOINT_ABORT_LOG_INTERVAL);
+  return is_first || warn_phase == 0;
+}
 
 enum class SdoAbortCategory : uint8_t {
   PERMANENT_UNSUPPORTED = 0,

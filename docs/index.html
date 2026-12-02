@@ -1062,7 +1062,7 @@ text_sensor:
 
         <h3 data-i18n="disc_s3_title">Step 3: Add Any Extra Internal Counters (Protected by <code>Auto-Skip</code>)</h3>
         <p data-i18n="disc_s3_desc">
-          Some internal CANopen datapoints (such as aggregate total energy delivery <code>varApTotalEnergyDelivery</code> <code>0x5089:00</code>) are supported by the boiler even if they don't appear on the front-panel menu. You can browse all datapoints for your board model in the <a href="./configurator.html">Configurator</a> and add them freely — if any datapoint is unsupported, <code>bdr_ble</code> logs a single warning and automatically disables polling for it (<code>Auto-Skip</code>).
+          Some internal CANopen datapoints (such as aggregate total energy delivery <code>varApTotalEnergyDelivery</code> <code>0x5089:00</code>) are supported by the boiler even if they don't appear on the front-panel menu. You can browse all datapoints for your board model in the <a href="./configurator.html">Configurator</a> and add them freely — if any datapoint is unsupported, <code>bdr_ble</code> automatically disables read polling for it (<code>Auto-Skip</code>: immediately for write-only objects while keeping writes enabled, after 3 consecutive aborts for unknown datapoints, or after 10 consecutive aborts for never-read <code>0x502B</code> items; previously working sensors are never skipped). Pressing the <code>button: platform: bdr_ble</code> entity (or calling <code>bdr_ble.discover</code>) resets <code>Auto-Skip</code> flags so skipped datapoints resume polling without rebooting.
         </p>
       </section>
 
@@ -1278,7 +1278,7 @@ datetime:
 
         <h3 data-i18n="cfg_button_title">9. On-Demand Discovery (<code>button</code> &amp; <code>bdr_ble.discover</code> Action)</h3>
         <p data-i18n="cfg_button_desc">
-          Triggers an on-demand CAN bus node scan (<code>0x1F85:00</code> + <code>0x2001:02</code>) and logs <code>BDR_SNAPSHOT:</code> / <code>BDR_SNAPSHOT[N&lt;id&gt;]:</code> for every detected node, instead of dumping snapshots on every BLE reconnect. Can be configured as a <code>button</code> entity or invoked from any ESPHome automation via <code>bdr_ble.discover</code>:
+          Triggers an on-demand CAN bus node scan (<code>0x1F85:00</code> + <code>0x2001:02</code>) and logs <code>BDR_SNAPSHOT:</code> / <code>BDR_SNAPSHOT[N&lt;id&gt;]:</code> for every detected node, instead of dumping snapshots on every BLE reconnect. It also resets <code>Auto-Skip</code>, <code>single_read_only</code>, and abort strike flags so any previously skipped datapoints resume polling without rebooting or reconnecting BLE. Can be configured as a <code>button</code> entity or invoked from any ESPHome automation via <code>bdr_ble.discover</code>:
         </p>
         <pre><code>button:
   - platform: bdr_ble

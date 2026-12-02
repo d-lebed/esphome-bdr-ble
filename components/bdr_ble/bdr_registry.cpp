@@ -108,6 +108,20 @@ PollGroup &find_or_create_group(std::vector<PollGroup> &groups,
   return groups.back();
 }
 
+void record_datapoint_success(DatapointRegistration &dp) {
+  if (dp.ever_succeeded && dp.unsupported_strikes > 0) {
+    ESP_LOGI(TAG,
+             "Datapoint 0x%04X:%02X recovered after %u%s transient SDO abort(s)",
+             dp.index, dp.sub_index,
+             static_cast<unsigned>(dp.unsupported_strikes),
+             (dp.unsupported_strikes == 255) ? "+" : "");
+  }
+  dp.ever_succeeded = true;
+  dp.unsupported = false;
+  dp.unsupported_strikes = 0;
+  dp.access_reauth_tried = false;
+}
+
 }  // namespace
 
 void BdrDatapointRegistry::reserve() {}
@@ -605,25 +619,47 @@ void BdrDatapointRegistry::mark_datapoint_unsupported(uint8_t node_id,
     entity_name = entity_log_name(dp->datetimes[0], 0);
   }
 #endif
-  if (is_known_supported_datapoint(dp->ever_succeeded, dp->discovered_level,
-                                   auth_level)) {
+  const uint8_t strike_limit = compute_unsupported_strike_limit(
+      dp->ever_succeeded, dp->discovered_level, auth_level, abort_code);
+  if (dp->unsupported_strikes < 255) {
+    dp->unsupported_strikes++;
+  }
+  if (strike_limit == 0) {
+    if (should_warn_known_datapoint_abort(dp->unsupported_strikes)) {
+      ESP_LOGW(TAG,
+               "Known datapoint 0x%04X:%02X (%s) returned transient SDO abort "
+               "(strike #%u, status=0x%02X, abort=0x%08X: %s); keeping active",
+               index, sub_index, entity_name,
+               static_cast<unsigned>(dp->unsupported_strikes), status_code,
+               static_cast<unsigned>(abort_code),
+               sdo_abort_code_str(abort_code));
+    } else {
+      ESP_LOGD(TAG,
+               "Known datapoint 0x%04X:%02X (%s) transient SDO abort "
+               "(strike #%u%s, status=0x%02X, abort=0x%08X); keeping active",
+               index, sub_index, entity_name,
+               static_cast<unsigned>(dp->unsupported_strikes),
+               (dp->unsupported_strikes == 255) ? "+" : "", status_code,
+               static_cast<unsigned>(abort_code));
+    }
+    return;
+  }
+  if (strike_limit == 1) {
+    dp->unsupported = true;
     ESP_LOGW(TAG,
-             "Known datapoint 0x%04X:%02X (%s) returned transient SDO abort "
-             "(status=0x%02X, abort=0x%08X: %s); keeping active",
+             "Datapoint 0x%04X:%02X (%s) is write-only (status=0x%02X, "
+             "abort=0x%08X: %s); disabling read polling (writes remain enabled)",
              index, sub_index, entity_name, status_code,
              static_cast<unsigned>(abort_code), sdo_abort_code_str(abort_code));
     return;
   }
-  if (dp->unsupported_strikes < 255) {
-    dp->unsupported_strikes++;
-  }
-  if (dp->unsupported_strikes < MAX_CONSECUTIVE_UNSUPPORTED) {
+  if (dp->unsupported_strikes < strike_limit) {
     ESP_LOGW(TAG,
              "Datapoint 0x%04X:%02X (%s) returned unsupported abort (%u/%u, "
              "status=0x%02X, abort=0x%08X: %s); will retry",
              index, sub_index, entity_name,
              static_cast<unsigned>(dp->unsupported_strikes),
-             static_cast<unsigned>(MAX_CONSECUTIVE_UNSUPPORTED), status_code,
+             static_cast<unsigned>(strike_limit), status_code,
              static_cast<unsigned>(abort_code), sdo_abort_code_str(abort_code));
     return;
   }
@@ -730,9 +766,7 @@ void BdrDatapointRegistry::dispatch_datapoint_value(uint8_t node_id,
   }
 
   if (valid_numeric || is_sentinel) {
-    dp->ever_succeeded = true;
-    dp->unsupported_strikes = 0;
-    dp->access_reauth_tried = false;
+    record_datapoint_success(*dp);
     if (data_len <= 255) {
       dp->observed_len = static_cast<uint8_t>(data_len);
     }
@@ -796,9 +830,7 @@ void BdrDatapointRegistry::dispatch_datapoint_value(uint8_t node_id,
   if (!dp->texts.empty() && dp->data_type == BDR_TYPE_VISIBLE_STRING) {
     std::string str_val;
     if (decode_visible_string(data, data_len, dp->max_len, str_val)) {
-      dp->ever_succeeded = true;
-      dp->unsupported_strikes = 0;
-      dp->access_reauth_tried = false;
+      record_datapoint_success(*dp);
       for (auto *txt : dp->texts) {
         txt->publish_state(str_val);
       }
@@ -810,9 +842,7 @@ void BdrDatapointRegistry::dispatch_datapoint_value(uint8_t node_id,
   } else if (!dp->texts.empty() && dp->data_type == BDR_TYPE_TIME_PROGRAM) {
     std::string sched_val;
     if (decode_time_program(data, data_len, sched_val)) {
-      dp->ever_succeeded = true;
-      dp->unsupported_strikes = 0;
-      dp->access_reauth_tried = false;
+      record_datapoint_success(*dp);
       dp->last_raw_payload.assign(data, data + data_len);
       char raw_hex[64];
       int hpos = 0;
@@ -838,9 +868,7 @@ void BdrDatapointRegistry::dispatch_datapoint_value(uint8_t node_id,
   if (!dp->datetimes.empty() && dp->data_type == BDR_TYPE_TIME_OF_DAY) {
     BdrDateTime dt_val;
     if (decode_time_of_day_parts(data, data_len, dt_val)) {
-      dp->ever_succeeded = true;
-      dp->unsupported_strikes = 0;
-      dp->access_reauth_tried = false;
+      record_datapoint_success(*dp);
       for (auto *dt_ent : dp->datetimes) {
         if (dt_ent != nullptr) {
           dt_ent->apply_boiler_value(dt_val);
@@ -911,9 +939,7 @@ void BdrDatapointRegistry::dispatch_datapoint_value(uint8_t node_id,
       valid_text = false;
     }
     if (valid_text) {
-      dp->ever_succeeded = true;
-      dp->unsupported_strikes = 0;
-      dp->access_reauth_tried = false;
+      record_datapoint_success(*dp);
       for (auto *ts : dp->text_sensors) {
         ts->publish_state(text_val);
       }

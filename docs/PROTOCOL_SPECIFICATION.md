@@ -301,10 +301,15 @@ To read multiple parameters in a single round-trip (up to ~1412–1518 bytes per
     - `elem[6..7]`: `data_len` (`uint16` Big-Endian: `(elem[6] << 8) | elem[7]`)
     - `elem[8 .. 8 + data_len - 1]`: `data` (`data_len` bytes in Little-Endian; if `status == 0x02`, 4-byte SDO Abort code)
 - **Smart SDO Abort Classification, `Auto-Skip` & Session Recovery**:
-  - Permanent unsupported SDO abort codes (`0x06020000` Object does not exist, `0x06090011` Sub-index does not exist, `0x06010001` Write-only) mark the datapoint as `unsupported` (`Auto-Skip`).
+  - Permanent unsupported SDO abort codes (`0x06020000` Object does not exist, `0x06090011` Sub-index does not exist, `0x06010001` Write-only) follow a 4-tier `Auto-Skip` policy:
+    1. **`0x06010001` (Write-only):** Immediately disables read polling (`unsupported = true`) so it stops polluting `GetList`, while outgoing `WriteConfirmedRequest (0x04)` writes remain fully enabled.
+    2. **Previously succeeded (`ever_succeeded == true`):** Never disabled by `Auto-Skip` (protects active ODU/expansion sensors across temporary power-offs or bus glitches); warning logs are rate-limited (first strike and every 30th strike, `DEBUG` in between), with an `INFO` log emitted upon recovery.
+    3. **Advertised in `0x502B` (`<= min(auth_level, granted_level)`), never succeeded yet:** Retried up to **10 consecutive strikes** (`MAX_CONSECUTIVE_UNSUPPORTED_DISCOVERED = 10`) to survive boot-time ODU initialization before `Auto-Skip` disables read polling.
+    4. **Unknown (not in `0x502B` or above effective `auth_level`), never succeeded:** Disabled after **3 consecutive strikes** (`MAX_CONSECUTIVE_UNSUPPORTED = 3`).
   - `GetList`-incompatible SDO abort codes (`0x06040043`, `0x06070010`) switch that datapoint to individual `ReadRequest (0x00)` polling (`single_read_only`).
   - Transient CAN bus timeouts (`0x05040000`, `0x08000000`, `0x08000022`, `0x08000024`) keep the datapoint in the `GetList` batch for the next cycle.
   - If `0x06010000` (`Unsupported access to object`) is returned on a previously working datapoint (or one discovered in `0x502B` at `<= min(auth_level, granted_level)`), `bdr_ble` performs a bounded `RUB v2.01` re-authentication (at most once per datapoint until it succeeds and capped per sweep) before falling back to `single_read_only` / `Auto-Skip`.
+  - Triggering on-demand discovery (`button: platform: bdr_ble` / `bdr_ble.discover` action) or reconnecting BLE resets all `Auto-Skip`, `single_read_only`, and abort strike flags so previously skipped datapoints resume polling without rebooting.
 
 ---
 
@@ -336,7 +341,7 @@ Modern CAN-IP / BLE controllers (`EHC-*`, `CU-GH*`, `CU-OH*`, `CU-HW*`, `SCB-*`)
   - Only `0x502B` sub-indices allowed at the configured `auth_level` (`((sub - 1) % 5) + 1 <= auth_level`) are queried, and timed-out or `0x08000000`-busy blocks are retried once (with a 4096-byte RX reassembly buffer so large >2 kB descriptor blocks are never truncated).
 - **Quiet Boot Limit Loading vs. On-Demand Full Discovery (`button` / `bdr_ble.discover`):**
   - On the first BLE connection after boot, `bdr_ble` quietly loads `0x502B` descriptors for configured CAN `node_id`s only to populate hardware `min`/`max`/`step` limits, `select` bounds, and wire sizes (persisted to ESP32 NVS flash unless `device_limits: false`, and restored at `setup_priority::DATA`). `0x502B` `min`/`max` bounds apply strictly to writable UI limits and write validation — incoming read values are validated only by exact wire length, standard BDR invalid/unplugged sentinels, and counter jump checks so signals with mismatched firmware descriptor ranges (e.g. `HM031` / `HM032`) are never dropped. Subsequent BLE reconnects skip snapshot scanning and enter `STATE_READY` immediately.
-  - Pressing a `button: platform: bdr_ble` entity or triggering the `bdr_ble.discover` action runs full on-demand discovery: reads `0x1F85:00` (CAN node count `N`), probes `0x2001:02` (`parApDeviceInfoType`) across the default node and slave nodes `3..min(N, 16)`, scans `0x502C` → `0x502D` → `0x502B` on **every** detected node, and emits chunked `BDR_SNAPSHOT:` / `BDR_SNAPSHOT[N<id>]:` lines in the ESPHome log for pasting into `docs/configurator.html`. Both `BdrBleNumber::control()` and `BdrBleSelect::control()` reject out-of-range writes locally before transmitting over BLE.
+  - Pressing a `button: platform: bdr_ble` entity or triggering the `bdr_ble.discover` action runs full on-demand discovery: resets `Auto-Skip` (`unsupported`, `single_read_only`, and strike) flags so previously skipped datapoints resume polling without rebooting, reads `0x1F85:00` (CAN node count `N`), probes `0x2001:02` (`parApDeviceInfoType`) across the default node and slave nodes `3..min(N, 16)`, scans `0x502C` → `0x502D` → `0x502B` on **every** detected node, and emits chunked `BDR_SNAPSHOT:` / `BDR_SNAPSHOT[N<id>]:` lines in the ESPHome log for pasting into `docs/configurator.html`. Both `BdrBleNumber::control()` and `BdrBleSelect::control()` reject out-of-range writes locally before transmitting over BLE.
 
 ---
 

@@ -455,6 +455,51 @@ void test_known_supported_datapoint_guard() {
   assert(!is_known_supported_datapoint(false, 1, 0));
 
   assert(MAX_CONSECUTIVE_UNSUPPORTED == 3);
+  assert(MAX_CONSECUTIVE_UNSUPPORTED_DISCOVERED == 10);
+  assert(KNOWN_DATAPOINT_ABORT_LOG_INTERVAL == 30);
+
+  // Tier 1: Write-only (0x06010001) disables read polling immediately (1 strike),
+  // regardless of ever_succeeded or 0x502B presence (writes remain enabled).
+  assert(compute_unsupported_strike_limit(false, 0, 4, SDO_ABORT_WRITE_ONLY) ==
+         1);
+  assert(compute_unsupported_strike_limit(false, 1, 4, SDO_ABORT_WRITE_ONLY) ==
+         1);
+  assert(compute_unsupported_strike_limit(true, 1, 4, SDO_ABORT_WRITE_ONLY) ==
+         1);
+
+  // Tier 2: Previously succeeded datapoints never auto-skip (limit 0) on non-write-only aborts
+  assert(compute_unsupported_strike_limit(true, 0, 1,
+                                          SDO_ABORT_OBJECT_NOT_EXIST) == 0);
+  assert(compute_unsupported_strike_limit(true, 2, 4,
+                                          SDO_ABORT_SUBINDEX_NOT_EXIST) == 0);
+  assert(compute_unsupported_strike_limit(true, 1, 4,
+                                          SDO_ABORT_UNSUPPORTED_ACCESS) == 0);
+
+  // Tier 3: Advertised in 0x502B at <= auth_level, never succeeded -> 10 strikes
+  assert(compute_unsupported_strike_limit(false, 1, 1,
+                                          SDO_ABORT_OBJECT_NOT_EXIST) == 10);
+  assert(compute_unsupported_strike_limit(false, 3, 4,
+                                          SDO_ABORT_SUBINDEX_NOT_EXIST) == 10);
+  assert(compute_unsupported_strike_limit(false, 4, 4,
+                                          SDO_ABORT_UNSUPPORTED_ACCESS) == 10);
+
+  // Tier 4: Unknown (not in 0x502B or above auth_level), never succeeded -> 3 strikes
+  assert(compute_unsupported_strike_limit(false, 0, 4,
+                                          SDO_ABORT_OBJECT_NOT_EXIST) == 3);
+  assert(compute_unsupported_strike_limit(false, 4, 3,
+                                          SDO_ABORT_OBJECT_NOT_EXIST) == 3);
+  assert(compute_unsupported_strike_limit(false, 1, 0,
+                                          SDO_ABORT_SUBINDEX_NOT_EXIST) == 3);
+
+  // WARN log rate-limiting for previously succeeded datapoints
+  assert(!should_warn_known_datapoint_abort(0));
+  assert(should_warn_known_datapoint_abort(1));
+  assert(!should_warn_known_datapoint_abort(2));
+  assert(!should_warn_known_datapoint_abort(29));
+  assert(should_warn_known_datapoint_abort(30));
+  assert(!should_warn_known_datapoint_abort(31));
+  assert(should_warn_known_datapoint_abort(60));
+  assert(!should_warn_known_datapoint_abort(255));
 }
 
 void test_get_list_batch_sizing() {

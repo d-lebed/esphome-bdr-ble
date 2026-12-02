@@ -99,6 +99,8 @@ inline constexpr uint32_t POLL_COALESCE_LEAD_MS = 1000;
 inline constexpr size_t MAX_WRITE_QUEUE_SIZE = 16;
 inline constexpr uint8_t MAX_CONSECUTIVE_TIMEOUTS = 10;
 inline constexpr uint8_t MAX_CONSECUTIVE_UNSUPPORTED = 3;
+inline constexpr uint8_t MAX_CONSECUTIVE_UNSUPPORTED_DISCOVERED = 10;
+inline constexpr uint8_t KNOWN_DATAPOINT_ABORT_LOG_INTERVAL = 30;
 inline constexpr uint8_t MAX_TX_STALLS = 3;
 inline constexpr uint8_t MAX_ACCESS_DENIED_REAUTHS = 2;
 
@@ -291,6 +293,34 @@ inline constexpr uint32_t SDO_ABORT_TRANSFER_FAILED = 0x08000020UL;
 inline constexpr uint32_t SDO_ABORT_LOCAL_CONTROL = 0x08000021UL;
 inline constexpr uint32_t SDO_ABORT_DEVICE_STATE = 0x08000022UL;
 inline constexpr uint32_t SDO_ABORT_NO_DATA = 0x08000024UL;
+
+/// Return the Auto-Skip consecutive-abort strike limit for a datapoint:
+///   1  -> write-only object (0x06010001): disable read polling immediately (writes remain enabled)
+///   0  -> previously succeeded datapoint: never auto-skip (keep polling across transient outages)
+///   10 -> advertised in 0x502B at <= auth_level, never succeeded yet: generous bounded retries
+///   3  -> unknown datapoint (not in 0x502B at <= auth_level, never succeeded)
+inline constexpr uint8_t compute_unsupported_strike_limit(
+    bool ever_succeeded, uint8_t discovered_level, uint8_t auth_level,
+    uint32_t abort_code) {
+  if (abort_code == SDO_ABORT_WRITE_ONLY) {
+    return 1;
+  }
+  if (ever_succeeded) {
+    return 0;
+  }
+  if (discovered_level > 0 && discovered_level <= auth_level) {
+    return MAX_CONSECUTIVE_UNSUPPORTED_DISCOVERED;
+  }
+  return MAX_CONSECUTIVE_UNSUPPORTED;
+}
+
+/// Return true if a previously succeeded datapoint's transient SDO abort should log at WARN
+/// level (first strike and every KNOWN_DATAPOINT_ABORT_LOG_INTERVAL strikes thereafter).
+inline constexpr bool should_warn_known_datapoint_abort(uint8_t strike_count) {
+  return strike_count == 1 ||
+         (strike_count > 0 &&
+          (strike_count % KNOWN_DATAPOINT_ABORT_LOG_INTERVAL) == 0);
+}
 
 enum class SdoAbortCategory : uint8_t {
   PERMANENT_UNSUPPORTED = 0,

@@ -17,6 +17,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Added localized confirmation modals (matching **Clear Snapshot**, with focus defaulting to **Cancel** and `Esc`/backdrop dismiss) for **Select Visible**, **Clear Selection**, and **Reset Defaults** across all 28 supported languages.
 
 ### Fixed
+- **Bounded `Auto-Skip` Strikes for Never-Succeeded `0x502B` Datapoints & Rate-Limited Transient Abort Warnings (`bdr_protocol.h`, `bdr_registry.cpp`):**
+  - Differentiated permanent SDO abort handling across four tiers via `compute_unsupported_strike_limit()`:
+    - Write-only objects (`0x06010001` `SDO_ABORT_WRITE_ONLY`) disable read polling immediately (`1` strike) while leaving outgoing `WriteConfirmedRequest (0x04)` writes fully enabled.
+    - Previously succeeded datapoints (`ever_succeeded == true`) remain active indefinitely across transient bus/ODU outages, with `WARN` logs rate-limited to strike `1` and every `30`th strike (`DEBUG` in between) and an `INFO` recovery log emitted when valid readings resume.
+    - Never-succeeded `0x502B`-advertised datapoints now allow up to `10` consecutive permanent-abort strikes (`MAX_CONSECUTIVE_UNSUPPORTED_DISCOVERED = 10`) before `Auto-Skip` disables polling, preventing unpopulated or write-only `0x502B` entries from polluting `GetList` and spamming warnings indefinitely.
+    - Unknown datapoints (not in `0x502B` at `<= auth_level`, never succeeded) keep the existing `3`-strike limit (`MAX_CONSECUTIVE_UNSUPPORTED = 3`).
+  - Documented in `README.md`, `docs/index.html`, and `docs/PROTOCOL_SPECIFICATION.md` that pressing the `button: platform: bdr_ble` entity (or calling `bdr_ble.discover`) also resets `Auto-Skip` and strike flags to resume polling without rebooting.
 - **Publish `NAN` (`unknown`) When Boiler Returns Invalid/Unset Sentinels (`bdr_protocol.h/.cpp`, `bdr_registry.cpp`):**
   - Extended `decode_numeric_datapoint()` with an `out_is_sentinel` flag distinguishing explicit valid-length BDR invalid/unplugged/expired sentinels (`0xFF`, `-128`, `0xFFFF`, `-32768`, `0xFFFFFFFF`, `INT32_MIN`, and undefined 1-byte `0xFF` on multi-state enums) from malformed/wrong-length frames.
   - When a `sensor` or `number` entity previously held a finite value and the appliance later returns an explicit invalid/unset sentinel (e.g., an expired `AM046` internet outdoor temperature or an unplugged sensor), `dispatch_datapoint_value()` now publishes `NAN` once to transition Home Assistant cleanly to `unknown` instead of silently preserving stale values until ESP reboot.

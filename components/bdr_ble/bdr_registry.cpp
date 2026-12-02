@@ -119,6 +119,7 @@ void record_datapoint_success(DatapointRegistration &dp) {
   dp.ever_succeeded = true;
   dp.unsupported = false;
   dp.unsupported_strikes = 0;
+  dp.abort_warn_phase = 0;
   dp.access_reauth_tried = false;
 }
 
@@ -296,6 +297,7 @@ void BdrDatapointRegistry::reset_polling_flags() {
       dp.single_read_only = false;
       dp.access_reauth_tried = false;
       dp.unsupported_strikes = 0;
+      dp.abort_warn_phase = 0;
     }
   }
 }
@@ -621,16 +623,16 @@ void BdrDatapointRegistry::mark_datapoint_unsupported(uint8_t node_id,
 #endif
   const uint8_t strike_limit = compute_unsupported_strike_limit(
       dp->ever_succeeded, dp->discovered_level, auth_level, abort_code);
-  if (dp->unsupported_strikes < 255) {
-    dp->unsupported_strikes++;
-  }
   if (strike_limit == 0) {
-    if (should_warn_known_datapoint_abort(dp->unsupported_strikes)) {
+    const bool emit_warn = advance_known_datapoint_abort_warn(
+        dp->unsupported_strikes, dp->abort_warn_phase);
+    if (emit_warn) {
       ESP_LOGW(TAG,
                "Known datapoint 0x%04X:%02X (%s) returned transient SDO abort "
-               "(strike #%u, status=0x%02X, abort=0x%08X: %s); keeping active",
+               "(strike #%u%s, status=0x%02X, abort=0x%08X: %s); keeping active",
                index, sub_index, entity_name,
-               static_cast<unsigned>(dp->unsupported_strikes), status_code,
+               static_cast<unsigned>(dp->unsupported_strikes),
+               (dp->unsupported_strikes == 255) ? "+" : "", status_code,
                static_cast<unsigned>(abort_code),
                sdo_abort_code_str(abort_code));
     } else {
@@ -643,6 +645,9 @@ void BdrDatapointRegistry::mark_datapoint_unsupported(uint8_t node_id,
                static_cast<unsigned>(abort_code));
     }
     return;
+  }
+  if (dp->unsupported_strikes < 255) {
+    dp->unsupported_strikes++;
   }
   if (strike_limit == 1) {
     dp->unsupported = true;

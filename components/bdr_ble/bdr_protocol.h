@@ -314,12 +314,21 @@ inline constexpr uint8_t compute_unsupported_strike_limit(
   return MAX_CONSECUTIVE_UNSUPPORTED;
 }
 
-/// Return true if a previously succeeded datapoint's transient SDO abort should log at WARN
-/// level (first strike and every KNOWN_DATAPOINT_ABORT_LOG_INTERVAL strikes thereafter).
-inline constexpr bool should_warn_known_datapoint_abort(uint8_t strike_count) {
-  return strike_count == 1 ||
-         (strike_count > 0 &&
-          (strike_count % KNOWN_DATAPOINT_ABORT_LOG_INTERVAL) == 0);
+/// Advance a saturating abort strike counter (0..255) and a separate cadence phase
+/// (0..KNOWN_DATAPOINT_ABORT_LOG_INTERVAL-1) for a previously succeeded datapoint.
+/// Returns true when a WARN log should be emitted (on the 1st abort and every
+/// KNOWN_DATAPOINT_ABORT_LOG_INTERVAL aborts thereafter, continuing accurately even
+/// after `strike_count` saturates at 255).
+inline constexpr bool advance_known_datapoint_abort_warn(
+    uint8_t &strike_count, uint8_t &warn_phase) {
+  const bool is_first = (strike_count == 0);
+  if (strike_count < 255) {
+    strike_count++;
+  }
+  warn_phase = static_cast<uint8_t>(
+      (static_cast<uint16_t>(warn_phase) + 1U) %
+      KNOWN_DATAPOINT_ABORT_LOG_INTERVAL);
+  return is_first || warn_phase == 0;
 }
 
 enum class SdoAbortCategory : uint8_t {

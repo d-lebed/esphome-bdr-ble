@@ -55,6 +55,7 @@ struct DatapointRegistration {
   bool single_read_only{false};
   bool access_reauth_tried{false};
   uint8_t unsupported_strikes{0};
+  uint8_t abort_warn_phase{0};
   const EnumEntry *enum_table{nullptr};
   size_t enum_table_len{0};
   std::vector<uint8_t> last_raw_payload;

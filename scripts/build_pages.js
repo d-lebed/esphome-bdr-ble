@@ -7,7 +7,7 @@
  * Reads docs/ and outputs a complete static site to _site/ (or argv[2]):
  *   - _site/index.html & _site/configurator.html           (English / x-default)
  *   - _site/<lang>/index.html & _site/<lang>/configurator.html (27 localized builds)
- *   - _site/sitemap.xml                                    (all 56 URLs with xhtml:link hreflang)
+ *   - _site/sitemap.xml & _site/sitemap.txt                (all 56 URLs: XML with xhtml:link hreflang + plain text)
  *   - shared static assets (.nojekyll, robots.txt, obd_catalog.js, i18n/*, PROTOCOL_SPECIFICATION.md)
  *
  * Zero external dependencies — runs on plain Node.js >= 18.
@@ -366,6 +366,21 @@ function buildSitemapXml(langs) {
   return lines.join("\n") + "\n";
 }
 
+function buildSitemapTxt(langs) {
+  const urls = [];
+  for (const lang of langs) {
+    urls.push(lang === "en" ? `${SITE_ORIGIN}/` : `${SITE_ORIGIN}/${lang}/`);
+  }
+  for (const lang of langs) {
+    urls.push(
+      lang === "en"
+        ? `${SITE_ORIGIN}/configurator.html`
+        : `${SITE_ORIGIN}/${lang}/configurator.html`
+    );
+  }
+  return urls.join("\n") + "\n";
+}
+
 function copyDirRecursive(src, dst) {
   fs.mkdirSync(dst, { recursive: true });
   for (const entry of fs.readdirSync(src, { withFileTypes: true })) {
@@ -411,10 +426,11 @@ function main() {
     fs.writeFileSync(path.join(dir, "configurator.html"), builtConfig, "utf8");
   }
 
-  // Generate multilingual sitemap.xml
+  // Generate multilingual sitemap.xml and plain-text sitemap.txt
   fs.writeFileSync(path.join(OUT_DIR, "sitemap.xml"), buildSitemapXml(langs), "utf8");
+  fs.writeFileSync(path.join(OUT_DIR, "sitemap.txt"), buildSitemapTxt(langs), "utf8");
 
-  console.log(`Built ${langs.length} languages (${langs.length * 2} HTML pages + sitemap.xml) into ${OUT_DIR}`);
+  console.log(`Built ${langs.length} languages (${langs.length * 2} HTML pages + sitemap.xml + sitemap.txt) into ${OUT_DIR}`);
 }
 
 main();

@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- **Plain-Text `sitemap.txt` Output in Static Pages Build (`scripts/build_pages.js`):**
+  - Generated `sitemap.txt` containing all 56 localized documentation and configurator URLs alongside `sitemap.xml` as an alternative sitemap format for Google Search Console on GitHub Pages.
+
 ### Changed
 - **Configurator Selection Action Controls & Confirmation Dialogs (`docs/configurator.html`, `docs/i18n/configurator_ui_i18n.js`):**
   - Moved **Select Visible**, **Clear Selection**, and **Reset Defaults** out of the top header bar into their own dedicated action block on the same row as the appliance snapshot controls in the left filter panel.

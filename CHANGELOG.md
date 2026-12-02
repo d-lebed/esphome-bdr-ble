@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- **Configurator Selection Action Controls & Confirmation Dialogs (`docs/configurator.html`, `docs/i18n/configurator_ui_i18n.js`):**
+  - Moved **Select Visible**, **Clear Selection**, and **Reset Defaults** out of the top header bar into their own dedicated action block on the same row as the appliance snapshot controls in the left filter panel.
+  - Added localized confirmation modals (matching **Clear Snapshot**, with focus defaulting to **Cancel** and `Esc`/backdrop dismiss) for **Select Visible**, **Clear Selection**, and **Reset Defaults** across all 28 supported languages.
+
 ### Fixed
 - **Publish `NAN` (`unknown`) When Boiler Returns Invalid/Unset Sentinels (`bdr_protocol.h/.cpp`, `bdr_registry.cpp`):**
   - Extended `decode_numeric_datapoint()` with an `out_is_sentinel` flag distinguishing explicit valid-length BDR invalid/unplugged/expired sentinels (`0xFF`, `-128`, `0xFFFF`, `-32768`, `0xFFFFFFFF`, `INT32_MIN`, and undefined 1-byte `0xFF` on multi-state enums) from malformed/wrong-length frames.

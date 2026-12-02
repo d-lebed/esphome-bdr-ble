@@ -310,19 +310,44 @@
       gap: 12px;
       flex-wrap: wrap;
     }
+    .snapshot-actions-row {
+      align-items: stretch;
+      gap: 8px;
+    }
+    .snapshot-block {
+      flex: 1 1 220px;
+      min-width: 0;
+      display: flex;
+    }
+    .selection-actions-block {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      flex: 0 1 auto;
+      padding: 5px 8px;
+      background: rgba(15, 23, 42, 0.55);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+    }
+    .selection-actions-block button {
+      padding: 5px 9px;
+      font-size: 12px;
+      white-space: nowrap;
+    }
     .snapshot-open-btn {
       width: 100%;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 2px 10px;
       flex-wrap: wrap;
-      padding: 8px 12px;
+      padding: 6px 10px;
       background: rgba(56, 189, 248, 0.12);
       border: 1px dashed rgba(56, 189, 248, 0.6);
       border-radius: 6px;
       color: var(--accent);
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 600;
       text-align: left;
       cursor: pointer;
@@ -342,9 +367,9 @@
       width: 100%;
       display: none;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
       flex-wrap: wrap;
-      padding: 6px 10px;
+      padding: 5px 8px;
       background: rgba(34, 197, 94, 0.09);
       border: 1px solid rgba(34, 197, 94, 0.35);
       border-radius: 6px;
@@ -355,7 +380,7 @@
     }
     .snapshot-active-bar #snapshot-badge {
       flex: 1;
-      min-width: 160px;
+      min-width: 110px;
       font-size: 12px;
       color: #4ade80;
       font-weight: 600;
@@ -368,6 +393,11 @@
       align-items: center;
       gap: 6px;
       flex-wrap: wrap;
+    }
+    .snapshot-active-actions button {
+      padding: 5px 9px;
+      font-size: 12px;
+      white-space: nowrap;
     }
     button.danger {
       background: rgba(239, 68, 68, 0.14);
@@ -877,9 +907,6 @@
     <div class="header-actions">
       <div id="lang-picker" data-size="sm"></div>
       <a href="./" style="text-decoration:none;"><button type="button" id="ui-btn-docs">← Documentation</button></a>
-      <button id="ui-btn-sel-vis" onclick="selectVisible()" title="Add up to 100 currently visible rows to your selection">Select Visible</button>
-      <button id="ui-btn-clear" onclick="clearAll()" title="Uncheck all selected datapoints">Clear Selection</button>
-      <button id="ui-btn-reset" onclick="resetDefaults()" title="Reset filters and restore default starter sensors">Reset Defaults</button>
       <a href="https://github.com/d-lebed/esphome-bdr-ble" target="_blank" rel="noopener" style="text-decoration:none;"><button type="button">GitHub</button></a>
       <a class="bmc-link" href="https://www.buymeacoffee.com/lebiadz" target="_blank" rel="noopener" title="Buy Me a Coffee"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy Me A Coffee" /></a>
     </div>
@@ -922,20 +949,27 @@
           </div>
         </div>
         <div id="model-info-bar" class="model-info-bar" style="display:none;"></div>
-        <div class="filter-row">
-          <button type="button" id="snapshot-open-btn" class="snapshot-open-btn" onclick="openSnapshotModal()">
-            <span id="ui-snap-open-btn">📋 Paste Appliance Snapshot (BDR_SNAPSHOT)</span>
-            <span class="snap-btn-hint" id="ui-snap-open-hint">0x502B · Optional — show only your appliance's datapoints</span>
-          </button>
-          <div id="snapshot-active-bar" class="snapshot-active-bar">
-            <span id="snapshot-badge"></span>
-            <div class="snapshot-active-actions">
-              <select id="node-filter" style="display:none; min-width:130px; padding:4px 8px; font-size:12px;" onchange="onScopeFilterChange()">
-                <option value="ALL">All CAN Nodes</option>
-              </select>
-              <button type="button" id="snapshot-edit-btn" onclick="openSnapshotModal()">Edit</button>
-              <button type="button" id="snapshot-clear-btn" class="danger" onclick="requestClearSnapshot()">Clear Snapshot</button>
+        <div class="filter-row snapshot-actions-row">
+          <div class="snapshot-block">
+            <button type="button" id="snapshot-open-btn" class="snapshot-open-btn" onclick="openSnapshotModal()">
+              <span id="ui-snap-open-btn">📋 Paste Appliance Snapshot (BDR_SNAPSHOT)</span>
+              <span class="snap-btn-hint" id="ui-snap-open-hint">0x502B · Optional — show only your appliance's datapoints</span>
+            </button>
+            <div id="snapshot-active-bar" class="snapshot-active-bar">
+              <span id="snapshot-badge"></span>
+              <div class="snapshot-active-actions">
+                <select id="node-filter" style="display:none; min-width:130px; padding:4px 8px; font-size:12px;" onchange="onScopeFilterChange()">
+                  <option value="ALL">All CAN Nodes</option>
+                </select>
+                <button type="button" id="snapshot-edit-btn" onclick="openSnapshotModal()">Edit</button>
+                <button type="button" id="snapshot-clear-btn" class="danger" onclick="requestClearSnapshot()">Clear Snapshot</button>
+              </div>
             </div>
+          </div>
+          <div class="selection-actions-block">
+            <button type="button" id="ui-btn-sel-vis" onclick="requestSelectVisible()" title="Add up to 100 currently visible rows to your selection">Select Visible</button>
+            <button type="button" id="ui-btn-clear" onclick="requestClearSelection()" title="Uncheck all selected datapoints">Clear Selection</button>
+            <button type="button" id="ui-btn-reset" onclick="requestResetDefaults()" title="Reset filters and restore default starter sensors">Reset Defaults</button>
           </div>
         </div>
         <div class="filter-row filter-selects-row">
@@ -1094,18 +1128,18 @@
     </div>
   </div>
 
-  <div id="snapshot-confirm-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="ui-snap-confirm-title" onclick="if (event.target === this) closeClearConfirmModal()">
+  <div id="action-confirm-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="ui-confirm-title" onclick="if (event.target === this) closeConfirmModal()">
     <div class="modal-dialog modal-sm">
       <div class="modal-header">
-        <h2 id="ui-snap-confirm-title">Clear Appliance Snapshot?</h2>
-        <button type="button" class="modal-close-btn" aria-label="Close" onclick="closeClearConfirmModal()">&times;</button>
+        <h2 id="ui-confirm-title">Confirm Action</h2>
+        <button type="button" class="modal-close-btn" aria-label="Close" onclick="closeConfirmModal()">&times;</button>
       </div>
       <div class="modal-body">
-        <p class="modal-desc" id="ui-snap-confirm-desc">This will remove the pasted BDR_SNAPSHOT data and restore the full catalog view.</p>
+        <p class="modal-desc" id="ui-confirm-desc"></p>
       </div>
       <div class="modal-footer">
-        <button type="button" id="ui-snap-confirm-cancel" onclick="closeClearConfirmModal()">Cancel</button>
-        <button type="button" id="ui-snap-confirm-ok" class="danger" onclick="confirmClearSnapshot()">Clear Snapshot</button>
+        <button type="button" id="ui-confirm-cancel" onclick="closeConfirmModal()">Cancel</button>
+        <button type="button" id="ui-confirm-ok" class="danger" onclick="executePendingConfirm()">Confirm</button>
       </div>
     </div>
   </div>
@@ -1475,19 +1509,82 @@
       }
     }
 
+    let pendingConfirmAction = null;
+
+    function openConfirmModal(opts) {
+      const t = UI_STRINGS[currentLang] || UI_STRINGS.en;
+      const en = UI_STRINGS.en;
+      document.getElementById("ui-confirm-title").textContent = opts.title;
+      document.getElementById("ui-confirm-desc").textContent = opts.desc;
+      const cancelBtn = document.getElementById("ui-confirm-cancel");
+      cancelBtn.textContent = t.snapCancel || en.snapCancel;
+      const okBtn = document.getElementById("ui-confirm-ok");
+      okBtn.textContent = opts.okText;
+      okBtn.className = opts.okClass || "danger";
+      pendingConfirmAction = opts.onConfirm;
+      document.getElementById("action-confirm-modal").classList.add("open");
+      setTimeout(() => cancelBtn.focus(), 0);
+    }
+
+    function closeConfirmModal() {
+      pendingConfirmAction = null;
+      document.getElementById("action-confirm-modal").classList.remove("open");
+    }
+
+    function executePendingConfirm() {
+      const fn = pendingConfirmAction;
+      closeConfirmModal();
+      if (typeof fn === "function") fn();
+    }
+
     function requestClearSnapshot() {
-      document.getElementById("snapshot-confirm-modal").classList.add("open");
-      const cancelBtn = document.getElementById("ui-snap-confirm-cancel");
-      if (cancelBtn) setTimeout(() => cancelBtn.focus(), 0);
+      const t = UI_STRINGS[currentLang] || UI_STRINGS.en;
+      const en = UI_STRINGS.en;
+      openConfirmModal({
+        title: t.snapConfirmTitle || en.snapConfirmTitle,
+        desc: t.snapConfirmDesc || en.snapConfirmDesc,
+        okText: t.snapConfirmOk || en.snapConfirmOk,
+        okClass: "danger",
+        onConfirm: clearSnapshot
+      });
     }
 
-    function closeClearConfirmModal() {
-      document.getElementById("snapshot-confirm-modal").classList.remove("open");
+    function requestSelectVisible() {
+      const t = UI_STRINGS[currentLang] || UI_STRINGS.en;
+      const en = UI_STRINGS.en;
+      const visible = getFilteredDatapoints().slice(0, 100);
+      const toAdd = visible.filter(dp => !selected.has(dp.key)).length;
+      openConfirmModal({
+        title: t.selVisConfirmTitle || en.selVisConfirmTitle,
+        desc: (t.selVisConfirmDesc || en.selVisConfirmDesc).replace("{count}", toAdd),
+        okText: t.btnSelVis || en.btnSelVis,
+        okClass: "primary",
+        onConfirm: selectVisible
+      });
     }
 
-    function confirmClearSnapshot() {
-      closeClearConfirmModal();
-      clearSnapshot();
+    function requestClearSelection() {
+      const t = UI_STRINGS[currentLang] || UI_STRINGS.en;
+      const en = UI_STRINGS.en;
+      openConfirmModal({
+        title: t.clearConfirmTitle || en.clearConfirmTitle,
+        desc: (t.clearConfirmDesc || en.clearConfirmDesc).replace("{count}", selected.size),
+        okText: t.btnClear || en.btnClear,
+        okClass: "danger",
+        onConfirm: clearAll
+      });
+    }
+
+    function requestResetDefaults() {
+      const t = UI_STRINGS[currentLang] || UI_STRINGS.en;
+      const en = UI_STRINGS.en;
+      openConfirmModal({
+        title: t.resetConfirmTitle || en.resetConfirmTitle,
+        desc: t.resetConfirmDesc || en.resetConfirmDesc,
+        okText: t.btnReset || en.btnReset,
+        okClass: "danger",
+        onConfirm: resetDefaults
+      });
     }
 
     function copySnapshotYamlSnippet() {
@@ -1506,9 +1603,9 @@
 
     document.addEventListener("keydown", (e) => {
       if (e.key !== "Escape") return;
-      const confirmModal = document.getElementById("snapshot-confirm-modal");
+      const confirmModal = document.getElementById("action-confirm-modal");
       if (confirmModal && confirmModal.classList.contains("open")) {
-        closeClearConfirmModal();
+        closeConfirmModal();
         return;
       }
       const snapModal = document.getElementById("snapshot-modal");
@@ -2521,10 +2618,7 @@
       setTxt("ui-snap-copy-snippet", t.snapCopySnippet || UI_STRINGS.en.snapCopySnippet);
       setTxt("ui-snap-apply-btn", t.snapApply || UI_STRINGS.en.snapApply);
       setTxt("ui-snap-cancel-btn", t.snapCancel || UI_STRINGS.en.snapCancel);
-      setTxt("ui-snap-confirm-title", t.snapConfirmTitle || UI_STRINGS.en.snapConfirmTitle);
-      setTxt("ui-snap-confirm-desc", t.snapConfirmDesc || UI_STRINGS.en.snapConfirmDesc);
-      setTxt("ui-snap-confirm-cancel", t.snapCancel || UI_STRINGS.en.snapCancel);
-      setTxt("ui-snap-confirm-ok", t.snapConfirmOk || UI_STRINGS.en.snapConfirmOk);
+      setTxt("ui-confirm-cancel", t.snapCancel || UI_STRINGS.en.snapCancel);
       document.getElementById("search-input").placeholder = t.searchPh;
       setTxt("ui-sub-all", t.subAll);
       setTxt("ui-sub-ap", t.subAp);

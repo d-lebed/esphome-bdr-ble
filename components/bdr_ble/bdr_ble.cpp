@@ -1421,11 +1421,14 @@ void BdrBleComponent::handle_direct_payload_(const uint8_t *payload,
       if (index == INDEX_AP_MENU_DESCRIPTOR &&
           this->snapshot_phase_ == SNAP_READ_DESCRIPTORS &&
           sub_index == this->snapshot_sub_idx_) {
-        if (abort_code == 0x08000000UL && this->snapshot_sub_retries_ < 1) {
+        if (abort_code == 0x08000000UL &&
+            this->snapshot_sub_retries_ < SNAPSHOT_MAX_RETRIES) {
           this->snapshot_sub_retries_++;
           ESP_LOGD(TAG,
-                   "Snapshot N%u 0x502B:%02X returned general error (0x08000000); retrying once",
-                   node_id, sub_index);
+                   "Snapshot N%u 0x502B:%02X returned general error (0x08000000); retrying (%u/%u)",
+                   node_id, sub_index,
+                   static_cast<unsigned>(this->snapshot_sub_retries_),
+                   static_cast<unsigned>(SNAPSHOT_MAX_RETRIES));
           return;
         }
         ESP_LOGD(TAG, "Snapshot N%u 0x502B:%02X -> empty/NACK (abort=0x%08X)",
@@ -1990,8 +1993,10 @@ void BdrBleComponent::loop() {
   }
 
   if (this->state_ == STATE_READING_SNAPSHOT) {
+    const uint32_t snap_timeout_ms =
+        compute_snapshot_request_timeout_ms(this->active_req_.index);
     if (this->active_req_.kind != RequestKind::NONE &&
-        (now - this->active_req_.last_activity_ms >= REQUEST_TIMEOUT_MS)) {
+        (now - this->active_req_.last_activity_ms >= snap_timeout_ms)) {
       ActiveRequest timed_out = this->active_req_;
       this->reset_active_transaction_();
       if (timed_out.index == INDEX_CAN_VENDOR_ID && timed_out.sub_index == 0) {
@@ -2026,10 +2031,12 @@ void BdrBleComponent::loop() {
       } else {
         if ((timed_out.sub_index > 1 ||
              timed_out.node_id == this->default_node_id_) &&
-            this->snapshot_sub_retries_ < 1) {
+            this->snapshot_sub_retries_ < SNAPSHOT_MAX_RETRIES) {
           this->snapshot_sub_retries_++;
-          ESP_LOGW(TAG, "Snapshot N%u 0x502B:%02X timed out; retrying once",
-                   timed_out.node_id, timed_out.sub_index);
+          ESP_LOGW(TAG, "Snapshot N%u 0x502B:%02X timed out; retrying (%u/%u)",
+                   timed_out.node_id, timed_out.sub_index,
+                   static_cast<unsigned>(this->snapshot_sub_retries_),
+                   static_cast<unsigned>(SNAPSHOT_MAX_RETRIES));
         } else {
           bool skip_node =
               (timed_out.sub_index == 1 &&

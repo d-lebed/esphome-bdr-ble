@@ -845,6 +845,21 @@ void test_time_program() {
   assert(std::memcmp(encoded.data(), prev_dhw, 19) == 0);
 }
 
+void test_snapshot_timeout_and_retries() {
+  assert(SNAPSHOT_DESCRIPTOR_TIMEOUT_MS == 12000);
+  assert(SNAPSHOT_MAX_RETRIES == 2);
+  assert(compute_snapshot_request_timeout_ms(INDEX_AP_MENU_DESCRIPTOR) ==
+         12000);
+  assert(compute_snapshot_request_timeout_ms(INDEX_CAN_VENDOR_ID) ==
+         REQUEST_TIMEOUT_MS);
+  assert(compute_snapshot_request_timeout_ms(INDEX_DEVICE_INFO) ==
+         REQUEST_TIMEOUT_MS);
+  assert(compute_snapshot_request_timeout_ms(INDEX_AP_MENU_SUPPORTED_STRUCT) ==
+         REQUEST_TIMEOUT_MS);
+  assert(compute_snapshot_request_timeout_ms(INDEX_AP_MENU_USED_STRUCT) ==
+         REQUEST_TIMEOUT_MS);
+}
+
 }  // namespace
 
 int main() {
@@ -857,6 +872,7 @@ int main() {
   test_sdo_abort_classification();
   test_direct_channel_transport();
   test_snapshot_auth_level_filtering();
+  test_snapshot_timeout_and_retries();
   test_rx_watchdog_calculation();
   test_known_supported_datapoint_guard();
   test_get_list_batch_sizing();

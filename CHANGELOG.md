@@ -17,6 +17,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Added localized confirmation modals (matching **Clear Snapshot**, with focus defaulting to **Cancel** and `Esc`/backdrop dismiss) for **Select Visible**, **Clear Selection**, and **Reset Defaults** across all 28 supported languages.
 
 ### Fixed
+- **Extended `0x502B` Snapshot Descriptor Timeout & Retry Budget (`bdr_protocol.h`, `bdr_ble.cpp`):**
+  - Increased the per-request timeout for `0x502B` (`varApMenuDescriptor`) reads during `STATE_READING_SNAPSHOT` from `4 s` to `12 s` (`SNAPSHOT_DESCRIPTOR_TIMEOUT_MS = 12000`, via `compute_snapshot_request_timeout_ms()`) while keeping the fast `4 s` timeout for CAN node and structure probes (`0x1F85`, `0x2001:02`, `0x502C`, `0x502D`).
+  - Raised the retry limit for timed-out or `0x08000000`-busy `0x502B` blocks from `1` to `2` (`SNAPSHOT_MAX_RETRIES = 2`), ensuring reliable discovery of large descriptor tables (>300 datapoints, e.g. Remeha Elga Ace `EHC-07`).
 - **Bounded `Auto-Skip` Strikes for Never-Succeeded `0x502B` Datapoints & Rate-Limited Transient Abort Warnings (`bdr_protocol.h`, `bdr_registry.cpp`):**
   - Differentiated permanent SDO abort handling across four tiers via `compute_unsupported_strike_limit()`:
     - Write-only objects (`0x06010001` `SDO_ABORT_WRITE_ONLY`) disable read polling immediately (`1` strike) while leaving outgoing `WriteConfirmedRequest (0x04)` writes fully enabled.

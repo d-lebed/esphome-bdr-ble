@@ -87,6 +87,8 @@ inline constexpr bool is_snapshot_subindex_for_auth_level(uint8_t sub_index,
 // Timeouts aligned with boiler's CAN SDO / GetList round-trip
 inline constexpr uint32_t HANDSHAKE_TIMEOUT_MS = 3000;
 inline constexpr uint32_t REQUEST_TIMEOUT_MS = 4000;
+inline constexpr uint32_t SNAPSHOT_DESCRIPTOR_TIMEOUT_MS = 12000;
+inline constexpr uint8_t SNAPSHOT_MAX_RETRIES = 2;
 inline constexpr uint32_t POST_TIMEOUT_COOLDOWN_MS = 500;
 inline constexpr uint32_t AUTH_COOLDOWN_MS = 30000;
 inline constexpr uint32_t PAIRING_TIMEOUT_MS = 30000;
@@ -267,6 +269,15 @@ inline constexpr uint32_t compute_get_list_timeout_ms(uint8_t item_count) {
   }
   return REQUEST_TIMEOUT_MS +
          static_cast<uint32_t>(item_count - 32) * 60UL;
+}
+
+/// Compute the timeout (ms) for an active request during STATE_READING_SNAPSHOT.
+/// Large 0x502B descriptor blocks (e.g. >300 datapoints on EHC-07) can take >4 s
+/// on the appliance CAN bus before the first BLE fragment arrives, whereas node
+/// probes (0x1F85, 0x2001:02, 0x502C/0x502D) keep the fast 4 s timeout.
+inline constexpr uint32_t compute_snapshot_request_timeout_ms(uint16_t index) {
+  return (index == INDEX_AP_MENU_DESCRIPTOR) ? SNAPSHOT_DESCRIPTOR_TIMEOUT_MS
+                                             : REQUEST_TIMEOUT_MS;
 }
 
 // Standard CANopen SDO Abort codes

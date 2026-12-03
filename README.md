@@ -21,6 +21,7 @@ Communicates directly with the appliance's built-in **MK3 / EHC-08 / CU-GH08 Blu
   - [BLE Pairing & Requirements Guide](https://d-lebed.github.io/esphome-bdr-ble/#requirements)
   - [3-Step Sensor Discovery Workflow (`BDR_SNAPSHOT`)](https://d-lebed.github.io/esphome-bdr-ble/#discovery-workflow)
   - [Configuration Reference (`sensor`, `binary_sensor`, `text_sensor`, `number`, `select`, `text`, `datetime`, `button`)](https://d-lebed.github.io/esphome-bdr-ble/#configuration)
+  - [Tips & Tricks (Advanced `lambda:` Examples for `AM046` & `CM030`)](https://d-lebed.github.io/esphome-bdr-ble/#tips-and-tricks)
   - [FAQ & Troubleshooting](https://d-lebed.github.io/esphome-bdr-ble/#faq)
 - **⚡ [Interactive ESPHome YAML Configurator](https://d-lebed.github.io/esphome-bdr-ble/configurator.html)**
   - Browse all **3,092 BDR Thermea OBD datapoints**, filter by controller board model (`EHC-08`, `CU-08`, etc.) or paste your live `BDR_SNAPSHOT:` log from ESPHome to generate ready-to-copy YAML.

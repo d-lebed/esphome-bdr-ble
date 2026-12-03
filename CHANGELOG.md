@@ -8,6 +8,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **Documentation — Advanced Tips & Tricks Section (`docs/index.html`, `docs/i18n/`, `README.md`):**
+  - Added a dedicated `#tips-and-tricks` section to the documentation site explaining why `bdr_ble` intentionally keeps read-only `Signal` datapoints non-writable (unpredictable consequences and model/firmware-dependent behavior) while providing advanced C++ `lambda:` (`queue_write_datapoint()`) examples for `AM046` (`0x504E:00`, external/internet outdoor temperature, ~2 h 52 min timeout) and `CM030` (`0x5404:01`, live room temperature feeding the controller's built-in room-influence regulator, 2-minute fail-safe timeout).
 - **Plain-Text `sitemap.txt` Output in Static Pages Build (`scripts/build_pages.js`):**
   - Generated `sitemap.txt` containing all 56 localized documentation and configurator URLs alongside `sitemap.xml` as an alternative sitemap format for Google Search Console on GitHub Pages.
 

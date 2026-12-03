@@ -809,6 +809,7 @@
         <li><a href="#discovery-workflow" data-i18n="toc_discovery">3-Step Sensor Discovery</a></li>
         <li><a href="#configuration" data-i18n="toc_config">Configuration Reference</a></li>
         <li><a href="#writable-parameters" data-i18n="toc_writable">Editing Parameters (number / select)</a></li>
+        <li><a href="#tips-and-tricks" data-i18n="toc_tips">Tips &amp; Tricks (Advanced)</a></li>
         <li><a href="#faq" data-i18n="toc_faq">FAQ &amp; Troubleshooting</a></li>
         <li><a href="#protocol" data-i18n="toc_protocol">Protocol Specification</a></li>
         <li><a href="#disclaimer" data-i18n="toc_disclaimer">Legal Notice &amp; License</a></li>
@@ -1288,6 +1289,116 @@ datetime:
 # Or trigger from any ESPHome automation / template button:
 #   on_press:
 #     - bdr_ble.discover: boiler_hub</code></pre>
+      </section>
+
+      <section id="tips-and-tricks">
+        <h2 data-i18n="sec_tips_title">Tips &amp; Tricks (Advanced)</h2>
+        <p data-i18n="tips_intro">
+          In addition to standard configuration parameters (<code>Parameter</code>, <code>rw: true</code>), some BDR Thermea controllers also accept live writes on specific read-only <code>Signal</code> datapoints and actively react to them in their heating logic — such as injecting an external outdoor temperature (<code>AM046</code>) or a live room temperature (<code>CM030</code>) without a wired OpenTherm / R-Bus thermostat.
+        </p>
+        <div class="callout callout-warn" data-i18n="tips_warn">
+          <strong>Why <code>bdr_ble</code> intentionally does NOT support writing to read-only sensors directly:</strong>
+          Writing to undocumented live <code>Signal</code> datapoints has unpredictable consequences, and behavior (validation, timeouts, sensor priority, or error handling) can differ significantly across controller boards and firmware versions. For safety, <code>number:</code>, <code>select:</code>, <code>text:</code>, and <code>datetime:</code> strictly allow catalog-writable <code>Parameter</code> datapoints only. The C++ <code>lambda:</code> examples below use <code>queue_write_datapoint()</code> strictly <strong>at your own risk</strong>; if your controller does not accept writes to a signal, it will safely return SDO Abort <code>0x06010002</code> (<code>ReadOnly</code>).
+        </div>
+
+        <h3 data-i18n="tips_am046_title">1. External / Internet Outdoor Temperature (<code>AM046</code> / <code>0x504E:00</code>)</h3>
+        <p data-i18n="tips_am046_desc">
+          Verified on <strong>De Dietrich Strateo R32 (<code>EHC-08</code>)</strong>: writing an <code>I16</code> value scaled by <strong><code>0.01 °C</code></strong> (<code>round(x * 100)</code>) to <code>0x504E:00</code> (<code>varApToutsideInternetTemperature</code>) feeds an external weather or Home Assistant temperature sensor directly into the boiler. Set <code>AP091</code> (<em>Outdoor sensor connection to be used</em>) to <strong><code>Internet measured temperature is used.</code></strong> (in Automatic mode, a wired outdoor sensor takes precedence), and monitor <code>varApToutsideTypeSensorConnectionUsed</code> to confirm the active source. On <code>EHC-08</code>, the written value automatically expires back to <code>unknown</code> (<code>0x8000</code>) after <strong>~2 hours 52 minutes</strong> if no new write arrives — refresh it periodically (e.g. every 15–30 minutes) from a Home Assistant automation.
+        </p>
+        <pre><code>number:
+  - platform: template
+    name: "Set Internet Outdoor Temp"
+    id: set_internet_outdoor_temp
+    entity_category: config
+    unit_of_measurement: "°C"
+    mode: box
+    min_value: -30.0
+    max_value: 50.0
+    step: 0.1
+    update_interval: never
+    lambda: |-
+      if (id(boiler_internet_outdoor_temp).has_state() &amp;&amp; !std::isnan(id(boiler_internet_outdoor_temp).state)) {
+        return id(boiler_internet_outdoor_temp).state;
+      }
+      return {};
+    set_action:
+      - lambda: |-
+          int16_t raw = static_cast&lt;int16_t&gt;(std::lround(x * 100.0f));  // gain = 0.01 °C
+          uint16_t u = static_cast&lt;uint16_t&gt;(raw);
+          std::vector&lt;uint8_t&gt; payload = {
+            static_cast&lt;uint8_t&gt;(u &amp; 0xFF),
+            static_cast&lt;uint8_t&gt;((u &gt;&gt; 8) &amp; 0xFF)
+          };
+          id(boiler_hub).queue_write_datapoint(1, 0x504E, 0x00, payload);
+
+sensor:
+  - platform: bdr_ble
+    update_interval: 30s
+    sensors:
+      - parameter: AM046
+        id: boiler_internet_outdoor_temp
+        name: "Internet Outdoor Temperature"
+        entity_category: diagnostic
+        on_value:
+          - lambda: |-
+              id(set_internet_outdoor_temp).publish_state(x);
+
+select:
+  - platform: bdr_ble
+    update_interval: 60s
+    selects:
+      - parameter: AP091
+        name: "Outdoor Sensor Connection"
+
+text_sensor:
+  - platform: bdr_ble
+    update_interval: 60s
+    sensors:
+      - parameter: varApToutsideTypeSensorConnectionUsed
+        name: "Outdoor Sensor Connection Used"
+        entity_category: diagnostic</code></pre>
+
+        <h3 data-i18n="tips_cm030_title">2. Live Room Temperature Without OpenTherm (<code>CM030</code> / <code>0x5404:01</code>)</h3>
+        <p data-i18n="tips_cm030_desc">
+          Verified on <strong>De Dietrich Strateo R32 (<code>EHC-08</code>)</strong>: writing an <code>I16</code> value scaled by <strong><code>0.1 °C</code></strong> (<code>round(x * 10)</code> — note the different scale from <code>AM046</code>!) to <code>0x5404:01</code> (<code>varZoneTRoom</code>) feeds your Home Assistant room temperature sensor directly into the boiler's built-in room-influence controller. The controller immediately adjusts <code>Zone Flow Temperature Setpoint</code> (<code>CM070</code>) using <code>CP240</code> (<em>Influence of the room sensor</em>, default <code>3</code>): each <code>1 °C</code> room error shifts flow by <code>CP240 × (1 + K)</code>. On <code>EHC-08</code>, <code>CM030</code> has a built-in <strong>2-minute fail-safe timeout</strong> — if updates stop (e.g. BLE or Home Assistant disconnects), <code>CM030</code> expires back to <code>unknown</code> (<code>0x8000</code>) and the boiler automatically reverts to its weather-compensated curve. Push updates roughly every 60 seconds from Home Assistant or an ESPHome <code>interval:</code>.
+        </p>
+        <pre><code>number:
+  - platform: template
+    name: "Set Zone Room Temp"
+    id: set_zone_room_temp
+    entity_category: config
+    unit_of_measurement: "°C"
+    mode: box
+    min_value: 5.0
+    max_value: 35.0
+    step: 0.1
+    update_interval: never
+    lambda: |-
+      if (id(boiler_zone_room_temp).has_state() &amp;&amp; !std::isnan(id(boiler_zone_room_temp).state)) {
+        return id(boiler_zone_room_temp).state;
+      }
+      return {};
+    set_action:
+      - lambda: |-
+          int16_t raw = static_cast&lt;int16_t&gt;(std::lround(x * 10.0f));  // gain = 0.1 °C
+          uint16_t u = static_cast&lt;uint16_t&gt;(raw);
+          std::vector&lt;uint8_t&gt; payload = {
+            static_cast&lt;uint8_t&gt;(u &amp; 0xFF),
+            static_cast&lt;uint8_t&gt;((u &gt;&gt; 8) &amp; 0xFF)
+          };
+          id(boiler_hub).queue_write_datapoint(1, 0x5404, 0x01, payload);
+
+sensor:
+  - platform: bdr_ble
+    update_interval: 10s
+    sensors:
+      - parameter: CM030
+        id: boiler_zone_room_temp
+        name: "Zone Room Temperature"
+        entity_category: diagnostic
+        on_value:
+          - lambda: |-
+              id(set_zone_room_temp).publish_state(x);</code></pre>
       </section>
 
       <section id="faq">

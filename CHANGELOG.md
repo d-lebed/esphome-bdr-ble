@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+---
+
+## [1.9.2] - 2026-12-03
+
 ### Added
 - **Documentation — Advanced Tips & Tricks Section (`docs/index.html`, `docs/i18n/`, `README.md`):**
   - Added a dedicated `#tips-and-tricks` section (localized across all 28 supported languages) to the documentation site explaining why `bdr_ble` intentionally keeps read-only `Signal` datapoints non-writable (unpredictable consequences and model/firmware-dependent behavior) while providing advanced C++ `lambda:` (`queue_write_datapoint()`) examples for `AM046` (`0x504E:00`, external/internet outdoor temperature, ~2 h 52 min timeout) and `CM030` (`0x5404:01`, live room temperature feeding the controller's built-in room-influence regulator, 2-minute fail-safe timeout).
@@ -347,7 +351,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Comprehensive Protocol Specification (`docs/PROTOCOL_SPECIFICATION.md`):**
   - Complete documentation of the GATT table, TEA cipher variants, `DirectChannel` segmentation, `RUB v2.01` single and batch `GetList` framing, `0x502B` menu descriptor layout.
 
-[Unreleased]: https://github.com/d-lebed/esphome-bdr-ble/compare/v1.9.1...HEAD
+[Unreleased]: https://github.com/d-lebed/esphome-bdr-ble/compare/v1.9.2...HEAD
+[1.9.2]: https://github.com/d-lebed/esphome-bdr-ble/compare/v1.9.1...v1.9.2
 [1.9.1]: https://github.com/d-lebed/esphome-bdr-ble/compare/v1.9.0...v1.9.1
 [1.9.0]: https://github.com/d-lebed/esphome-bdr-ble/compare/v1.8.0...v1.9.0
 [1.8.0]: https://github.com/d-lebed/esphome-bdr-ble/compare/v1.7.0...v1.8.0

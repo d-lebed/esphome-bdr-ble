@@ -50,7 +50,7 @@ Consulta [`example.yaml`](./example.yaml) y la **[Documentación completa](https
 
 ```yaml
 external_components:
-  - source: github://d-lebed/esphome-bdr-ble@v1.9.1
+  - source: github://d-lebed/esphome-bdr-ble@v1.9.2
     components: [bdr_ble]
 
 esp32:

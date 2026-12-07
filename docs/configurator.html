@@ -2684,7 +2684,11 @@
 
     window.addEventListener("DOMContentLoaded", () => {
       if (window.initBdrLangPicker) {
-        langPicker = window.initBdrLangPicker("lang-picker", (lang) => onSelectAppLang(lang));
+        langPicker = window.initBdrLangPicker(
+          "lang-picker",
+          (lang) => onSelectAppLang(lang),
+          STATIC_LANG ? (lang) => staticConfiguratorUrl(lang) : null
+        );
       }
       const params = new URLSearchParams(window.location.search);
       const qLang = params.get("lang");

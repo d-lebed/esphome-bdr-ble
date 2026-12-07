@@ -141,6 +141,7 @@
         font-size: 12.5px;
         font-weight: 500;
         text-align: left;
+        text-decoration: none;
         cursor: pointer;
         white-space: nowrap;
         overflow: hidden;
@@ -152,6 +153,7 @@
         background: rgba(56, 189, 248, 0.12);
         border-color: rgba(56, 189, 248, 0.35);
         color: #f8fafc;
+        text-decoration: none;
       }
       .bdr-lang-option.active {
         background: rgba(56, 189, 248, 0.18);
@@ -185,7 +187,7 @@
 
   window.BDR_LANGUAGES = LANGUAGES;
 
-  window.initBdrLangPicker = function initBdrLangPicker(containerId, onSelect) {
+  window.initBdrLangPicker = function initBdrLangPicker(containerId, onSelect, urlForLang) {
     injectStyles();
     const host = document.getElementById(containerId);
     if (!host) return null;
@@ -219,8 +221,15 @@
 
     const optionButtons = [];
     for (const lang of LANGUAGES) {
-      const btn = document.createElement("button");
-      btn.type = "button";
+      const href = typeof urlForLang === "function" ? urlForLang(lang.code) : "";
+      const btn = document.createElement(href ? "a" : "button");
+      if (href) {
+        btn.href = href;
+        btn.setAttribute("hreflang", lang.code);
+        btn.setAttribute("lang", lang.code);
+      } else {
+        btn.type = "button";
+      }
       btn.className = "bdr-lang-option";
       btn.setAttribute("role", "option");
       btn.setAttribute("aria-selected", "false");
@@ -239,7 +248,11 @@
       btn.appendChild(f);
       btn.appendChild(n);
       btn.appendChild(c);
-      btn.addEventListener("click", () => {
+      btn.addEventListener("click", (e) => {
+        if (href && (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0)) {
+          return;
+        }
+        if (href) e.preventDefault();
         setValue(lang.code);
         close(true);
         if (typeof onSelect === "function") onSelect(lang.code);

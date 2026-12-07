@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- **Crawlable HTML `<a href>` Language Links (`docs/index.html`, `docs/configurator.html`, `docs/i18n/lang_picker.js`, `scripts/build_pages.js`):**
+  - Added a static `<nav class="footer-langs">` block of `<a href="..." hreflang="..." lang="...">` links to all 28 language versions in every pre-rendered `index.html` footer so search engines can crawl all 56 localized documentation and configurator pages directly without relying on JavaScript or sitemap fetching.
+  - Updated `initBdrLangPicker()` to render `<a href="..." hreflang="...">` links (supporting normal open-in-new-tab modifier clicks) on static pre-rendered pages while keeping SPA fallback buttons for local `file://` usage.
+
 ---
 
 ## [1.9.2] - 2026-12-03

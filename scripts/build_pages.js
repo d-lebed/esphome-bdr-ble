@@ -147,7 +147,17 @@ function buildHreflangTags(langs, pageType) {
   return lines.join("\n");
 }
 
-function buildIndexHtml(template, lang, langs, indexDict, hasLocalizedReadme) {
+function buildFooterLangNav(languages, currentLang, basePrefix) {
+  const links = languages.map((l) => {
+    const href = basePrefix + (l.code === "en" ? "" : `${l.code}/`);
+    const activeAttrs = l.code === currentLang ? ' class="active" aria-current="page"' : "";
+    return `<a href="${href}" hreflang="${l.code}" lang="${l.code}"${activeAttrs}>${escapeText(l.name)}</a>`;
+  });
+  return `<nav class="footer-langs" aria-label="Languages">\n      ${links.join("\n      ")}\n    </nav>`;
+}
+
+function buildIndexHtml(template, lang, languages, indexDict, hasLocalizedReadme) {
+  const langs = languages.map((l) => l.code);
   const isEn = lang === "en";
   const basePrefix = isEn ? "./" : "../";
   const canonicalUrl = isEn ? `${SITE_ORIGIN}/` : `${SITE_ORIGIN}/${lang}/`;
@@ -215,6 +225,12 @@ function buildIndexHtml(template, lang, langs, indexDict, hasLocalizedReadme) {
       `href="https://github.com/d-lebed/esphome-bdr-ble/blob/main/README.${lang}.md"`
     );
   }
+
+  // Inject crawlable static HTML links to all 28 language versions in footer
+  html = html.replace(
+    "<!-- STATIC_LANG_LINKS -->",
+    buildFooterLangNav(languages, lang, basePrefix)
+  );
 
   // Static pre-rendered pages do not need client-side index_i18n.js
   html = html.replace(/\s*<script src="\.\/i18n\/index_i18n\.js"><\/script>/g, "");
@@ -396,7 +412,8 @@ function copyDirRecursive(src, dst) {
 
 function main() {
   const win = loadI18nContext();
-  const langs = win.BDR_LANGUAGES.map((l) => l.code);
+  const languages = win.BDR_LANGUAGES;
+  const langs = languages.map((l) => l.code);
   const indexI18n = win.BDR_INDEX_I18N || {};
   const uiI18n = (win.BDR_CONFIGURATOR_I18N && win.BDR_CONFIGURATOR_I18N.ui) || {};
 
@@ -419,7 +436,7 @@ function main() {
     fs.mkdirSync(dir, { recursive: true });
     const hasLocalizedReadme = lang !== "en" && fs.existsSync(path.join(ROOT_DIR, `README.${lang}.md`));
 
-    const builtIndex = buildIndexHtml(indexTemplate, lang, langs, indexI18n[lang], hasLocalizedReadme);
+    const builtIndex = buildIndexHtml(indexTemplate, lang, languages, indexI18n[lang], hasLocalizedReadme);
     fs.writeFileSync(path.join(dir, "index.html"), builtIndex, "utf8");
 
     const builtConfig = buildConfiguratorHtml(configTemplate, lang, langs, uiI18n[lang], indexI18n[lang], hasLocalizedReadme);

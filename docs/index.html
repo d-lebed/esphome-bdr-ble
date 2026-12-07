@@ -692,6 +692,35 @@
       color: var(--muted);
       font-size: 13.5px;
     }
+    .footer-langs {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px 10px;
+      max-width: 1080px;
+      margin: 14px auto 0;
+      padding-top: 14px;
+      border-top: 1px solid rgba(51, 65, 85, 0.6);
+      font-size: 12px;
+      line-height: 1.5;
+    }
+    .footer-langs a {
+      color: var(--muted);
+      text-decoration: none;
+      padding: 2px 6px;
+      border-radius: 5px;
+      transition: color 0.15s ease, background 0.15s ease;
+    }
+    .footer-langs a:hover {
+      color: var(--accent);
+      background: rgba(56, 189, 248, 0.1);
+      text-decoration: none;
+    }
+    .footer-langs a.active {
+      color: var(--accent);
+      font-weight: 600;
+      background: rgba(56, 189, 248, 0.14);
+    }
     @media (max-width: 640px) {
       .hero {
         padding: 24px 16px 22px;
@@ -1480,6 +1509,7 @@ sensor:
       <a href="https://github.com/d-lebed/esphome-bdr-ble">GitHub Repository</a> ·
       <a href="https://buymeacoffee.com/lebiadz" target="_blank" rel="noopener">☕ Buy me a coffee</a>
     </p>
+    <!-- STATIC_LANG_LINKS -->
   </footer>
 
   <script src="./i18n/index_i18n.js"></script>
@@ -1497,7 +1527,11 @@ sensor:
     let activePageLang = STATIC_LANG || "en";
     const loadingDocsLangs = {};
     const langPicker = window.initBdrLangPicker
-      ? window.initBdrLangPicker("lang-picker", (lang) => onSelectPageLang(lang))
+      ? window.initBdrLangPicker(
+          "lang-picker",
+          (lang) => onSelectPageLang(lang),
+          STATIC_LANG ? (lang) => ASSET_BASE + (lang === "en" ? "" : (lang + "/")) : null
+        )
       : null;
 
     function normalizeLangCode(raw) {

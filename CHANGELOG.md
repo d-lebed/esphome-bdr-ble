@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- **Uniform Per-Language Documentation i18n Files (`docs/i18n/`, `docs/index.html`, `scripts/build_pages.js`):**
+  - Split `docs/i18n/index_i18n.js` (`de`, `es`, `fr`, `it`, `nl`, `pl`) into individual `docs/i18n/docs_<lang>.js` files matching the other 21 non-English documentation locales, and removed the legacy bundle loading from `docs/index.html` and `scripts/build_pages.js`.
+
 ---
 
 ## [2.0.0] - 2026-12-15

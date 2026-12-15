@@ -54,7 +54,6 @@ function loadI18nContext() {
   const ctx = { window: {} };
   const i18nDir = path.join(DOCS_DIR, "i18n");
   vm.runInNewContext(fs.readFileSync(path.join(i18nDir, "lang_picker.js"), "utf8"), ctx);
-  vm.runInNewContext(fs.readFileSync(path.join(i18nDir, "index_i18n.js"), "utf8"), ctx);
   vm.runInNewContext(fs.readFileSync(path.join(i18nDir, "configurator_ui_i18n.js"), "utf8"), ctx);
 
   for (const file of fs.readdirSync(i18nDir).sort()) {
@@ -223,9 +222,6 @@ function buildIndexHtml(template, lang, languages, indexDict) {
     "<!-- STATIC_LANG_LINKS -->",
     buildFooterLangNav(languages, lang, basePrefix)
   );
-
-  // Static pre-rendered pages do not need client-side index_i18n.js
-  html = html.replace(/\s*<script src="\.\/i18n\/index_i18n\.js"><\/script>/g, "");
 
   // Rewrite shared asset script paths for subdirectory pages
   if (!isEn) {

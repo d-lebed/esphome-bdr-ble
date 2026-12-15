@@ -64,7 +64,7 @@ See [`example.yaml`](./example.yaml) and the **[Full Documentation](https://d-le
 
 ```yaml
 external_components:
-  - source: github://d-lebed/esphome-bdr-ble@v1.9.2
+  - source: github://d-lebed/esphome-bdr-ble@v2.0.0
     components: [bdr_ble]
 
 esp32:

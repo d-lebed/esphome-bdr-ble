@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+---
+
+## [2.0.0] - 2026-12-15
+
+### Breaking Changes
+- **Default `auth_level` changed from `4` to `1` (`End User`):** Configurations that omit `auth_level:` now authenticate at Level 1. If you poll Level 2–3 read-only diagnostic sensors or energy delivery counters (such as `AC008`, `AC009`, `AC013`, or `varApTotalEnergyDelivery`), explicitly set `auth_level: 2` or `auth_level: 3` in your `bdr_ble:` block.
+- **Parameter writes restricted to Level 1 (`End User`):** Outgoing writes (`number`, `select`, `text`, `datetime`, and `queue_write_datapoint()`) are now permitted only for Level 1 (`End User`) datapoints. Elevated levels (`2..4`) remain available strictly for read-only diagnostics and energy monitoring.
+- **Removed duplicate translated `README.<lang>.md` files:** Consolidated documentation into a single English `README.md` alongside the full 28-language GitHub Pages documentation site.
+
 ### Added
 - **Crawlable HTML `<a href>` Language Links (`docs/index.html`, `docs/configurator.html`, `docs/i18n/lang_picker.js`, `scripts/build_pages.js`):**
   - Added a static `<nav class="footer-langs">` block of `<a href="..." hreflang="..." lang="...">` links to all 28 language versions in every pre-rendered `index.html` footer so search engines can crawl all 56 localized documentation and configurator pages directly without relying on JavaScript or sitemap fetching.
@@ -370,7 +379,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Comprehensive Protocol Specification (`docs/PROTOCOL_SPECIFICATION.md`):**
   - Complete documentation of the GATT table, TEA cipher variants, `DirectChannel` segmentation, `RUB v2.01` single and batch `GetList` framing, `0x502B` menu descriptor layout.
 
-[Unreleased]: https://github.com/d-lebed/esphome-bdr-ble/compare/v1.9.2...HEAD
+[Unreleased]: https://github.com/d-lebed/esphome-bdr-ble/compare/v2.0.0...HEAD
+[2.0.0]: https://github.com/d-lebed/esphome-bdr-ble/compare/v1.9.2...v2.0.0
 [1.9.2]: https://github.com/d-lebed/esphome-bdr-ble/compare/v1.9.1...v1.9.2
 [1.9.1]: https://github.com/d-lebed/esphome-bdr-ble/compare/v1.9.0...v1.9.1
 [1.9.0]: https://github.com/d-lebed/esphome-bdr-ble/compare/v1.8.0...v1.9.0

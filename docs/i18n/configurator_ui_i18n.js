@@ -312,7 +312,10 @@ window.BDR_CONFIGURATOR_I18N = {
       "allFgsSnapshot": "All {n} Function Groups in Snapshot",
       "showingSlice": "Showing first {max} of {total} datapoints in current tab ({sel} selected)",
       "showingAll": "Showing {total} datapoints in current tab ({sel} selected)",
-      "obdCount": " OBD Datapoints"
+      "obdCount": " OBD Datapoints",
+      "writeBlockedBanner": "⚠️ <strong>Installer/Service parameter(s) ({codes}):</strong> Writing above Level 1 (End User) is restricted in <code>bdr_ble</code> and will not take effect. Recommended to display as a read-only <code>sensor</code> / <code>text_sensor</code>.",
+      "writeBlockedSwitchBtn": "Switch to Read-Only",
+      "rowWriteBlocked": "⚠️ L2+ write restricted"
     },
     "bg": {
       "headerTitle": "BDR Thermea / De Dietrich BLE — ESPHome Конструктор",
@@ -427,7 +430,10 @@ window.BDR_CONFIGURATOR_I18N = {
       "allFgsSnapshot": "Всички {n} функционални групи в снимката",
       "showingSlice": "Показани са първите {max} от {total} точки с данни в текущия раздел ({sel} избрани)",
       "showingAll": "Показани са {total} точки с данни в текущия раздел ({sel} избрани)",
-      "obdCount": " OBD точки с данни"
+      "obdCount": " OBD точки с данни",
+      "writeBlockedBanner": "⚠️ <strong>Инсталаторски/сервизни параметри ({codes}):</strong> записът над ниво 1 (Потребител) е ограничен в <code>bdr_ble</code> и няма да сработи. Препоръчва се да се показват като <code>sensor</code> / <code>text_sensor</code>.",
+      "writeBlockedSwitchBtn": "Превключи на само четене",
+      "rowWriteBlocked": "⚠️ L2+ само четене"
     },
     "cs": {
       "headerTitle": "BDR Thermea / De Dietrich BLE — ESPHome konfigurátor",
@@ -542,7 +548,10 @@ window.BDR_CONFIGURATOR_I18N = {
       "allFgsSnapshot": "Všech {n} funkčních skupin ve snímku",
       "showingSlice": "Zobrazeno prvních {max} z {total} datových bodů v aktuální záložce ({sel} vybráno)",
       "showingAll": "Zobrazeno {total} datových bodů v aktuální záložce ({sel} vybráno)",
-      "obdCount": " OBD datových bodů"
+      "obdCount": " OBD datových bodů",
+      "writeBlockedBanner": "⚠️ <strong>Instalační/servisní parametry ({codes}):</strong> zápis nad úroveň 1 (Uživatel) je v <code>bdr_ble</code> omezen a neprovede se. Doporučuje se zobrazit je jako <code>sensor</code> / <code>text_sensor</code> pouze pro čtení.",
+      "writeBlockedSwitchBtn": "Přepnout na jen čtení",
+      "rowWriteBlocked": "⚠️ L2+ jen čtení"
     },
     "da": {
       "headerTitle": "BDR Thermea / De Dietrich BLE — ESPHome-konstruktør",
@@ -657,7 +666,10 @@ window.BDR_CONFIGURATOR_I18N = {
       "allFgsSnapshot": "Alle {n} funktionsgrupper i snapshot",
       "showingSlice": "Viser første {max} af {total} datapunkter i aktuel fane ({sel} valgt)",
       "showingAll": "Viser {total} datapunkter i aktuel fane ({sel} valgt)",
-      "obdCount": " OBD-datapunkter"
+      "obdCount": " OBD-datapunkter",
+      "writeBlockedBanner": "⚠️ <strong>Installatør-/serviceparametre ({codes}):</strong> skrivning over niveau 1 (Slutbruger) er begrænset i <code>bdr_ble</code> og træder ikke i kraft. Det anbefales at vise dem som skrivebeskyttet <code>sensor</code> / <code>text_sensor</code>.",
+      "writeBlockedSwitchBtn": "Skift til skrivebeskyttet",
+      "rowWriteBlocked": "⚠️ L2+ skrivebeskyttet"
     },
     "de": {
       "headerTitle": "BDR Thermea / Brötje / Remeha / De Dietrich BLE — ESPHome-Konfigurator",
@@ -772,7 +784,10 @@ window.BDR_CONFIGURATOR_I18N = {
       "allFgsSnapshot": "Alle {n} Funktionsgruppen im Snapshot",
       "showingSlice": "Zeige erste {max} von {total} Datenpunkten im aktuellen Tab ({sel} ausgewählt)",
       "showingAll": "Zeige {total} Datenpunkte im aktuellen Tab ({sel} ausgewählt)",
-      "obdCount": " OBD-Datenpunkte"
+      "obdCount": " OBD-Datenpunkte",
+      "writeBlockedBanner": "⚠️ <strong>Fachhandwerker-/Serviceparameter ({codes}):</strong> Schreiben oberhalb von Stufe 1 (Endbenutzer) ist in <code>bdr_ble</code> eingeschränkt und wird nicht ausgeführt. Es wird empfohlen, diese als schreibgeschützten <code>sensor</code> / <code>text_sensor</code> anzuzeigen.",
+      "writeBlockedSwitchBtn": "Auf Nur-Lesen umstellen",
+      "rowWriteBlocked": "⚠️ L2+ Schreibschutz"
     },
     "el": {
       "headerTitle": "BDR Thermea / De Dietrich BLE — Κατασκευαστής ESPHome",
@@ -887,7 +902,10 @@ window.BDR_CONFIGURATOR_I18N = {
       "allFgsSnapshot": "Όλες οι {n} ομάδες λειτουργιών στο στιγμιότυπο",
       "showingSlice": "Εμφάνιση των πρώτων {max} από {total} σημεία δεδομένων στην τρέχουσα καρτέλα ({sel} επιλεγμένα)",
       "showingAll": "Εμφάνιση {total} σημείων δεδομένων στην τρέχουσα καρτέλα ({sel} επιλεγμένα)",
-      "obdCount": " Σημεία Δεδομένων OBD"
+      "obdCount": " Σημεία Δεδομένων OBD",
+      "writeBlockedBanner": "⚠️ <strong>Παράμετροι εγκαταστάτη/σέρβις ({codes}):</strong> η εγγραφή πάνω από το επίπεδο 1 (Τελικός Χρήστης) περιορίζεται στο <code>bdr_ble</code> και δεν θα εφαρμοστεί. Συνιστάται η εμφάνιση ως <code>sensor</code> / <code>text_sensor</code> μόνο για ανάγνωση.",
+      "writeBlockedSwitchBtn": "Αλλαγή σε μόνο ανάγνωση",
+      "rowWriteBlocked": "⚠️ L2+ μόνο ανάγνωση"
     },
     "es": {
       "headerTitle": "BDR Thermea / Baxi / De Dietrich BLE — Configurador ESPHome",
@@ -1002,7 +1020,10 @@ window.BDR_CONFIGURATOR_I18N = {
       "allFgsSnapshot": "Los {n} grupos funcionales en el snapshot",
       "showingSlice": "Mostrando los primeros {max} de {total} puntos en la pestaña actual ({sel} seleccionados)",
       "showingAll": "Mostrando {total} puntos en la pestaña actual ({sel} seleccionados)",
-      "obdCount": " puntos OBD"
+      "obdCount": " puntos OBD",
+      "writeBlockedBanner": "⚠️ <strong>Parámetro(s) de instalador/servicio ({codes}):</strong> la escritura por encima del nivel 1 (Usuario) está restringida en <code>bdr_ble</code> y no surtirá efecto. Se recomienda mostrarlos como <code>sensor</code> / <code>text_sensor</code> de solo lectura.",
+      "writeBlockedSwitchBtn": "Cambiar a solo lectura",
+      "rowWriteBlocked": "⚠️ L2+ solo lectura"
     },
     "et": {
       "headerTitle": "BDR Thermea / De Dietrich BLE — ESPHome konstruktor",
@@ -1117,7 +1138,10 @@ window.BDR_CONFIGURATOR_I18N = {
       "allFgsSnapshot": "Kõik {n} funktsioonigruppi hetktõmmises",
       "showingSlice": "Kuvatakse esimesed {max} / {total} andmepunkti praegusel vahekaardil ({sel} valitud)",
       "showingAll": "Kuvatakse {total} andmepunkti praegusel vahekaardil ({sel} valitud)",
-      "obdCount": " OBD-andmepunkti"
+      "obdCount": " OBD-andmepunkti",
+      "writeBlockedBanner": "⚠️ <strong>Paigaldaja/hoolduse parameetrid ({codes}):</strong> kirjutamine üle 1. taseme (Lõppkasutaja) on <code>bdr_ble</code>-s piiratud ega rakendu. Soovitatav kuvada ainult lugemisõigusega <code>sensor</code> / <code>text_sensor</code> üksusena.",
+      "writeBlockedSwitchBtn": "Lülita ainult lugemisele",
+      "rowWriteBlocked": "⚠️ L2+ ainult lugemine"
     },
     "fi": {
       "headerTitle": "BDR Thermea / De Dietrich BLE — ESPHome-konfiguraattori",
@@ -1232,7 +1256,10 @@ window.BDR_CONFIGURATOR_I18N = {
       "allFgsSnapshot": "Kaikki {n} toimintoryhmää tilannevedoksessa",
       "showingSlice": "Näytetään ensimmäiset {max} / {total} datapistettä nykyisellä välilehdellä ({sel} valittu)",
       "showingAll": "Näytetään {total} datapistettä nykyisellä välilehdellä ({sel} valittu)",
-      "obdCount": " OBD-datapistettä"
+      "obdCount": " OBD-datapistettä",
+      "writeBlockedBanner": "⚠️ <strong>Asentaja-/huoltoparametrit ({codes}):</strong> kirjoittaminen tason 1 (Loppukäyttäjä) yläpuolella on estetty <code>bdr_ble</code>-komponentissa eikä tule voimaan. Suositellaan näytettäväksi vain luku -muodossa (<code>sensor</code> / <code>text_sensor</code>).",
+      "writeBlockedSwitchBtn": "Vaihda vain luku -tilaan",
+      "rowWriteBlocked": "⚠️ L2+ vain luku"
     },
     "fr": {
       "headerTitle": "BDR Thermea / De Dietrich / Chappée BLE — Configurateur ESPHome",
@@ -1347,7 +1374,10 @@ window.BDR_CONFIGURATOR_I18N = {
       "allFgsSnapshot": "Les {n} groupes fonctionnels du snapshot",
       "showingSlice": "Affichage des {max} premiers sur {total} points dans l'onglet actuel ({sel} sélectionnés)",
       "showingAll": "Affichage de {total} points dans l'onglet actuel ({sel} sélectionnés)",
-      "obdCount": " points OBD"
+      "obdCount": " points OBD",
+      "writeBlockedBanner": "⚠️ <strong>Paramètre(s) installateur/SAV ({codes}) :</strong> l'écriture au-delà du niveau 1 (Utilisateur) est restreinte dans <code>bdr_ble</code> et ne prendra pas effet. Il est recommandé de les afficher en lecture seule (<code>sensor</code> / <code>text_sensor</code>).",
+      "writeBlockedSwitchBtn": "Passer en lecture seule",
+      "rowWriteBlocked": "⚠️ L2+ lecture seule"
     },
     "hr": {
       "headerTitle": "BDR Thermea / De Dietrich BLE — ESPHome konfigurator",
@@ -1462,7 +1492,10 @@ window.BDR_CONFIGURATOR_I18N = {
       "allFgsSnapshot": "Svih {n} funkcijskih grupa u snimci",
       "showingSlice": "Prikazano prvih {max} od {total} podatkovnih točaka u trenutnoj kartici ({sel} odabrano)",
       "showingAll": "Prikazano {total} podatkovnih točaka u trenutnoj kartici ({sel} odabrano)",
-      "obdCount": " OBD podatkovnih točaka"
+      "obdCount": " OBD podatkovnih točaka",
+      "writeBlockedBanner": "⚠️ <strong>Instalaterski/servisni parametri ({codes}):</strong> zapisivanje iznad razine 1 (Korisnik) ograničeno je u <code>bdr_ble</code> i neće se izvršiti. Preporučuje se prikaz kao <code>sensor</code> / <code>text_sensor</code> samo za čitanje.",
+      "writeBlockedSwitchBtn": "Prebaci na samo čitanje",
+      "rowWriteBlocked": "⚠️ L2+ samo čitanje"
     },
     "hu": {
       "headerTitle": "BDR Thermea / De Dietrich BLE — ESPHome konfigurátor",
@@ -1577,7 +1610,10 @@ window.BDR_CONFIGURATOR_I18N = {
       "allFgsSnapshot": "Mind a(z) {n} funkciócsoport a pillanatképben",
       "showingSlice": "Első {max} / {total} adatpont megjelenítve az aktuális fülön ({sel} kijelölve)",
       "showingAll": "{total} adatpont megjelenítve az aktuális fülön ({sel} kijelölve)",
-      "obdCount": " OBD adatpont"
+      "obdCount": " OBD adatpont",
+      "writeBlockedBanner": "⚠️ <strong>Telepítői/szervizparaméterek ({codes}):</strong> az 1. szint (Végfelhasználó) feletti írás korlátozott a <code>bdr_ble</code> komponensben, és nem lép életbe. Javasolt csak olvasható <code>sensor</code> / <code>text_sensor</code> entitásként megjeleníteni.",
+      "writeBlockedSwitchBtn": "Váltás csak olvashatóra",
+      "rowWriteBlocked": "⚠️ L2+ csak olvasható"
     },
     "it": {
       "headerTitle": "BDR Thermea / Baxi / De Dietrich BLE — Configuratore ESPHome",
@@ -1692,7 +1728,10 @@ window.BDR_CONFIGURATOR_I18N = {
       "allFgsSnapshot": "Tutti i {n} gruppi funzionali nello snapshot",
       "showingSlice": "Primi {max} di {total} parametri nella scheda corrente ({sel} selezionati)",
       "showingAll": "{total} parametri nella scheda corrente ({sel} selezionati)",
-      "obdCount": " parametri OBD"
+      "obdCount": " parametri OBD",
+      "writeBlockedBanner": "⚠️ <strong>Parametri installatore/assistenza ({codes}):</strong> la scrittura oltre il livello 1 (Utente) è limitata in <code>bdr_ble</code> e non avrà effetto. Si consiglia di visualizzarli come <code>sensor</code> / <code>text_sensor</code> in sola lettura.",
+      "writeBlockedSwitchBtn": "Passa a sola lettura",
+      "rowWriteBlocked": "⚠️ L2+ sola lettura"
     },
     "lt": {
       "headerTitle": "BDR Thermea / De Dietrich BLE — ESPHome konstruktorius",
@@ -1807,7 +1846,10 @@ window.BDR_CONFIGURATOR_I18N = {
       "allFgsSnapshot": "Visos {n} funkcijų grupės momentinėje kopijoje",
       "showingSlice": "Rodoma pirmieji {max} iš {total} duomenų taškų dabartiniame skirtuke (pasirinkta {sel})",
       "showingAll": "Rodoma {total} duomenų taškų dabartiniame skirtuke (pasirinkta {sel})",
-      "obdCount": " OBD duomenų taškai"
+      "obdCount": " OBD duomenų taškai",
+      "writeBlockedBanner": "⚠️ <strong>Montuotojo/serviso parametrai ({codes}):</strong> rašymas virš 1 lygio (Galutinis vartotojas) yra apribotas <code>bdr_ble</code> ir nesuveiks. Rekomenduojama rodyti kaip tik skaitomą <code>sensor</code> / <code>text_sensor</code>.",
+      "writeBlockedSwitchBtn": "Perjungti į tik skaitymą",
+      "rowWriteBlocked": "⚠️ L2+ tik skaitymui"
     },
     "lv": {
       "headerTitle": "BDR Thermea / De Dietrich BLE — ESPHome konstruktors",
@@ -1922,7 +1964,10 @@ window.BDR_CONFIGURATOR_I18N = {
       "allFgsSnapshot": "Visas {n} funkciju grupas momentuzņēmumā",
       "showingSlice": "Rāda pirmos {max} no {total} datu punktiem pašreizējā cilnē ({sel} atlasīti)",
       "showingAll": "Rāda {total} datu punktus pašreizējā cilnē ({sel} atlasīti)",
-      "obdCount": " OBD datu punkti"
+      "obdCount": " OBD datu punkti",
+      "writeBlockedBanner": "⚠️ <strong>Uzstādītāja/servisa parametri ({codes}):</strong> rakstīšana virs 1. līmeņa (Galalietotājs) ir ierobežota <code>bdr_ble</code> un nedarbosies. Ieteicams attēlot kā tikai lasāmu <code>sensor</code> / <code>text_sensor</code>.",
+      "writeBlockedSwitchBtn": "Pārslēgt uz tikai lasīšanu",
+      "rowWriteBlocked": "⚠️ L2+ tikai lasīšanai"
     },
     "nb": {
       "headerTitle": "BDR Thermea / De Dietrich BLE — ESPHome-konstruktør",
@@ -2037,7 +2082,10 @@ window.BDR_CONFIGURATOR_I18N = {
       "allFgsSnapshot": "Alle {n} funksjonsgrupper i snapshot",
       "showingSlice": "Viser første {max} av {total} datapunkter i gjeldende fane ({sel} valgt)",
       "showingAll": "Viser {total} datapunkter i gjeldende fane ({sel} valgt)",
-      "obdCount": " OBD-datapunkter"
+      "obdCount": " OBD-datapunkter",
+      "writeBlockedBanner": "⚠️ <strong>Installatør-/serviceparametere ({codes}):</strong> skriving over nivå 1 (Sluttbruker) er begrenset i <code>bdr_ble</code> og vil ikke tre i kraft. Anbefales å vises som skrivebeskyttet <code>sensor</code> / <code>text_sensor</code>.",
+      "writeBlockedSwitchBtn": "Bytt til skrivebeskyttet",
+      "rowWriteBlocked": "⚠️ L2+ skrivebeskyttet"
     },
     "nl": {
       "headerTitle": "BDR Thermea / Remeha / De Dietrich BLE — ESPHome Configurator",
@@ -2152,7 +2200,10 @@ window.BDR_CONFIGURATOR_I18N = {
       "allFgsSnapshot": "Alle {n} functiegroepen in snapshot",
       "showingSlice": "Eerste {max} van {total} datapunten in huidige tab ({sel} geselecteerd)",
       "showingAll": "{total} datapunten in huidige tab ({sel} geselecteerd)",
-      "obdCount": " OBD-datapunten"
+      "obdCount": " OBD-datapunten",
+      "writeBlockedBanner": "⚠️ <strong>Installateurs-/serviceparameter(s) ({codes}):</strong> schrijven boven niveau 1 (Gebruiker) is beperkt in <code>bdr_ble</code> en werkt niet. Aanbevolen om weer te geven als alleen-lezen <code>sensor</code> / <code>text_sensor</code>.",
+      "writeBlockedSwitchBtn": "Zet op alleen-lezen",
+      "rowWriteBlocked": "⚠️ L2+ alleen-lezen"
     },
     "pl": {
       "headerTitle": "BDR Thermea / De Dietrich / Baxi / Remeha BLE — Konfigurator ESPHome",
@@ -2267,7 +2318,10 @@ window.BDR_CONFIGURATOR_I18N = {
       "allFgsSnapshot": "Wszystkie {n} grupy funkcyjne w migawce",
       "showingSlice": "Wyświetlanie pierwszych {max} z {total} punktów w bieżącej karcie ({sel} zaznaczonych)",
       "showingAll": "Wyświetlanie {total} punktów w bieżącej karcie ({sel} zaznaczonych)",
-      "obdCount": " punktów OBD"
+      "obdCount": " punktów OBD",
+      "writeBlockedBanner": "⚠️ <strong>Parametry instalatora/serwisu ({codes}):</strong> zapis powyżej poziomu 1 (Użytkownik) jest zablokowany w <code>bdr_ble</code> i nie zadziała. Zalecane jest wyświetlanie ich jako <code>sensor</code> / <code>text_sensor</code>.",
+      "writeBlockedSwitchBtn": "Przełącz na tylko odczyt",
+      "rowWriteBlocked": "⚠️ L2+ tylko odczyt"
     },
     "pt": {
       "headerTitle": "BDR Thermea / De Dietrich BLE — Construtor ESPHome",
@@ -2382,7 +2436,10 @@ window.BDR_CONFIGURATOR_I18N = {
       "allFgsSnapshot": "Todos os {n} grupos funcionais no snapshot",
       "showingSlice": "A mostrar os primeiros {max} de {total} pontos de dados no separador atual ({sel} selecionados)",
       "showingAll": "A mostrar {total} pontos de dados no separador atual ({sel} selecionados)",
-      "obdCount": " Pontos de Dados OBD"
+      "obdCount": " Pontos de Dados OBD",
+      "writeBlockedBanner": "⚠️ <strong>Parâmetro(s) de instalador/assistência ({codes}):</strong> a escrita acima do nível 1 (Utilizador) está restringida no <code>bdr_ble</code> e não terá efeito. Recomenda-se apresentar como <code>sensor</code> / <code>text_sensor</code> só de leitura.",
+      "writeBlockedSwitchBtn": "Mudar para só leitura",
+      "rowWriteBlocked": "⚠️ L2+ só leitura"
     },
     "ro": {
       "headerTitle": "BDR Thermea / De Dietrich BLE — Constructor ESPHome",
@@ -2497,7 +2554,10 @@ window.BDR_CONFIGURATOR_I18N = {
       "allFgsSnapshot": "Toate cele {n} grupuri funcționale din snapshot",
       "showingSlice": "Se afișează primele {max} din {total} puncte de date din fila curentă ({sel} selectate)",
       "showingAll": "Se afișează {total} puncte de date din fila curentă ({sel} selectate)",
-      "obdCount": " Puncte de Date OBD"
+      "obdCount": " Puncte de Date OBD",
+      "writeBlockedBanner": "⚠️ <strong>Parametri instalator/service ({codes}):</strong> scrierea peste nivelul 1 (Utilizator) este restricționată în <code>bdr_ble</code> și nu va avea efect. Se recomandă afișarea lor ca <code>sensor</code> / <code>text_sensor</code> doar pentru citire.",
+      "writeBlockedSwitchBtn": "Comută pe doar citire",
+      "rowWriteBlocked": "⚠️ L2+ doar citire"
     },
     "ru": {
       "headerTitle": "BDR Thermea / De Dietrich BLE — Конструктор ESPHome",
@@ -2612,7 +2672,10 @@ window.BDR_CONFIGURATOR_I18N = {
       "allFgsSnapshot": "Все {n} функц. групп в снэпшоте",
       "showingSlice": "Показаны первые {max} из {total} точек данных на текущей вкладке (выбрано: {sel})",
       "showingAll": "Показано {total} точек данных на текущей вкладке (выбрано: {sel})",
-      "obdCount": " точек данных OBD"
+      "obdCount": " точек данных OBD",
+      "writeBlockedBanner": "⚠️ <strong>Параметры установщика/сервиса ({codes}):</strong> запись выше уровня 1 (Пользователь) ограничена в <code>bdr_ble</code> и не сработает. Рекомендуется отображать их как <code>sensor</code> / <code>text_sensor</code>.",
+      "writeBlockedSwitchBtn": "Сделать только чтение",
+      "rowWriteBlocked": "⚠️ L2+ только чтение"
     },
     "sk": {
       "headerTitle": "BDR Thermea / De Dietrich BLE — ESPHome konfigurátor",
@@ -2727,7 +2790,10 @@ window.BDR_CONFIGURATOR_I18N = {
       "allFgsSnapshot": "Všetkých {n} funkčných skupín v snímke",
       "showingSlice": "Zobrazených prvých {max} z {total} dátových bodov v aktuálnej karte ({sel} vybraných)",
       "showingAll": "Zobrazených {total} dátových bodov v aktuálnej karte ({sel} vybraných)",
-      "obdCount": " OBD dátových bodov"
+      "obdCount": " OBD dátových bodov",
+      "writeBlockedBanner": "⚠️ <strong>Inštalačné/servisné parametre ({codes}):</strong> zápis nad úroveň 1 (Používateľ) je v <code>bdr_ble</code> obmedzený a neprejaví sa. Odporúča sa zobraziť ich ako <code>sensor</code> / <code>text_sensor</code> len na čítanie.",
+      "writeBlockedSwitchBtn": "Prepnúť na len čítanie",
+      "rowWriteBlocked": "⚠️ L2+ len čítanie"
     },
     "sl": {
       "headerTitle": "BDR Thermea / De Dietrich BLE — ESPHome konfigurator",
@@ -2842,7 +2908,10 @@ window.BDR_CONFIGURATOR_I18N = {
       "allFgsSnapshot": "Vseh {n} funkcijskih skupin v posnetku",
       "showingSlice": "Prikazanih prvih {max} od {total} podatkovnih točk v trenutnem zavihku ({sel} izbranih)",
       "showingAll": "Prikazanih {total} podatkovnih točk v trenutnem zavihku ({sel} izbranih)",
-      "obdCount": " OBD podatkovnih točk"
+      "obdCount": " OBD podatkovnih točk",
+      "writeBlockedBanner": "⚠️ <strong>Inštalaterski/servisni parametri ({codes}):</strong> pisanje nad ravnjo 1 (Uporabnik) je v <code>bdr_ble</code> omejeno in ne bo delovalo. Priporočljivo je prikazati jih kot <code>sensor</code> / <code>text_sensor</code> samo za branje.",
+      "writeBlockedSwitchBtn": "Preklopi na samo branje",
+      "rowWriteBlocked": "⚠️ L2+ samo branje"
     },
     "sr": {
       "headerTitle": "BDR Thermea / De Dietrich BLE — ESPHome Konstruktor",
@@ -2957,7 +3026,10 @@ window.BDR_CONFIGURATOR_I18N = {
       "allFgsSnapshot": "Свих {n} функционалних група у снимку",
       "showingSlice": "Prikazano prvih {max} od {total} tačaka podataka u trenutnoj kartici ({sel} izabrano)",
       "showingAll": "Prikazano {total} tačaka podataka u trenutnoj kartici ({sel} izabrano)",
-      "obdCount": " OBD tačaka podataka"
+      "obdCount": " OBD tačaka podataka",
+      "writeBlockedBanner": "⚠️ <strong>Инсталатерски/сервисни параметри ({codes}):</strong> упис изнад нивоа 1 (Корисник) је ограничен у <code>bdr_ble</code> и неће имати ефекта. Препоручује се приказ као <code>sensor</code> / <code>text_sensor</code> само за читање.",
+      "writeBlockedSwitchBtn": "Пребаци на само читање",
+      "rowWriteBlocked": "⚠️ L2+ само читање"
     },
     "sv": {
       "headerTitle": "BDR Thermea / De Dietrich BLE — ESPHome-konstruktör",
@@ -3072,7 +3144,10 @@ window.BDR_CONFIGURATOR_I18N = {
       "allFgsSnapshot": "Alla {n} funktionsgrupper i snapshot",
       "showingSlice": "Visar första {max} av {total} datapunkter i aktuell flik ({sel} valda)",
       "showingAll": "Visar {total} datapunkter i aktuell flik ({sel} valda)",
-      "obdCount": " OBD-datapunkter"
+      "obdCount": " OBD-datapunkter",
+      "writeBlockedBanner": "⚠️ <strong>Installatörs-/serviceparametrar ({codes}):</strong> skrivning över nivå 1 (Slutanvändare) är begränsad i <code>bdr_ble</code> och kommer inte att gälla. Rekommenderas att visas som skrivskyddad <code>sensor</code> / <code>text_sensor</code>.",
+      "writeBlockedSwitchBtn": "Byt till skrivskyddad",
+      "rowWriteBlocked": "⚠️ L2+ skrivskyddad"
     },
     "tr": {
       "headerTitle": "BDR Thermea / De Dietrich BLE — ESPHome Oluşturucu",
@@ -3187,7 +3262,10 @@ window.BDR_CONFIGURATOR_I18N = {
       "allFgsSnapshot": "Anlık görüntüdeki tüm {n} işlev grubu",
       "showingSlice": "Mevcut sekmede {total} veri noktasının ilk {max} tanesi gösteriliyor ({sel} seçili)",
       "showingAll": "Mevcut sekmede {total} veri noktası gösteriliyor ({sel} seçili)",
-      "obdCount": " OBD Veri Noktası"
+      "obdCount": " OBD Veri Noktası",
+      "writeBlockedBanner": "⚠️ <strong>Kurulumcu/servis parametreleri ({codes}):</strong> Seviye 1 (Son Kullanıcı) üzerindeki yazma işlemleri <code>bdr_ble</code> içinde kısıtlıdır ve geçerli olmayacaktır. Salt okunur <code>sensor</code> / <code>text_sensor</code> olarak gösterilmesi önerilir.",
+      "writeBlockedSwitchBtn": "Salt okunura geçir",
+      "rowWriteBlocked": "⚠️ L2+ salt okunur"
     },
     "uk": {
       "headerTitle": "BDR Thermea / De Dietrich BLE — Конструктор ESPHome",
@@ -3302,7 +3380,10 @@ window.BDR_CONFIGURATOR_I18N = {
       "allFgsSnapshot": "Усі {n} функц. груп у знімку",
       "showingSlice": "Показано перші {max} із {total} точок даних на поточній вкладці (вибрано: {sel})",
       "showingAll": "Показано {total} точок даних на поточній вкладці (вибрано: {sel})",
-      "obdCount": " точок даних OBD"
+      "obdCount": " точок даних OBD",
+      "writeBlockedBanner": "⚠️ <strong>Параметри монтажника/сервісу ({codes}):</strong> запис вище рівня 1 (Користувач) обмежено в <code>bdr_ble</code> і він не спрацює. Рекомендується відображати їх як <code>sensor</code> / <code>text_sensor</code> лише для читання.",
+      "writeBlockedSwitchBtn": "Перемкнути на лише читання",
+      "rowWriteBlocked": "⚠️ L2+ лише читання"
     },
     "zh": {
       "headerTitle": "BDR Thermea / De Dietrich BLE — ESPHome 构造器",
@@ -3417,7 +3498,10 @@ window.BDR_CONFIGURATOR_I18N = {
       "allFgsSnapshot": "快照中的全部 {n} 个功能组",
       "showingSlice": "当前标签页显示前 {max} / {total} 个数据点（已选 {sel} 项）",
       "showingAll": "当前标签页显示全部 {total} 个数据点（已选 {sel} 项）",
-      "obdCount": " 个 OBD 数据点"
+      "obdCount": " 个 OBD 数据点",
+      "writeBlockedBanner": "⚠️ <strong>安装/维修级参数 ({codes})：</strong><code>bdr_ble</code> 限制了高于 1 级（终端用户）的写入操作，写入不会生效。建议将其作为只读 <code>sensor</code> / <code>text_sensor</code> 显示。",
+      "writeBlockedSwitchBtn": "切换为只读",
+      "rowWriteBlocked": "⚠️ L2+ 仅只读"
     }
   }
 };

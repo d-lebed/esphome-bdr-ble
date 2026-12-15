@@ -20,6 +20,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Documentation, Examples & 28-Language Site Polish (`README.md`, `example.yaml`, `docs/`, `scripts/build_pages.js`):**
   - Updated `example.yaml` to a complete, standalone Level 1 (`End User`) configuration with native catalog parameter names, `api:` / `wifi:` sections for `time: homeassistant`, and ESPHome 2027.7-compliant entity names.
   - Clarified documentation, safety guidance, and configurator tooltips across all 28 languages to highlight monitoring, energy efficiency, local interoperability, and the distinction between everyday Level 1 user controls and read-only Level 2–4 diagnostics.
+  - Updated `docs/configurator.html` so Level 2–4 parameters default to read-only platforms (`sensor` / `text_sensor` / `binary_sensor`) when selected, and display a localized warning banner (with a one-click **Switch to Read-Only** button) if any Level 2–4 parameter is manually switched to a writable platform.
 
 ### Removed
 - **Duplicate Translated `README.<lang>.md` Files:**

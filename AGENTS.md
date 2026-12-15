@@ -7,7 +7,7 @@ This repository contains the **`bdr_ble`** ESPHome external component for **BDR 
 ## 1. Mandatory Rules for Every Change
 
 1. **Safe Parameter Operations:**
-   - Outside of the session unlock handshake, `bdr_ble` only sends `ReadRequest` (`Function = 0x00`), `GetListRequest` (`Function = 0x08`), and user-initiated `WriteConfirmedRequest` (`Function = 0x04` from `number` / `select` entities).
+   - Outside of the session unlock handshake, `bdr_ble` only sends `ReadRequest` (`Function = 0x00`), `GetListRequest` (`Function = 0x08`), and user-initiated Level 1 (`End User`) `WriteConfirmedRequest` (`Function = 0x04` from `number` / `select` / `text` / `datetime` entities; default `auth_level: 1`).
    - Never send factory reset commands (`0x4000`) or firmware update frames (`Function = 0x0A..0x13`).
 2. **Always Update `CHANGELOG.md`:**
    - **Every** user-visible, protocol, architectural, bug-fix, or configuration change **must** include a corresponding entry under the `## [Unreleased]` section of [`CHANGELOG.md`](./CHANGELOG.md) (`Added`, `Changed`, `Deprecated`, `Removed`, `Fixed`, or `Security`) in the same commit or branch before finishing the task.
@@ -77,14 +77,14 @@ tests/
 
 1. **BLE GAP Bonding & Notification Subscription Order:**
    - `esp32_ble:` must use `io_capability: keyboard_only`.
-   - In `ESP_GATTC_OPEN_EVT`, call `this->parent()->pair()` and reply to `ESP_GAP_BLE_PASSKEY_REQ_EVT` with `this->pin_`.
+   - In `ESP_GATTC_OPEN_EVT`, call `this->parent()->pair()` and reply to `ESP_GAP_BLE_PASSKEY_REQ_EVT` with the configured PIN (`this->config_.get_pin()`).
    - In `ESP_GATTC_SEARCH_CMPL_EVT`, call `esp_ble_gattc_register_for_notify` for handles `{33, 38, 20, 23, 27}` **before** setting `this->node_state = ClientState::ESTABLISHED`.
    - Wait for `ESP_GAP_BLE_AUTH_CMPL_EVT` before writing `0x0001` to CCCD handles `{34, 39, 21, 24, 28}`.
 2. **Zero-Length GATT Write on Handle `31` (Service 3 Trigger):**
    - ESP-IDF's `esp_ble_gattc_write_char` rejects `value_len == 0` with `ESP_ERR_INVALID_ARG`.
    - Always trigger Service 3 challenge using ESP-IDF's public `esp_ble_gattc_write_char_descr(gattc_if, conn_id, handle, 0, nullptr, ESP_GATT_WRITE_TYPE_RSP, ESP_GATT_AUTH_REQ_NONE)`, which accepts `value_len == 0` and emits the 0-byte ATT Write Request (`0x12`) without private Bluedroid headers.
 3. **32-Round TEA Cipher (`0x15EFA43F`):**
-   - **Block input (`v0, v1`)**: `[auth_level, auth_level]` (`[4, 4]`).
+   - **Block input (`v0, v1`)**: `[auth_level, auth_level]` (default `[1, 1]` for End User).
    - **128-bit Key (`k0..k3`)**: `[0x15EFA43F, id1, id2, auth_level]`.
    - **Service 3 (Handle `33` -> Handle `36`)**: `id1, id2` are unpacked **Little-Endian** from the 8-byte challenge, and the 9-byte response is `[auth_level, v0_LE(4B), v1_LE(4B)]`.
    - **RUB v2.01 (`02 01 00 02 01 03` -> `02 01 00 02 02 03`)**: `id1, id2` are unpacked **Big-Endian** from `payload[6..13]`, and the 8-byte key is packed **Big-Endian** `[v0_BE(4B), v1_BE(4B)]`.

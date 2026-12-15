@@ -879,6 +879,44 @@
       gap: 12px;
       flex-wrap: wrap;
     }
+    .elevated-write-warn {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: 6px;
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      color: #fde68a;
+      font-size: 12px;
+      line-height: 1.45;
+    }
+    .elevated-write-warn.visible {
+      display: flex;
+    }
+    .elevated-write-warn code {
+      background: rgba(0, 0, 0, 0.3);
+      padding: 1px 4px;
+      border-radius: 3px;
+      color: #fef3c7;
+    }
+    .elevated-write-warn button {
+      flex-shrink: 0;
+      padding: 4px 9px;
+      font-size: 11.5px;
+      border-color: rgba(245, 158, 11, 0.6);
+      background: rgba(245, 158, 11, 0.22);
+      color: #fef3c7;
+    }
+    .elevated-write-warn button:hover {
+      background: rgba(245, 158, 11, 0.35);
+    }
+    .row-write-warn {
+      font-size: 10.5px;
+      color: #fbbf24;
+      line-height: 1.25;
+    }
     pre#yaml-output {
       flex: 1;
       margin: 0;
@@ -1084,6 +1122,10 @@
               <option value="4" id="ui-auth-4">4 — Lab / OEM (All)</option>
             </select>
           </div>
+        </div>
+        <div id="elevated-write-warn" class="elevated-write-warn" role="alert">
+          <div id="elevated-write-warn-text"></div>
+          <button type="button" id="elevated-write-fix-btn" onclick="switchElevatedWritesToReadOnly()">Switch to Read-Only</button>
         </div>
       </div>
       <pre id="yaml-output"></pre>
@@ -1993,11 +2035,43 @@
       saveStateToStorage();
     }
 
+    const WRITABLE_PLATFORMS = new Set(["number", "select", "text", "datetime"]);
+
+    function getReadOnlyPlatform(dp) {
+      if (dp.isBooleanEnum) return "binary_sensor";
+      if (dp.type === "Enum" || dp.type === "VisibleString" || dp.type === "TimeOfDay" || dp.type === "TimeProgram") {
+        return "text_sensor";
+      }
+      return "sensor";
+    }
+
+    function getDefaultPlatformForDp(dp) {
+      if (dp.lvl && dp.lvl > 1) {
+        return getReadOnlyPlatform(dp);
+      }
+      return dp.defaultPlatform;
+    }
+
+    function switchElevatedWritesToReadOnly() {
+      let changed = false;
+      for (const item of selected.values()) {
+        if (item.dp.lvl && item.dp.lvl > 1 && WRITABLE_PLATFORMS.has(item.platform)) {
+          item.platform = getReadOnlyPlatform(item.dp);
+          changed = true;
+        }
+      }
+      if (changed) {
+        renderTable();
+        updateYaml();
+        saveStateToStorage();
+      }
+    }
+
     function selectDp(dp, intervalOverride, platformOverride) {
       selected.set(dp.key, {
         dp,
         interval: intervalOverride || dp.defaultInterval,
-        platform: platformOverride || dp.defaultPlatform
+        platform: platformOverride || getDefaultPlatformForDp(dp)
       });
     }
 
@@ -2179,7 +2253,7 @@
         const isSel = selected.has(dp.key);
         const selObj = selected.get(dp.key);
         const intervalVal = selObj ? selObj.interval : dp.defaultInterval;
-        const platVal = selObj ? selObj.platform : dp.defaultPlatform;
+        const platVal = selObj ? selObj.platform : getDefaultPlatformForDp(dp);
         const loc = getLocalizedDp(dp);
 
         let enumHtml = "";
@@ -2287,6 +2361,9 @@
           }
           html += "</select>";
         }
+        if (isSel && dp.lvl && dp.lvl > 1 && WRITABLE_PLATFORMS.has(platVal)) {
+          html += "<div class=\"row-write-warn\">" + escapeHtml(t.rowWriteBlocked || "⚠️ L2+ read-only") + "</div>";
+        }
         html += "</div></td></tr>";
         return html;
       });
@@ -2343,6 +2420,27 @@
         summaryEl.innerHTML =
           t.authMin + "<span class=\"lvl-badge lvl-" +
           Math.min(recommendedLvl, 4) + "\">" + recommendedLvl + " (" + escapeHtml(lvlLabel) + ")</span>";
+      }
+
+      const elevatedWritable = [];
+      for (const item of selected.values()) {
+        if (item.dp.lvl && item.dp.lvl > 1 && WRITABLE_PLATFORMS.has(item.platform)) {
+          elevatedWritable.push(item.dp.code || item.dp.name || item.dp.key);
+        }
+      }
+      const warnBox = document.getElementById("elevated-write-warn");
+      const warnText = document.getElementById("elevated-write-warn-text");
+      const warnBtn = document.getElementById("elevated-write-fix-btn");
+      if (elevatedWritable.length > 0) {
+        const preview = elevatedWritable.slice(0, 6).join(", ") +
+          (elevatedWritable.length > 6 ? (" +" + (elevatedWritable.length - 6)) : "");
+        const tmpl = t.writeBlockedBanner ||
+          "⚠️ <strong>Installer/Service parameter(s) ({codes}):</strong> Writing above Level 1 (End User) is restricted in <code>bdr_ble</code> and will not take effect. Switch to <code>sensor</code> / <code>text_sensor</code> for read-only monitoring.";
+        warnText.innerHTML = tmpl.replace("{codes}", escapeHtml(preview));
+        warnBtn.textContent = t.writeBlockedSwitchBtn || "Switch to Read-Only";
+        warnBox.classList.add("visible");
+      } else {
+        warnBox.classList.remove("visible");
       }
 
       const numericGroups = new Map();

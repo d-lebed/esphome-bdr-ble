@@ -106,12 +106,52 @@ inline constexpr uint8_t KNOWN_DATAPOINT_ABORT_LOG_INTERVAL = 30;
 inline constexpr uint8_t MAX_TX_STALLS = 3;
 inline constexpr uint8_t MAX_ACCESS_DENIED_REAUTHS = 2;
 
+/// Hub configuration holding CAN node addressing, BLE passkey, batching, and access levels.
+struct HubConfig {
+  uint8_t default_node_id{0x01};  ///< Default CANopen Node ID (0x01 = main Control Unit)
+  uint8_t auth_level{1};          ///< Requested RUB/Service 3 session level (1..4); default: 1 (End User)
+  uint8_t max_write_level{1};     ///< Maximum datapoint level permitted for writes (0 = read-only, 1 = End User)
+  uint8_t batch_size{0};          ///< 0 = auto based on configured datapoint count; 1..100 = manual
+  uint32_t pin{0};                ///< 6-digit BLE Passkey PIN
+  bool has_pin{false};            ///< True when BLE Passkey bonding is enabled (false for PIN-less GTW-IoT)
+
+  void set_default_node_id(uint8_t node_id) { this->default_node_id = node_id; }
+  uint8_t get_default_node_id() const { return this->default_node_id; }
+  void set_auth_level(uint8_t level) { this->auth_level = level; }
+  uint8_t get_auth_level() const { return this->auth_level; }
+  void set_max_write_level(uint8_t level) { this->max_write_level = level; }
+  uint8_t get_max_write_level() const { return this->max_write_level; }
+  void set_batch_size(uint8_t size) { this->batch_size = size; }
+  uint8_t get_batch_size() const { return this->batch_size; }
+  void set_pin(uint32_t passkey) {
+    this->pin = passkey;
+    this->has_pin = true;
+  }
+  uint32_t get_pin() const { return this->pin; }
+  bool get_has_pin() const { return this->has_pin; }
+};
+
 /// Compute the effective RUB authorization level granted by the appliance.
 inline constexpr uint8_t effective_rub_auth_level(uint8_t configured_level,
                                                   uint8_t granted_level) {
   return (granted_level > 0 && granted_level < configured_level)
              ? granted_level
              : configured_level;
+}
+
+/// Returns true if writing a datapoint is permitted under the active HubConfig.
+/// Fail-closed: when `effective_auth_level > max_write_level`, only datapoints
+/// explicitly confirmed in 0x502B at `1..max_write_level` may be written.
+inline constexpr bool is_write_level_allowed(uint8_t discovered_level,
+                                             uint8_t effective_auth_level,
+                                             uint8_t max_write_level) {
+  if (max_write_level == 0) {
+    return false;
+  }
+  if (discovered_level > 0) {
+    return discovered_level <= max_write_level;
+  }
+  return effective_auth_level <= max_write_level;
 }
 
 /// Returns true if a datapoint is known to exist and be accessible on the appliance

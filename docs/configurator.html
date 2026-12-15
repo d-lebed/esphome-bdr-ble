@@ -925,7 +925,7 @@
           <div class="filter-group" style="min-width:190px;">
             <span class="filter-group-label">
               <span id="ui-lbl-level">2. Access Level</span>
-              <span class="info-tip" tabindex="0" role="note" aria-describedby="ui-tip-level-box">i<span class="info-tip-box" id="ui-tip-level-box"><strong id="ui-tip-level-title">auth_level Safety Filter</strong><span id="ui-tip-level-desc">Filters datapoints by the BDR Thermea authorization level (L1 End User, L2 Installer, L3 Service, L4 Lab/OEM) required to read or modify them. Higher levels unlock deeper diagnostics and writable engineering settings — keep L1/L2 for everyday safe monitoring and control.</span></span></span>
+              <span class="info-tip" tabindex="0" role="note" aria-describedby="ui-tip-level-box">i<span class="info-tip-box" id="ui-tip-level-box"><strong id="ui-tip-level-title">auth_level Safety Filter</strong><span id="ui-tip-level-desc">Filters datapoints by the appliance authorization level (L1 End User, L2 Installer, L3 Service, L4 Lab/OEM). Use L1 for safe everyday monitoring and ordinary homeowner controls; L2–L4 contain safety-critical installer/service parameters and should be used by end users strictly for read-only diagnostics.</span></span></span>
             </span>
             <select id="level-filter" onchange="onScopeFilterChange()">
               <option value="ALL" id="ui-lvl-all">All Access Levels (L1–L4 &amp; Unclassified)</option>
@@ -1102,7 +1102,7 @@
           <div>
             <div class="modal-guide-title" id="ui-snap-guide-title">How to get BDR_SNAPSHOT from your appliance</div>
             <ol class="modal-guide-steps">
-              <li id="ui-snap-step-1">Add the discovery button to your ESPHome YAML (<code>auth_level: 4</code> recommended to scan all levels) and flash your ESP32.</li>
+              <li id="ui-snap-step-1">Add the discovery button to your ESPHome YAML (start with <code>auth_level: 1</code> for safe end-user parameters, or use a higher level strictly for read-only diagnostic discovery) and flash your ESP32.</li>
               <li id="ui-snap-step-2">Open <strong>ESPHome Logs</strong> and press <strong>Discover CAN Nodes &amp; Snapshot</strong> in Home Assistant.</li>
               <li id="ui-snap-step-3">Copy all <code>BDR_SNAPSHOT:...</code> / <code>BDR_SNAPSHOT[N4]:...</code> lines from the log (timestamps &amp; prefixes are stripped automatically) and paste them below.</li>
             </ol>

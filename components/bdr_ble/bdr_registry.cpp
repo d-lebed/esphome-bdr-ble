@@ -339,6 +339,11 @@ void BdrDatapointRegistry::trigger_immediate_repoll_for_node(uint8_t node_id) {
 uint8_t BdrDatapointRegistry::get_discovered_level(uint8_t node_id,
                                                    uint16_t index,
                                                    uint8_t sub_index) const {
+  if (const auto *dp = this->find_datapoint(node_id, index, sub_index)) {
+    if (dp->discovered_level > 0) {
+      return dp->discovered_level;
+    }
+  }
   uint32_t packed_key = (static_cast<uint32_t>(index) << 8) | sub_index;
   for (const auto &snap : this->discovered_snapshots_) {
     if (snap.node_id != node_id) {

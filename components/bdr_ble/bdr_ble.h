@@ -86,19 +86,25 @@ class BdrBleComponent : public Component, public ble_client::BLEClientNode {
   void dump_config() override;
   float get_setup_priority() const override { return setup_priority::AFTER_BLUETOOTH; }
 
-  void set_default_node_id(uint8_t node_id) { this->default_node_id_ = node_id; }
-  uint8_t get_default_node_id() const { return this->default_node_id_; }
-  void set_auth_level(uint8_t auth_level) { this->auth_level_ = auth_level; }
+  HubConfig &config() { return this->config_; }
+  const HubConfig &config() const { return this->config_; }
+
+  void set_default_node_id(uint8_t node_id) {
+    this->config_.set_default_node_id(node_id);
+  }
+  uint8_t get_default_node_id() const {
+    return this->config_.get_default_node_id();
+  }
+  void set_auth_level(uint8_t auth_level) {
+    this->config_.set_auth_level(auth_level);
+  }
   void set_batch_size(uint8_t batch_size) {
-    this->configured_batch_size_ =
+    this->config_.set_batch_size(
         (batch_size > GET_LIST_PROTOCOL_MAX_ITEMS)
             ? static_cast<uint8_t>(GET_LIST_PROTOCOL_MAX_ITEMS)
-            : batch_size;
+            : batch_size);
   }
-  void set_pin(uint32_t pin) {
-    this->pin_ = pin;
-    this->has_pin_ = true;
-  }
+  void set_pin(uint32_t pin) { this->config_.set_pin(pin); }
 
   /// Trigger an on-demand CAN node probe (0x1F85:00 + 0x2001:02) and full
   /// 0x502B BDR_SNAPSHOT dump across every detected CAN node.
@@ -156,8 +162,7 @@ class BdrBleComponent : public Component, public ble_client::BLEClientNode {
 
   uint8_t get_datapoint_wire_size(uint8_t node_id, uint16_t index,
                                   uint8_t sub_index) const {
-    uint8_t resolved_node =
-        (node_id == 0xFF) ? this->default_node_id_ : node_id;
+    uint8_t resolved_node = this->resolve_node_id_(node_id);
     return this->registry_.get_datapoint_wire_size(resolved_node, index,
                                                    sub_index);
   }
@@ -165,8 +170,7 @@ class BdrBleComponent : public Component, public ble_client::BLEClientNode {
   bool check_datapoint_bounds(uint8_t node_id, uint16_t index,
                               uint8_t sub_index, uint32_t raw_val,
                               uint32_t &out_min, uint32_t &out_max) const {
-    uint8_t resolved_node =
-        (node_id == 0xFF) ? this->default_node_id_ : node_id;
+    uint8_t resolved_node = this->resolve_node_id_(node_id);
     return this->registry_.check_datapoint_bounds(resolved_node, index,
                                                   sub_index, raw_val, out_min,
                                                   out_max);
@@ -175,8 +179,7 @@ class BdrBleComponent : public Component, public ble_client::BLEClientNode {
   bool get_cached_time_program(uint8_t node_id, uint16_t index,
                                uint8_t sub_index,
                                uint8_t out_raw[TIME_PROGRAM_PAYLOAD_LEN]) const {
-    uint8_t resolved_node =
-        (node_id == 0xFF) ? this->default_node_id_ : node_id;
+    uint8_t resolved_node = this->resolve_node_id_(node_id);
     return this->registry_.get_cached_time_program(resolved_node, index,
                                                    sub_index, out_raw);
   }
@@ -214,10 +217,10 @@ class BdrBleComponent : public Component, public ble_client::BLEClientNode {
   };
 
   uint8_t resolve_node_id_(uint8_t node_id) const {
-    return (node_id == 0xFF) ? this->default_node_id_ : node_id;
+    return (node_id == 0xFF) ? this->config_.get_default_node_id() : node_id;
   }
   uint8_t effective_auth_level_() const {
-    return effective_rub_auth_level(this->auth_level_,
+    return effective_rub_auth_level(this->config_.get_auth_level(),
                                     this->granted_auth_level_);
   }
 
@@ -267,15 +270,11 @@ class BdrBleComponent : public Component, public ble_client::BLEClientNode {
   State state_{STATE_DISCONNECTED};
   CccdSubState cccd_substate_{CCCD_IDLE};
   bool cccd_manual_write_sent_{false};
-  uint8_t default_node_id_{0x01};
-  uint8_t auth_level_{4};
+  HubConfig config_{};
   uint8_t granted_auth_level_{0};
   uint8_t access_denied_reauths_{0};
-  uint8_t configured_batch_size_{0};  // 0 = auto based on largest poll group; 1..100 = manual
   uint8_t effective_batch_size_{GET_LIST_DEFAULT_MAX_ITEMS};
   size_t effective_max_rx_bytes_{GET_LIST_MIN_RESPONSE_BYTES};
-  uint32_t pin_{0};
-  bool has_pin_{false};
   bool pairing_failed_{false};
   bool auth_cmpl_handled_{false};
   bool gatt_search_completed_{false};

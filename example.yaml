@@ -14,6 +14,12 @@ esp32:
 
 logger:
 
+api:
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+
 esp32_ble:
   io_capability: keyboard_only
 
@@ -30,7 +36,8 @@ bdr_ble:
   ble_client_id: boiler_ble
   pin: !secret strateo_ble_pin
   node_id: 1
-  auth_level: 4
+  # Recommended: auth_level: 1 (End User — safe everyday controls & core monitoring)
+  auth_level: 1
   # batch_size: auto  # Optional: 'auto' (default, scales 16..64 by total datapoints) or 1..100 (1 = single-read)
 
 button:
@@ -46,44 +53,87 @@ switch:
     entity_category: config
 
 sensor:
-  # Fast group (polled every 10s in a single GetListRequest batch)
+  # Fast group (polled every 10s in a single GetListRequest batch; Level 1 telemetry)
   - platform: bdr_ble
     update_interval: 10s
     sensors:
       - parameter: AM027
-        name: "Strateo Outside Temperature"
+        name: "Outdoor temperature"
       - parameter: AM016
-        name: "Strateo Flow Temperature"
-      - parameter: DM001
-        name: "Strateo DHW Temperature"
+        name: "Flow temperature"
       - parameter: AM019
-        name: "Strateo Water Pressure"
+        name: "Appliance Water pressure"
+      - parameter: AM056
+        name: "Water flow rate in the system"
+      - parameter: AM010
+        name: "Current pump speed"
+      - parameter: CM030
+        name: "Zone room temperature"
+      - parameter: CM190
+        name: "Zone, room temperature setpoint"
+      - parameter: DM001
+        name: "DHW tank temperature bottom"
+      - parameter: DM006
+        name: "DHW tank temperature top"
+      - parameter: DM029
+        name: "DHW temperature setpoint"
+      - parameter: HM001
+        name: "Heat pump flow temperature"
+      - parameter: HM002
+        name: "Heat pump return temperature"
+      - parameter: HM003
+        name: "Heat pump flow temperature setpoint"
 
-  # Slow group (polled every 60s in a single GetListRequest batch)
+  # Slow group (polled every 60s in a single GetListRequest batch; Level 1 energy & runtime counters)
   - platform: bdr_ble
     update_interval: 60s
     sensors:
       - parameter: AC005
-        name: "Strateo Energy CH Consumption"
+        name: "Energy consumed for central heating"
       - parameter: AC006
-        name: "Strateo Energy DHW Consumption"
+        name: "Energy consumed for domestic hot water"
       - parameter: AC007
-        name: "Strateo Energy Total Consumption"
-      - parameter: AC026
-        name: "Strateo Energy Backup Consumption"
-      - parameter: AC008
-        name: "Strateo Energy CH Delivery"
-      - parameter: AC009
-        name: "Strateo Energy DHW Delivery"
+        name: "Energy consumed for cooling"
+      - parameter: AC018
+        name: "Energy consumed by backup"
       - parameter: AC019
-        name: "Strateo Energy Backup Delivery"
-      - parameter: varApTotalEnergyDelivery
-        name: "Strateo Energy Total Production"
+        name: "Energy delivered by backup"
+      - parameter: AC032
+        name: "Energy consumed in standby mode"
+      - parameter: varApTotalEnergyConsumption
+        name: "Total energy consumed"
+      - parameter: DC002
+        name: "Numbers of DHW diverting valve cycles"
+      - parameter: DC004
+        name: "DHW starts"
 
 text_sensor:
   - platform: bdr_ble
     status:
       name: "BLE Status"
+
+  # Live appliance, zone, and DHW status (Level 1)
+  - platform: bdr_ble
+    update_interval: 10s
+    sensors:
+      - parameter: AM012
+        name: "Status Appliance"
+      - parameter: AM014
+        name: "Appliance sub status"
+      - parameter: AM037
+        name: "3 way valve status"
+      - parameter: CM120
+        name: "Zone Current Mode"
+      - parameter: CM130
+        name: "Current activity of the zone"
+      - parameter: DM009
+        name: "Auto⁄Derog DHW status"
+
+  - platform: bdr_ble
+    update_interval: 60s
+    sensors:
+      - parameter: AM091
+        name: "Seasonal mode active (summer ⁄ winter)"
 
   # Daily schedule TimeProgram parameters (formatted e.g. "06:00 0 50, 07:00 1 55", "06:00 1, 22:00 0", or "Empty")
   # Use 'text:' instead of 'text_sensor:' to make schedules editable from Home Assistant (read-modify-write after first read)
@@ -99,31 +149,51 @@ binary_sensor:
   - platform: bdr_ble
     update_interval: 10s
     binary_sensors:
+      - parameter: AM015
+        name: "Pump running?"
+      - parameter: HM008
+        name: "Compressor operation"
+      - parameter: HM009
+        name: "ODU defrost mode in progress"
       - parameter: HM012
         name: "First stage of backup operation"
       - parameter: HM013
         name: "Second stage of backup operation"
 
 number:
-  # Writable numeric parameters (min/max/step are refined from boiler 0x502B descriptors and persisted in flash)
+  # Ordinary user-level (Level 1) writable numeric settings
+  # (min/max/step are refined from boiler 0x502B descriptors and persisted in flash)
   - platform: bdr_ble
     update_interval: 30s
     numbers:
       - parameter: DP070
-        name: "Strateo DHW Comfort Setpoint"
+        name: "DHW comfort temperature setpoint"
         min_value: 35
         max_value: 65
         step: 0.5
         mode: box
         # device_limits: false  # Optional: keep YAML min/max/step instead of adopting boiler 0x502B limits
+      - parameter: DP080
+        name: "DHW eco temperature setpoint"
+      - parameter: CP200
+        name: "Manually setting ZoneRoomTempSetpoint"
+      - parameter: CP510
+        name: "Zone temporary room setp"
 
 select:
-  # Writable enum parameters (options auto-populated at compile time and filtered from 0x502B, persisted in flash)
+  # Ordinary user-level (Level 1) writable operating modes & schedule selectors
+  # (options auto-populated at compile time and filtered from 0x502B, persisted in flash)
   - platform: bdr_ble
     update_interval: 30s
     selects:
+      - parameter: CP320
+        name: "Operating mode of the zone"
+      - parameter: CP570
+        name: "Zone selected time prog"
+      - parameter: DP060
+        name: "Time program selected DHW"
       - parameter: DP200
-        name: "Strateo DHW Operating Mode"
+        name: "DHW primary working mode"
         # device_limits: false  # Optional: disable 0x502B option filtering & range guard
 
 time:
@@ -132,17 +202,19 @@ time:
     id: ha_time
 
 datetime:
-  # Writable 6-byte CiA 301 TimeOfDay parameters (native Home Assistant date & time picker)
+  # Writable 6-byte CiA 301 TimeOfDay parameters (native Home Assistant date & time picker, Level 1)
   - platform: bdr_ble
     update_interval: 30s
     datetimes:
+      - parameter: parZoneEndTimeModeChange
+        name: "Zone End Time of change Mode"
       - parameter: parZoneStartTimeHoliday
-        name: "Zone Holiday Start"
+        name: "Zone Start Time holiday Mode"
       - parameter: parZoneEndTimeHoliday
-        name: "Zone Holiday End"
+        name: "Zone End Time of holiday Mode"
       - parameter: DP170
-        name: "DHW Holiday Start"
+        name: "Start time of holiday Timestamp"
       - parameter: DP180
-        name: "DHW Holiday End"
+        name: "End time of holiday Timestamp"
 
 

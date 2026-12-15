@@ -4,8 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ESPHome BDR Thermea / De Dietrich / Baxi / Remeha Bluetooth (BLE) Integration for Home Assistant</title>
-  <meta name="description" content="Connect and control De Dietrich (Strateo, Alezio, Evodens, Naneo, Modulens), Baxi (Alya, Luna, Auriga), Remeha (Elga Ace, Calenta Ace, Tzerra Ace, Mercuria), Brötje, Chappée, and Oertli boilers and heat pumps over Bluetooth Low Energy (BLE) with ESPHome and Home Assistant using any ESP32 — no GTW-08 gateway required." />
-  <meta name="keywords" content="De Dietrich Bluetooth Home Assistant, De Dietrich Strateo ESPHome, BDR Thermea BLE, De Dietrich Pro Bluetooth protocol, Baxi Bluetooth ESPHome, Remeha Ace Bluetooth Home Assistant, Brötje BLE ESPHome, Chappée Bluetooth, Oertli BLE, EHC-08, CU-GH08, CU-08, MK3 BLE, GTW-08 alternative, OpenTherm R-Bus Bluetooth" />
+  <meta name="description" content="Independent open-source ESPHome interoperability integration for local monitoring, energy efficiency tracking, diagnostics, and user-level control of De Dietrich, Baxi, Remeha, Brötje, Chappée, and Oertli boilers and heat pumps over Bluetooth Low Energy (BLE) in Home Assistant." />
+  <meta name="keywords" content="De Dietrich Bluetooth Home Assistant, De Dietrich Strateo ESPHome, BDR Thermea BLE, Baxi Bluetooth ESPHome, Remeha Ace Bluetooth Home Assistant, Brötje BLE ESPHome, Chappée Bluetooth, Oertli BLE, EHC-08, CU-GH08, CU-08, MK3 BLE, GTW-08 alternative, OpenTherm R-Bus Bluetooth" />
   <meta name="author" content="d-lebed" />
   <meta name="robots" content="index, follow" />
   <meta name="google-site-verification" content="KbPkbKTcj7fqw2aLWBEtZkyxtMnuW9E6rl7o8Z33SLo" />
@@ -15,7 +15,7 @@
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://d-lebed.github.io/esphome-bdr-ble/" />
   <meta property="og:title" content="ESPHome BDR Thermea / De Dietrich / Baxi / Remeha BLE Component for Home Assistant" />
-  <meta property="og:description" content="Monitor and control BDR Thermea heat pumps and boilers (De Dietrich Strateo, Alezio, Evodens, Baxi, Remeha, Brötje) over Bluetooth Low Energy with ESPHome & Home Assistant. No GTW-08 gateway needed." />
+  <meta property="og:description" content="Local interoperability, energy efficiency monitoring, diagnostics, and user-level controls for BDR Thermea heat pumps and boilers (De Dietrich, Baxi, Remeha, Brötje) over Bluetooth Low Energy with ESPHome & Home Assistant." />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="ESPHome BDR Thermea / De Dietrich BLE Integration for Home Assistant" />
   <meta name="twitter:description" content="100% wireless Bluetooth Low Energy ESPHome component & interactive YAML configurator for De Dietrich, Baxi, Remeha, and Brötje boilers and heat pumps." />
@@ -34,7 +34,7 @@
         "license": "https://www.apache.org/licenses/LICENSE-2.0",
         "url": "https://d-lebed.github.io/esphome-bdr-ble/",
         "codeRepository": "https://github.com/d-lebed/esphome-bdr-ble",
-        "description": "ESPHome external component and interactive YAML configurator for monitoring and controlling BDR Thermea Group heat pumps and condensing boilers (De Dietrich, Baxi, Remeha, Brötje, Chappée, Oertli) over Bluetooth Low Energy (BLE) in Home Assistant.",
+        "description": "Independent open-source ESPHome external component and interactive YAML configurator for local interoperability, monitoring, energy efficiency diagnostics, and everyday user-level controls of BDR Thermea Group heat pumps and condensing boilers (De Dietrich, Baxi, Remeha, Brötje, Chappée, Oertli) over Bluetooth Low Energy (BLE) in Home Assistant.",
         "offers": {
           "@type": "Offer",
           "price": "0",
@@ -49,7 +49,7 @@
             "name": "Can I use Bluetooth (bdr_ble) at the same time as an OpenTherm or R-Bus thermostat?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Yes. Because bdr_ble communicates wirelessly with the boiler's built-in MK3 / EHC-08 / CU-GH08 Bluetooth Low Energy module, your physical R-Bus, OpenTherm, and L-Bus terminals remain 100% free. You can keep your OpenTherm ESP32 or room thermostat connected while reading energy counters, temperatures, water pressure, and editing parameters over BLE."
+              "text": "Yes. Because bdr_ble communicates wirelessly with the boiler's built-in MK3 / EHC-08 / CU-GH08 Bluetooth Low Energy module, your physical R-Bus, OpenTherm, and L-Bus terminals remain 100% free. You can keep your OpenTherm ESP32 or room thermostat connected while reading energy counters, temperatures, water pressure, and adjusting everyday user-level settings over BLE."
             }
           },
           {
@@ -57,7 +57,7 @@
             "name": "Do I need a GTW-08 gateway or SMART TC thermostat to connect my De Dietrich / Baxi / Remeha boiler to Home Assistant?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "No. Any standard ESP32 board (ESP32, ESP32-S3, ESP32-C3, ESP32-C6) running ESPHome within Bluetooth range of the appliance connects directly to the built-in BLE interface used by the official De Dietrich PRO / Baxi / Remeha Service Tool app."
+              "text": "No. Any standard ESP32 board (ESP32, ESP32-S3, ESP32-C3, ESP32-C6) running ESPHome within Bluetooth range of the appliance connects directly to its built-in BLE interface (or external GTW-IoT hub)."
             }
           },
           {
@@ -65,7 +65,7 @@
             "name": "Which heat pumps and boilers are tested and supported?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "This component has ONLY been physically tested on a De Dietrich Strateo R32 (controller board EHC-08). Other BDR Thermea appliances (De Dietrich, Baxi, Remeha, Brötje, Chappée, Oertli) using EHC-*, CU-*, or SCB-* boards share the same protocol in the official Service Tool app and are listed as theoretical / untested compatibility only."
+              "text": "This component has been physically tested on a De Dietrich Strateo R32 (EHC-08) by the author and confirmed by the community on a Remeha Elga Ace All-in-One (EHC-15 via GTW-IoT). Other BDR Thermea appliances (De Dietrich, Baxi, Remeha, Brötje, Chappée, Oertli) using EHC-*, CU-*, or SCB-* boards share the same BLE/CANopen architecture and are listed as theoretical / untested compatibility only."
             }
           },
           {
@@ -808,7 +808,7 @@
   <header class="hero">
     <h1 data-i18n="hero_title">ESPHome Bluetooth (BLE) Integration for BDR Thermea, De Dietrich, Baxi, Remeha &amp; Brötje Boilers and Heat Pumps</h1>
     <p class="lead" data-i18n="hero_lead">
-      Monitor live temperatures, water pressure, and energy consumption/delivery counters, and edit heating &amp; DHW parameters directly from <strong>Home Assistant</strong> over <strong>Bluetooth Low Energy (BLE)</strong> using a standard <strong>ESP32</strong> — <strong>no proprietary gateway (<code>GTW-08</code>, <code>SMART TC</code>) or wiring required</strong>, while keeping your existing <strong>OpenTherm / R-Bus</strong> room thermostat untouched.
+      An independent open-source <strong>interoperability</strong> integration for local <strong>monitoring, energy efficiency tracking, diagnostics, and ordinary user-level controls</strong> of your heating appliance in <strong>Home Assistant</strong> over <strong>Bluetooth Low Energy (BLE)</strong> using a standard <strong>ESP32</strong> — <strong>no cloud connection, proprietary gateway (<code>GTW-08</code>, <code>SMART TC</code>), or wiring required</strong>, while keeping your existing <strong>OpenTherm / R-Bus</strong> room thermostat untouched.
     </p>
 
     <div class="cta-banner">
@@ -858,12 +858,12 @@
             <p data-i18n="feat2_desc">Dynamically resolves GATT handles by 128-bit UUID across all boards (<code>EHC-08</code>, <code>EHC-16</code>, <code>CU-*</code>), supports both 6-digit PIN Passkey bonding (<code>MK3</code> / <code>GTW-22</code>) and PIN-less <code>GTW-IoT</code> hubs, and auto-recovers from stale bonds and 60s lockouts.</p>
           </div>
           <div class="feature-card">
-            <h3 data-i18n="feat3_title">Read &amp; Write Support</h3>
-            <p data-i18n="feat3_desc">Read temperatures, pressures, status enums, and kWh energy counters (<code>sensor</code>, <code>binary_sensor</code>, <code>text_sensor</code>), and edit numeric setpoints and operating modes (<code>number</code>, <code>select</code>) via confirmed CANopen writes.</p>
+            <h3 data-i18n="feat3_title">Monitoring &amp; User-Level Controls</h3>
+            <p data-i18n="feat3_desc">Read temperatures, pressures, status enums, and kWh energy counters (<code>sensor</code>, <code>binary_sensor</code>, <code>text_sensor</code>), and adjust ordinary user-level setpoints, schedules, and operating modes (<code>number</code>, <code>select</code>, <code>text</code>, <code>datetime</code>) via confirmed CANopen writes.</p>
           </div>
           <div class="feature-card">
             <h3 data-i18n="feat4_title">3,092-Datapoint OBD Dictionary</h3>
-            <p data-i18n="feat4_desc">Reference parameters by short installer menu code (<code>AM027</code>, <code>DM001</code>, <code>AC005</code>, <code>DP070</code>), OBD name (<code>varApTotalEnergyDelivery</code>), or hex index (<code>0x5044:00</code>) with zero firmware bloat.</p>
+            <p data-i18n="feat4_desc">Reference parameters by short menu code (<code>AM027</code>, <code>DM001</code>, <code>AC005</code>, <code>DP070</code>), OBD name (<code>varApTotalEnergyDelivery</code>), or hex index (<code>0x5044:00</code>) with zero firmware bloat.</p>
           </div>
           <div class="feature-card">
             <h3 data-i18n="feat5_title">Batch Polling &amp; Auto-Skip</h3>
@@ -890,7 +890,7 @@
 
         <h3 data-i18n="compat_untested_title">⚠️ Theoretical Compatibility (NOT Tested on Real Hardware)</h3>
         <div class="callout callout-warn" data-i18n="compat_untested_warn">
-          <strong>Untested Models Notice:</strong> The controller boards and appliance models in the table below have <strong>NOT been tested by the author</strong>. They are listed strictly as reference information because they share the same BLE GATT service (<code>f8fc98e4-5919-4a5c-852e-dfe04ad383c0</code>), TEA unlock algorithm, and <code>RUB v2.01</code> CANopen Object Dictionary in the official mobile service application. Compatibility is not guaranteed, and any testing on these units is done strictly at your own risk.
+          <strong>Untested Models Notice:</strong> The controller boards and appliance models in the table below have <strong>NOT been tested by the author</strong>. They are listed strictly as reference information because they share the same BLE GATT service (<code>f8fc98e4-5919-4a5c-852e-dfe04ad383c0</code>), TEA handshake, and <code>RUB v2.01</code> CANopen Object Dictionary architecture. Compatibility is not guaranteed, and any testing on these units is done strictly at your own risk.
         </div>
 
         <div class="table-scroll">
@@ -1043,7 +1043,7 @@ bdr_ble:
   ble_client_id: boiler_ble
   pin: !secret strateo_ble_pin
   node_id: 1
-  auth_level: 4
+  auth_level: 1                   # Recommended: 1 (End User — safe everyday controls & basic monitoring)
 
 button:
   - platform: bdr_ble
@@ -1105,7 +1105,7 @@ text_sensor:
   ble_client_id: boiler_ble       # Required: ID of the ble_client entry
   pin: !secret strateo_ble_pin    # Optional: 6-digit BLE pairing passkey (0..999999); omit for GTW-IoT
   node_id: 1                      # Optional: Default CANopen Node ID (default: 1 = main Control Unit)
-  auth_level: 3                   # Optional: TEA authorization level 1..4 (default: 4)
+  auth_level: 1                   # Optional: session level 1..4 (default: 1 = End User); writes are restricted to Level 1 by default (Levels 2..4 read-only)
   batch_size: auto                # Optional: 'auto' (scales 16..64 by total datapoints) or 1..100 (1 = single-read)
 
 button:
@@ -1131,27 +1131,27 @@ button:
             <tbody>
               <tr>
                 <td><strong><code>1</code></strong></td>
-                <td><strong>End User (Safe)</strong></td>
+                <td><strong>End User (Default)</strong></td>
                 <td><code>SubIndex 1, 6, 11</code></td>
-                <td><strong>Only safe user-facing settings and basic telemetry:</strong><br />• DHW Comfort / Eco / Holiday setpoints (<code>DP070</code>, <code>DP080</code>, <code>DP337</code>), DHW &amp; Zone operating modes (<code>DP200</code>, <code>CP320</code>), weekly schedules<br />• Basic temperatures &amp; pressure (<code>AM016</code> flow, <code>AM027</code> outdoor, <code>BM000</code>/<code>DM001</code> DHW, <code>AM019</code> water pressure)<br />• 14 primary energy &amp; runtime counters (<code>AC001</code>, <code>AC003</code>, <code>AC005</code>–<code>AC007</code>, <code>AC018</code>, <code>AC019</code>, <code>AC032</code>, <code>DC002</code>–<code>DC005</code>, <code>PC000</code>, <code>PC005</code>)</td>
+                <td><strong>Safe everyday homeowner settings &amp; core telemetry:</strong><br />• DHW Comfort / Eco / Holiday setpoints (<code>DP070</code>, <code>DP080</code>, <code>DP337</code>), DHW &amp; Zone operating modes (<code>DP200</code>, <code>CP320</code>), weekly schedules &amp; holiday dates<br />• Core temperatures &amp; pressure (<code>AM016</code> flow, <code>AM027</code> outdoor, <code>BM000</code>/<code>DM001</code> DHW, <code>AM019</code> water pressure)<br />• 14 primary energy &amp; runtime counters (<code>AC001</code>, <code>AC003</code>, <code>AC005</code>–<code>AC007</code>, <code>AC018</code>, <code>AC019</code>, <code>AC032</code>, <code>DC002</code>–<code>DC005</code>, <code>PC000</code>, <code>PC005</code>)</td>
               </tr>
               <tr>
                 <td><strong><code>2</code></strong></td>
-                <td><strong>Installer — Standard</strong><br /><em>(90% field settings)</em></td>
+                <td><strong>Installer — Standard</strong><br /><em>(Read-only monitoring recommended for end users)</em></td>
                 <td><code>SubIndex 1..2, 6..7, 11..12</code></td>
-                <td>Everything in Level 1, plus standard commissioning parameters &amp; thermal delivery counters:<br />• Zone max flow setpoint (<code>CP000</code>), heating curve settings (<code>CP230</code>), DHW hysteresis (<code>DP120</code>)<br />• Thermal energy delivery counters (<code>AC002</code>, <code>AC004</code>, <code>AC008</code>, <code>AC009</code>, <code>AC010</code>, <code>varApTotalEnergyDelivery</code>)</td>
+                <td>Everything in Level 1, plus thermal energy delivery counters (<code>AC002</code>, <code>AC004</code>, <code>AC008</code>, <code>AC009</code>, <code>AC010</code>, <code>varApTotalEnergyDelivery</code>) and standard commissioning settings (<code>CP000</code>, <code>CP230</code>, <code>DP120</code>).<br /><em>⚠️ Modifying Level 2 commissioning settings is intended for qualified installers only.</em></td>
               </tr>
               <tr>
                 <td><strong><code>3</code></strong></td>
-                <td><strong>Installer — Special / Service</strong><br /><em>(Recommended for full monitoring)</em></td>
+                <td><strong>Installer — Special / Service</strong><br /><em>(Read-only diagnostics only)</em></td>
                 <td><code>SubIndex 1..3, 6..8, 11..13</code></td>
-                <td>Everything in Levels 1–2, plus advanced heat pump / hydraulic settings and service counters:<br />• Bivalent temperature (<code>HP000</code>), pump speed limits (<code>DP037</code>, <code>DP038</code>), backup heater delays (<code>DP090</code>)<br />• Service counters in <code>SubIndex 13</code>: average COP/performance factor (<code>AC013</code>), pump hours &amp; starts (<code>AC026</code>, <code>AC027</code>), backup 1 hours &amp; starts (<code>AC028</code>, <code>AC030</code>), total heat generator starts &amp; hours (<code>PC002</code>, <code>PC003</code>)<br />• <em>Keeps Level 4 factory/lab parameters locked by the boiler.</em></td>
+                <td>Everything in Levels 1–2, plus detailed service counters in <code>SubIndex 13</code> (average COP <code>AC013</code>, pump hours &amp; starts <code>AC026</code>–<code>AC027</code>, backup hours &amp; starts <code>AC028</code>, <code>AC030</code>, total generator hours &amp; starts <code>PC002</code>–<code>PC003</code>) and advanced hydraulic/combustion/heat-pump service parameters.<br /><em>⚠️ Do NOT modify Level 3 service parameters — safety-critical settings must only be adjusted by certified technicians.</em></td>
               </tr>
               <tr>
                 <td><strong><code>4</code></strong></td>
-                <td><strong>Lab Testing / OEM</strong><br /><em>(Default)</em></td>
+                <td><strong>Lab Testing / OEM</strong><br /><em>(Factory diagnostics only)</em></td>
                 <td><code>SubIndex 1..4, 6..9, 11..14</code></td>
-                <td>Unlocks all datapoints (Levels 1–4), including low-level factory/OEM inverter, compressor, and PID parameters.</td>
+                <td>Exposes low-level factory/OEM inverter, compressor, combustion, and PID diagnostics.<br /><em>⚠️ Not recommended for normal operation; never write Level 4 parameters on a live heating appliance.</em></td>
               </tr>
               <tr>
                 <td><strong><code>5</code></strong></td>
@@ -1436,14 +1436,14 @@ sensor:
         <div class="faq-item">
           <h3 data-i18n="faq1_q">Can I use Bluetooth (<code>bdr_ble</code>) at the same time as an OpenTherm or R-Bus thermostat?</h3>
           <p data-i18n="faq1_a">
-            <strong>Yes!</strong> Because <code>bdr_ble</code> communicates wirelessly over the boiler's built-in Bluetooth Low Energy interface, your physical <code>R-Bus</code> / <code>OpenTherm</code> / <code>L-Bus</code> terminals remain untouched. You can keep an ESPHome OpenTherm shield or physical room thermostat connected on the wired bus while using <code>bdr_ble</code> to read energy counters, water pressure, DHW tank temperature, and edit installer parameters.
+            <strong>Yes!</strong> Because <code>bdr_ble</code> communicates wirelessly over the boiler's built-in Bluetooth Low Energy interface, your physical <code>R-Bus</code> / <code>OpenTherm</code> / <code>L-Bus</code> terminals remain untouched. You can keep an ESPHome OpenTherm shield or physical room thermostat connected on the wired bus while using <code>bdr_ble</code> to read energy counters, water pressure, DHW tank temperature, and adjust everyday user-level settings.
           </p>
         </div>
 
         <div class="faq-item">
           <h3 data-i18n="faq2_q">Do I need a BDR Thermea GTW-08 gateway, SMART TC, or extra hardware?</h3>
           <p data-i18n="faq2_a">
-            <strong>No.</strong> Any standard ESP32 board (such as <code>ESP32-C6</code>, <code>ESP32-S3</code>, or <code>ESP32-WROOM</code>) placed near the boiler connects directly to the built-in BLE module — the same interface used by installers with the <em>De Dietrich PRO</em> / <em>Baxi</em> / <em>Remeha Service Tool</em> smartphone app.
+            <strong>No.</strong> Any standard ESP32 board (such as <code>ESP32-C6</code>, <code>ESP32-S3</code>, or <code>ESP32-WROOM</code>) placed near the boiler connects directly to the appliance's built-in BLE module (or external <code>GTW-IoT</code> hub) over standard Bluetooth Low Energy.
           </p>
         </div>
 
@@ -1476,27 +1476,28 @@ sensor:
         <h2 data-i18n="sec_proto_title">Protocol Specification &amp; Links</h2>
         <ul data-i18n="sec_proto_links">
           <li><strong><a href="./configurator.html">Interactive ESPHome YAML Configurator</a></strong> — Filter all 3,092 datapoints by boiler board model, Function Group, or <code>BDR_SNAPSHOT</code> log.</li>
-          <li><strong><a href="https://github.com/d-lebed/esphome-bdr-ble/blob/main/docs/PROTOCOL_SPECIFICATION.md">BDR Thermea / De Dietrich BLE Protocol Specification</a></strong> — Full reverse-engineered documentation of GATT services, Service 3 &amp; <code>RUB v2.01</code> 32-round TEA authentication, <code>DirectChannel</code> CRC-16/MODBUS framing, <code>GetListRequest (0x08)</code>, <code>WriteConfirmedRequest (0x04)</code>, and <code>0x502B</code> descriptors.</li>
+          <li><strong><a href="https://github.com/d-lebed/esphome-bdr-ble/blob/main/docs/PROTOCOL_SPECIFICATION.md">BDR Thermea / De Dietrich BLE Protocol Specification</a></strong> — Independent interoperability documentation of GATT services, Service 3 &amp; <code>RUB v2.01</code> 32-round TEA handshake, <code>DirectChannel</code> CRC-16/MODBUS framing, <code>GetListRequest (0x08)</code>, <code>WriteConfirmedRequest (0x04)</code>, and <code>0x502B</code> descriptors.</li>
           <li><strong><a href="https://github.com/d-lebed/esphome-bdr-ble/blob/main/example.yaml">Complete <code>example.yaml</code></a></strong> — Ready-to-use ESPHome configuration example.</li>
           <li><strong><a href="https://github.com/d-lebed/esphome-bdr-ble/releases">Releases &amp; Changelog</a></strong></li>
         </ul>
       </section>
 
       <section id="disclaimer">
-        <h2 data-i18n="sec_disc_legal_title">Disclaimer, Assumption of Risk &amp; Legal Notice</h2>
+        <h2 data-i18n="sec_disc_legal_title">Safety, Interoperability &amp; Legal Notice</h2>
         <div class="callout callout-warn" data-i18n="legal_callout">
           <strong>PLEASE READ CAREFULLY BEFORE USING THIS SOFTWARE:</strong>
           <p style="margin: 6px 0 0;">
-            Heating appliances, boilers, and heat pumps are high-power thermal, hydraulic, electrical, and/or gas-fired systems. Improper configuration or unauthorized third-party connections can cause severe equipment damage, water/frost damage, scalding, safety hazards, and <strong>immediate loss of manufacturer and installer warranty</strong>.
+            Heating appliances, boilers, and heat pumps are high-power thermal, hydraulic, electrical, and/or fuel-burning systems. Improperly modifying safety-critical installer or service parameters can cause equipment damage, water/frost damage, scalding, unsafe operation, combustion/exhaust hazards on fuel-burning boilers, and <strong>immediate loss of manufacturer and installer warranty</strong>. Always use <code>auth_level: 1</code> (End User) for everyday operation and treat Levels 2–4 strictly as read-only diagnostics unless you are a qualified technician.
           </p>
         </div>
         <ul data-i18n="legal_list">
-          <li><strong>Tested on One Model Only:</strong> All reverse-engineering and testing were performed exclusively on a single <strong>De Dietrich Strateo R32 (<code>EHC-08</code>)</strong> heat pump owned by the author. No other boiler or heat pump model has been tested.</li>
-          <li><strong>Risk of Voiding Warranty:</strong> Connecting third-party hardware/software or authenticating with service/installer privileges (<code>auth_level: 4</code>) may be logged by the appliance controller and <strong>may void your manufacturer or installer warranty</strong>.</li>
-          <li><strong>Parameter Writing Hazard:</strong> Writing parameters (via <code>number:</code> or <code>select:</code>) modifies internal controller settings in non-volatile memory (EEPROM/Flash). Writing invalid values or writing parameters too frequently from automations can wear out controller memory or cause dangerous operating conditions.</li>
-          <li><strong>No Warranty &amp; Complete Limitation of Liability:</strong> This software and documentation are provided <strong>"AS IS"</strong> and <strong>"AS AVAILABLE"</strong>, without warranty of any kind, express or implied. In no event shall the author or contributors be liable for any direct, indirect, incidental, special, exemplary, or consequential damages (including, without limitation, damage to heating equipment, property damage, personal injury, loss of heating/hot water, or loss of warranty) arising in any way out of the use of this software, even if advised of the possibility of such damage. <strong>You use this project entirely at your own risk.</strong></li>
+          <li><strong>Ordinary User Controls vs. Safety-Critical Parameters:</strong> <strong>Level 1 (<code>auth_level: 1</code>)</strong> covers safe everyday homeowner settings (DHW comfort/eco setpoints, operating modes, weekly schedules, holiday dates) and core telemetry. <strong>Levels 2–4</strong> contain commissioning, combustion, gas-valve, hydraulic, and compressor controls designed for certified professionals — end users should treat elevated levels as strictly read-only diagnostics and respect all manufacturer safety limits.</li>
+          <li><strong>Limited Hardware Verification:</strong> Physical testing by the author was conducted on a single <strong>De Dietrich Strateo R32 (<code>EHC-08</code>)</strong> heat pump, with community confirmation on a <strong>Remeha Elga Ace All-in-One (<code>EHC-15</code> + <code>GTW-IoT</code>)</strong>. All other models in the reference catalog are untested.</li>
+          <li><strong>Risk of Voiding Warranty:</strong> Connecting third-party hardware/software or authenticating with elevated privileges (<code>auth_level: 2..4</code>) may be logged by the appliance controller and <strong>may void your manufacturer or installer warranty</strong>.</li>
+          <li><strong>EEPROM / Flash Wear Hazard:</strong> Writing parameters (via <code>number:</code>, <code>select:</code>, <code>text:</code>, or <code>datetime:</code>) modifies settings in non-volatile controller memory (EEPROM/Flash). Writing invalid values or writing repeatedly from high-frequency automations can accelerate memory wear or cause unsafe operating conditions.</li>
+          <li><strong>No Warranty &amp; Complete Limitation of Liability:</strong> This software and documentation are provided <strong>"AS IS"</strong> and <strong>"AS AVAILABLE"</strong>, without warranty of any kind, express or implied. In no event shall the author or contributors be liable for any direct, indirect, incidental, special, exemplary, or consequential damages (including, without limitation, damage to heating equipment, property damage, personal injury, unsafe appliance operation, loss of heating/hot water, or loss of warranty) arising in any way out of the use of this software, even if advised of the possibility of such damage. <strong>You use this project entirely at your own risk.</strong></li>
           <li><strong>No Affiliation:</strong> This project is an independent interoperability effort and is <strong>not</strong> affiliated with, endorsed by, sponsored by, or authorized by <strong>BDR Thermea Group B.V.</strong>, <strong>De Dietrich Thermique</strong>, <strong>Baxi</strong>, <strong>Remeha</strong>, <strong>August Brötje GmbH</strong>, <strong>Chappée</strong>, or <strong>Oertli</strong>. All product and brand names are trademarks of their respective owners and are used strictly for descriptive identification purposes (<em>nominative fair use</em>).</li>
-          <li><strong>Right to Interoperability:</strong> Published under Directive 2009/24/EC of the European Parliament and of the Council (right to study and reverse-engineer protocols for interoperability), Article 75 of the Polish Copyright Act, and CJEU Case C-406/10. All C++, Python, and HTML/JS code in this repository is original and licensed under the <a href="https://github.com/d-lebed/esphome-bdr-ble/blob/main/LICENSE">Apache License 2.0</a>.</li>
+          <li><strong>Right to Interoperability &amp; License:</strong> Created solely to establish local interoperability between independently developed home automation software (ESPHome / Home Assistant) and existing heating appliances owned by the user, in accordance with <strong>Articles 5, 6, and 8 of Directive 2009/24/EC of the European Parliament and of the Council</strong> (under which contractual prohibitions on analysis necessary for interoperability are null and void), <strong>Articles 75 and 76 of the Polish Act on Copyright and Related Rights</strong>, <strong>Article L122-6-1 of the French Intellectual Property Code</strong>, and <strong>CJEU Case C-406/10</strong>. All C++, Python, and HTML/JS code in this repository is original and licensed under the <a href="https://github.com/d-lebed/esphome-bdr-ble/blob/main/LICENSE">Apache License 2.0</a>.</li>
         </ul>
       </section>
     </main>

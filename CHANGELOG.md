@@ -12,6 +12,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Added a static `<nav class="footer-langs">` block of `<a href="..." hreflang="..." lang="...">` links to all 28 language versions in every pre-rendered `index.html` footer so search engines can crawl all 56 localized documentation and configurator pages directly without relying on JavaScript or sitemap fetching.
   - Updated `initBdrLangPicker()` to render `<a href="..." hreflang="...">` links (supporting normal open-in-new-tab modifier clicks) on static pre-rendered pages while keeping SPA fallback buttons for local `file://` usage.
 
+### Changed
+- **Safe Level 1 Defaults & Read-Only Enforcement for Elevated Levels (`components/bdr_ble/`):**
+  - Changed the default `auth_level` from `4` to `1` (`End User`) so out-of-the-box configurations connect with standard homeowner permissions.
+  - Restricted parameter writes (`number`, `select`, `text`, `datetime`, and `queue_write_datapoint()`) to **Level 1 (`End User`)** datapoints, preventing accidental modification of Level 2–4 commissioning/service settings while keeping elevated levels available for read-only diagnostics and energy monitoring.
+  - Added host C++20 unit tests in `tests/test_bdr_protocol.cpp` covering the Level 1 write guard.
+- **Documentation, Examples & 28-Language Site Polish (`README.md`, `example.yaml`, `docs/`, `scripts/build_pages.js`):**
+  - Updated `example.yaml` to a complete, standalone Level 1 (`End User`) configuration with native catalog parameter names, `api:` / `wifi:` sections for `time: homeassistant`, and ESPHome 2027.7-compliant entity names.
+  - Clarified documentation, safety guidance, and configurator tooltips across all 28 languages to highlight monitoring, energy efficiency, local interoperability, and the distinction between everyday Level 1 user controls and read-only Level 2–4 diagnostics.
+
+### Removed
+- **Duplicate Translated `README.<lang>.md` Files:**
+  - Removed `README.de.md`, `README.es.md`, `README.fr.md`, `README.it.md`, `README.nl.md`, `README.pl.md`, and `README.ru.md` in favor of the single English `README.md` and the full 28-language GitHub Pages documentation site; updated `scripts/build_pages.js` so all site GitHub links point directly to the repository root.
+
 ---
 
 ## [1.9.2] - 2026-12-03

@@ -2,6 +2,8 @@
 
 Technical specification of the Bluetooth Low Energy (BLE) and `RUB v2.01` (CANopen over BLE) communication protocol observed and verified via live BLE testing against a **De Dietrich Strateo R32 (`EHC-08_1234567890`)** heat pump using ESPHome (ESP32-C6).
 
+> **Interoperability & Safety Notice:** This protocol documentation is published solely to enable local interoperability between independently developed home automation software (ESPHome / Home Assistant) and heating appliances owned by the user, in accordance with **Articles 5, 6, and 8 of EU Directive 2009/24/EC**, **Articles 75–76 of the Polish Copyright Act**, and **Article L122-6-1 of the French Intellectual Property Code**. The BLE GATT Service 3 and `RUB v2.01` challenge-response handshake described below is mandatory on the appliance even for basic **Level 1 (End User)** read-only monitoring. Always use **`auth_level = 1`** for everyday monitoring and ordinary user settings; **never modify safety-critical installer, combustion, hydraulic, or factory parameters (`Levels 2–4`)** without professional qualifications and calibrated test equipment.
+
 ---
 
 ## 1. Boiler BLE Identity & Advertising
@@ -79,16 +81,16 @@ Reading or writing any characteristic without BLE Gap Bonding returns GATT error
 
 ## 4. Layer 1: TEA Authentication Algorithm (`0x15EFA43F`)
 
-Both the GATT Service 3 BLE Unlock and the CAN-BUS `RUB v2.01` Unlock use the same 32-round TEA (Tiny Encryption Algorithm) core:
+Both the GATT Service 3 BLE Unlock and the CAN-BUS `RUB v2.01` Unlock use the same 32-round TEA (Tiny Encryption Algorithm) core. This handshake is required by the appliance controller for **all** sessions, including basic **Level 1 (End User)** read-only telemetry:
 
 - **Constants**:
   - `DELTA = 0x9E3779B9`
   - `KEY_CONST = 0x15EFA43F`
-  - `authLevel = 4` (`0x04` for installer/service access)
+  - `authLevel` (`uint8`): `1` (`0x01` = End User, recommended for everyday monitoring and user settings; `2..4` = elevated diagnostic/service access levels enforced by the controller)
 - **Inputs**:
   - `id1` (`uint32`): `serverSerial` (4 bytes from boiler)
   - `id2` (`uint32`): `timeChallenge` (4 bytes from boiler)
-  - `authLevel` (`uint8`): `4`
+  - `authLevel` (`uint8`): `1..4` (use `1` for ordinary end-user interoperability)
 
 ### Reference Python Implementation of Both Variants
 
@@ -113,7 +115,7 @@ def bdr_tea_encrypt(auth_level: int, id1: int, id2: int) -> tuple[int, int]:
 
     return v0, v1
 
-def compute_ble_gatt_unlock_payload(challenge_8bytes: bytes, auth_level: int = 4) -> bytes:
+def compute_ble_gatt_unlock_payload(challenge_8bytes: bytes, auth_level: int = 1) -> bytes:
     """
     Variant A: Little-Endian 9-byte payload
     Written to Service 3 characteristic f1ca5aeb-02cd-44a8-972b-44b6e7250d0b.
@@ -122,10 +124,10 @@ def compute_ble_gatt_unlock_payload(challenge_8bytes: bytes, auth_level: int = 4
     v0, v1 = bdr_tea_encrypt(auth_level, id1, id2)
     return struct.pack("<BII", auth_level & 0xFF, v0, v1)
 
-def compute_rub_unlock_key(server_serial_4b: bytes, time_challenge_4b: bytes, auth_level: int = 4) -> bytes:
+def compute_rub_unlock_key(server_serial_4b: bytes, time_challenge_4b: bytes, auth_level: int = 1) -> bytes:
     """
     Variant B: Big-Endian 8-byte AuthorizationKey
-    Sent inside RUB unlock frame: 02 01 00 02 02 03 FF 04 <8-byte key>.
+    Sent inside RUB unlock frame: 02 01 00 02 02 03 FF <auth_level> <8-byte key>.
     """
     id1 = struct.unpack(">I", server_serial_4b)[0]
     id2 = struct.unpack(">I", time_challenge_4b)[0]
@@ -146,11 +148,10 @@ Verified on live **De Dietrich Strateo (`EHC-08_1234567890`)**:
    - `cff32957-5279-4075-bf3d-8e583d418c0d` (handle `23`, CCCD `24`) — **DirectChannel error / aux**
    - `5b5dcf8d-57f0-455e-b88e-e8e080031032` (handle `27`, CCCD `28`) — **Error management**
 2. Write empty payload `b""` (**0 bytes**) to `94e54dc4-f69a-4c0c-8a6f-cc8f3135c665` (handle `31`).
-   - **Important ESP-IDF quirk**: `esp_ble_gattc_write_char` rejects `value_len == 0` with `ESP_ERR_INVALID_ARG` (`258`). Call Bluedroid `BTA_GATTC_WriteCharValue(bta_conn_id, 31, 2, 0, &dummy, 0)` directly where `bta_conn_id = (conn_id << 8) | gattc_if`.
+   - **Important ESP-IDF quirk**: `esp_ble_gattc_write_char` rejects `value_len == 0` with `ESP_ERR_INVALID_ARG` (`258`). Use ESP-IDF's public `esp_ble_gattc_write_char_descr(gattc_if, conn_id, handle, 0, nullptr, ESP_GATT_WRITE_TYPE_RSP, ESP_GATT_AUTH_REQ_NONE)` which emits the standard 0-byte ATT Write Request (`0x12`).
 3. Receive 8-byte notification `[id1_LE(4B), id2_LE(4B)]` from `69092300-a182-4fea-803b-24ada406da8a` (handle `33`), where `id1` is the lower 4 bytes of the boiler's MAC (`50:12:34:56` -> `56 34 12 50` in LE) and `id2` is the random `timeChallenge`:
    - Example from live boiler: `NOTIFY handle=33 (8B): 56 34 12 50 17 90 8F 86`
-4. Compute 9-byte response `compute_ble_gatt_unlock_payload(challenge_8bytes, auth_level=4)` and write it to `f1ca5aeb-02cd-44a8-972b-44b6e7250d0b` (handle `36`):
-   - Example from live boiler: `TX handle=36 (9B): 04 01 4A 51 AF F3 ED 1D A9`
+4. Compute 9-byte response `compute_ble_gatt_unlock_payload(challenge_8bytes, auth_level)` (e.g. `auth_level=1` for End User) and write it to `f1ca5aeb-02cd-44a8-972b-44b6e7250d0b` (handle `36`).
 5. Receive 1-byte notification `[0x01]` from `e2c47825-6dff-4d79-b74a-5bdc4f4661cf` (handle `38`) (`0x01` = unlocked, `0x00` = NACK).
 
 ### Phase 2: BLE DirectChannel Framing & Segmentation (`f8fc98e4-5919-4a5c-852e-dfe04ad383c0`)
@@ -181,9 +182,9 @@ Once Service 3 is unlocked (when `rubProtocol == "02.01"`):
    - Receive 14-byte `payload` on `ab9af948`:
      `02 01 00 02 01 03 <serverSerial 4B> <timeChallenge 4B>`.
 2. **RUB Unlock Request**:
-   - Compute 8-byte `authKey = compute_rub_unlock_key(serverSerial, timeChallenge, auth_level=4)`.
+   - Compute 8-byte `authKey = compute_rub_unlock_key(serverSerial, timeChallenge, auth_level)` (e.g. `auth_level=1` for End User).
    - Send 16-byte `payload`:
-     `02 01 00 02 02 03 FF 04 <authKey 8B>`.
+     `02 01 00 02 02 03 FF <auth_level> <authKey 8B>`.
    - Receive 10-byte `payload`:
      `02 01 00 02 03 03 <b6> <granted_level_b7> <b8> <b9>` where `granted_level_b7` (`payload[7]`, `1..5`, or `0x00` if rejected) reports the authorization level granted by the controller (`bdr_ble` clamps its effective session level to `min(auth_level, granted_level_b7)`).
 3. **RUB Parameter Read**:
@@ -323,7 +324,7 @@ Modern CAN-IP / BLE controllers (`EHC-*`, `CU-GH*`, `CU-OH*`, `CU-HW*`, `SCB-*`)
   - **Level 3 — Installer Special / Service (`SubIndex 3, 8, 13`)**: Advanced heat pump / hydraulic parameters (`HP000`, `DP037`, `DP038`, `DP090`) and detailed service counters (`AC013`, `AC026`, `AC027`, `AC028`, `AC030`, `PC002`, `PC003`).
   - **Level 4 — Lab Testing / OEM (`SubIndex 4, 9, 14`)**: Low-level factory/OEM parameters and diagnostics.
   - **Level 5 — Controls Department Only (`SubIndex 5, 10, 15`)**: R&D reserved (returns empty/NACK on production units).
-  - **Hardware Enforcement**: The boiler controller enforces `auth_level` on both reads and writes. If the RUB session is authenticated at `auth_level: 2`, any read or write request for a datapoint in `SubIndex 3, 8, 13` (Level 3) or `SubIndex 4, 9, 14` (Level 4) is rejected by the boiler with `status = 0x02` (`SDO Abort`).
+  - **Hardware & Component Enforcement**: The boiler controller enforces `auth_level` on both reads and writes (default `auth_level: 1`). In addition, `bdr_ble` restricts parameter writes (`WriteConfirmedRequest 0x04`) to **Level 1 (End User)** datapoints, keeping Levels `2..4` read-only for diagnostics even when an elevated `auth_level` is configured for monitoring. If the RUB session is authenticated at `auth_level: 2`, any read or write request for a datapoint in `SubIndex 3, 8, 13` (Level 3) or `SubIndex 4, 9, 14` (Level 4) is rejected by the boiler with `status = 0x02` (`SDO Abort`).
 - **Binary Payload Structure**:
   - `byte[0..1]`: `uint16_t count` (Little-Endian — number of 15-byte descriptors in this `SubIndex`)
   - `byte[2..3]`: reserved / flags (`2 bytes`)

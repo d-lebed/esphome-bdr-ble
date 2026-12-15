@@ -860,6 +860,52 @@ void test_snapshot_timeout_and_retries() {
          REQUEST_TIMEOUT_MS);
 }
 
+void test_hub_config_and_write_policy() {
+  HubConfig cfg;
+  assert(cfg.get_default_node_id() == 0x01);
+  assert(cfg.get_auth_level() == 1);
+  assert(cfg.get_max_write_level() == 1);
+  assert(cfg.get_batch_size() == 0);
+  assert(!cfg.get_has_pin());
+  cfg.set_default_node_id(4);
+  cfg.set_batch_size(32);
+  cfg.set_pin(123456);
+  assert(cfg.get_default_node_id() == 4);
+  assert(cfg.get_batch_size() == 32);
+  assert(cfg.get_has_pin() && cfg.get_pin() == 123456);
+
+  // Default policy (auth_level=1, max_write_level=1)
+  assert(is_write_level_allowed(1, 1, 1));
+  assert(is_write_level_allowed(0, 1, 1));  // old firmware without 0x502B; boiler enforces L1
+  assert(!is_write_level_allowed(2, 1, 1));
+  assert(!is_write_level_allowed(3, 1, 1));
+  assert(!is_write_level_allowed(4, 1, 1));
+
+  // Elevated read-only monitoring (auth_level=3, max_write_level=1)
+  assert(is_write_level_allowed(1, 3, 1));   // L1 write still allowed
+  assert(!is_write_level_allowed(2, 3, 1));  // L2 write blocked
+  assert(!is_write_level_allowed(3, 3, 1));  // L3 write blocked
+  assert(!is_write_level_allowed(4, 3, 1));  // L4 write blocked
+  assert(!is_write_level_allowed(0, 3, 1));  // unknown/unverified level fail-closed
+
+  // Pure read-only mode (max_write_level=0)
+  cfg.set_max_write_level(0);
+  assert(cfg.get_max_write_level() == 0);
+  assert(!is_write_level_allowed(1, 1, 0));
+  assert(!is_write_level_allowed(0, 1, 0));
+
+  // Raised write policy (e.g. local C++ override auth_level=3, max_write_level=3)
+  cfg.set_auth_level(3);
+  cfg.set_max_write_level(3);
+  assert(cfg.get_auth_level() == 3);
+  assert(cfg.get_max_write_level() == 3);
+  assert(is_write_level_allowed(1, 3, 3));
+  assert(is_write_level_allowed(2, 3, 3));
+  assert(is_write_level_allowed(3, 3, 3));
+  assert(is_write_level_allowed(0, 3, 3));
+  assert(!is_write_level_allowed(4, 3, 3));
+}
+
 }  // namespace
 
 int main() {
@@ -880,6 +926,7 @@ int main() {
   test_boolean_enum_table();
   test_access_denied_reauth_guard();
   test_matching_get_list_response();
+  test_hub_config_and_write_policy();
   std::printf("All bdr_protocol & bdr_transport unit tests passed!\n");
   return 0;
 }

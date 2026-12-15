@@ -43,7 +43,7 @@ CONFIG_SCHEMA = (
         {
             cv.GenerateID(): cv.declare_id(BdrBleComponent),
             cv.Optional(CONF_NODE_ID, default=0x01): cv.int_range(min=0, max=255),
-            cv.Optional(CONF_AUTH_LEVEL, default=4): cv.int_range(min=0, max=4),
+            cv.Optional(CONF_AUTH_LEVEL, default=1): cv.int_range(min=0, max=4),
             cv.Optional(CONF_BATCH_SIZE, default="auto"): _validate_batch_size,
             cv.Optional(CONF_PIN): cv.int_range(min=0, max=999999),
             cv.Optional(CONF_LOG_SNAPSHOT): cv.boolean,

@@ -15,8 +15,8 @@ void BdrBleComponent::setup() {
     total_items += grp.items.size();
   }
   this->effective_batch_size_ =
-      (this->configured_batch_size_ > 0)
-          ? this->configured_batch_size_
+      (this->config_.get_batch_size() > 0)
+          ? this->config_.get_batch_size()
           : compute_auto_batch_size(total_items);
   this->effective_max_rx_bytes_ =
       compute_get_list_response_budget(this->effective_batch_size_);
@@ -28,14 +28,16 @@ void BdrBleComponent::setup() {
            "BDR Thermea BLE component initialized (%zu poll groups, %zu datapoints, batch_size=%u [%s])",
            this->registry_.groups().size(), total_items,
            static_cast<unsigned>(this->effective_batch_size_),
-           (this->configured_batch_size_ == 0) ? "auto" : "manual");
+           (this->config_.get_batch_size() == 0) ? "auto" : "manual");
 }
 
 void BdrBleComponent::dump_config() {
   ESP_LOGCONFIG(TAG, "BDR Thermea BLE Boiler Controller:");
-  ESP_LOGCONFIG(TAG, "  Default Node ID: 0x%02X", this->default_node_id_);
-  ESP_LOGCONFIG(TAG, "  Auth Level: %u", this->auth_level_);
-  if (this->configured_batch_size_ == 0) {
+  ESP_LOGCONFIG(TAG, "  Default Node ID: 0x%02X", this->config_.get_default_node_id());
+  ESP_LOGCONFIG(TAG, "  Auth Level: %u", this->config_.get_auth_level());
+  ESP_LOGCONFIG(TAG, "  Max Write Level: %u",
+                this->config_.get_max_write_level());
+  if (this->config_.get_batch_size() == 0) {
     ESP_LOGCONFIG(TAG, "  GetList Batch Size: %u (auto, max_rx=%zu B)",
                   static_cast<unsigned>(this->effective_batch_size_),
                   this->effective_max_rx_bytes_);
@@ -59,9 +61,9 @@ void BdrBleComponent::dump_config() {
     }
     ESP_LOGCONFIG(TAG, "  Configured CAN Nodes: [%s]", nbuf);
   }
-  if (this->has_pin_) {
+  if (this->config_.get_has_pin()) {
     ESP_LOGCONFIG(TAG, "  PIN: ****%02u (Passkey pairing mode)",
-                  static_cast<unsigned>(this->pin_ % 100));
+                  static_cast<unsigned>(this->config_.get_pin() % 100));
   } else {
     ESP_LOGCONFIG(TAG, "  PIN: none (GTW-IoT plain BLE mode)");
   }
@@ -126,7 +128,7 @@ void BdrBleComponent::add_unique_snapshot_node_(uint8_t node_id) {
 
 void BdrBleComponent::build_configured_snapshot_nodes_() {
   this->active_snapshot_nodes_.clear();
-  this->add_unique_snapshot_node_(this->default_node_id_);
+  this->add_unique_snapshot_node_(this->config_.get_default_node_id());
   for (const auto &grp : this->registry_.groups()) {
     for (const auto &dp : grp.items) {
       this->add_unique_snapshot_node_(dp.node_id);
@@ -240,12 +242,12 @@ void BdrBleComponent::finish_can_node_probe_() {
         npos += snprintf(nbuf + npos, sizeof(nbuf) - npos, "%s%u (type=%u)",
                          (i > 0) ? ", " : "", node.node_id, node.device_type);
       }
-      if (node.node_id != this->default_node_id_) {
+      if (node.node_id != this->config_.get_default_node_id()) {
         has_secondary = true;
       }
     }
     // Also include any explicitly configured entity nodes even if 0x2001:02 missed them
-    this->add_unique_snapshot_node_(this->default_node_id_);
+    this->add_unique_snapshot_node_(this->config_.get_default_node_id());
     for (const auto &grp : this->registry_.groups()) {
       for (const auto &dp : grp.items) {
         this->add_unique_snapshot_node_(dp.node_id);
@@ -439,6 +441,17 @@ bool BdrBleComponent::queue_write_datapoint(uint8_t node_id, uint16_t index,
     return false;
   }
   uint8_t resolved_node = this->resolve_node_id_(node_id);
+  uint8_t discovered_level =
+      this->registry_.get_discovered_level(resolved_node, index, sub_index);
+  uint8_t eff_auth = this->effective_auth_level_();
+  uint8_t max_write = this->config_.get_max_write_level();
+  if (!is_write_level_allowed(discovered_level, eff_auth, max_write)) {
+    ESP_LOGW(TAG,
+             "Write blocked for 0x%04X:%02X (discovered_level=%u, auth_level=%u, "
+             "max_write_level=%u)",
+             index, sub_index, discovered_level, eff_auth, max_write);
+    return false;
+  }
   for (auto &w : this->write_queue_) {
     if (w.node_id == resolved_node && w.index == index &&
         w.sub_index == sub_index) {
@@ -923,7 +936,7 @@ void BdrBleComponent::gattc_event_handler(esp_gattc_cb_event_t event,
         this->disconnected_since_ms_ = 0;
         this->auth_cmpl_handled_ = false;
         this->gatt_search_completed_ = false;
-        this->ble_sec_ready_ = !this->has_pin_;
+        this->ble_sec_ready_ = !this->config_.get_has_pin();
         this->h_direct_tx_ = HANDLE_DIRECT_TX;
         this->h_direct_rx_ = HANDLE_DIRECT_RX;
         this->h_direct_rx_cccd_ = HANDLE_DIRECT_RX_CCCD;
@@ -931,12 +944,12 @@ void BdrBleComponent::gattc_event_handler(esp_gattc_cb_event_t event,
         this->h_svc2_ch1_cccd_ = HANDLE_SVC2_CH1_CCCD;
         this->h_svc2_ch2_ = HANDLE_SVC2_CH2;
         this->h_svc2_ch2_cccd_ = HANDLE_SVC2_CH2_CCCD;
-        this->h_svc3_trig_ = this->has_pin_ ? HANDLE_SVC3_TRIG : 0;
-        this->h_svc3_chal_ = this->has_pin_ ? HANDLE_SVC3_CHAL : 0;
-        this->h_svc3_chal_cccd_ = this->has_pin_ ? HANDLE_SVC3_CHAL_CCCD : 0;
-        this->h_svc3_resp_ = this->has_pin_ ? HANDLE_SVC3_RESP : 0;
-        this->h_svc3_ack_ = this->has_pin_ ? HANDLE_SVC3_ACK : 0;
-        this->h_svc3_ack_cccd_ = this->has_pin_ ? HANDLE_SVC3_ACK_CCCD : 0;
+        this->h_svc3_trig_ = this->config_.get_has_pin() ? HANDLE_SVC3_TRIG : 0;
+        this->h_svc3_chal_ = this->config_.get_has_pin() ? HANDLE_SVC3_CHAL : 0;
+        this->h_svc3_chal_cccd_ = this->config_.get_has_pin() ? HANDLE_SVC3_CHAL_CCCD : 0;
+        this->h_svc3_resp_ = this->config_.get_has_pin() ? HANDLE_SVC3_RESP : 0;
+        this->h_svc3_ack_ = this->config_.get_has_pin() ? HANDLE_SVC3_ACK : 0;
+        this->h_svc3_ack_cccd_ = this->config_.get_has_pin() ? HANDLE_SVC3_ACK_CCCD : 0;
         this->get_list_stage_ = 0;
         this->snapshot_node_cursor_ = 0;
         this->snapshot_phase_ = SNAP_READ_STRUCT_VER;
@@ -957,7 +970,7 @@ void BdrBleComponent::gattc_event_handler(esp_gattc_cb_event_t event,
         const uint32_t open_now = millis();
         this->last_action_ms_ = open_now;
         this->last_rx_ms_ = open_now;
-        if (this->has_pin_) {
+        if (this->config_.get_has_pin()) {
           this->publish_status_("Connected (pairing...)");
           if (this->parent() != nullptr) {
             this->parent()->pair();
@@ -1064,13 +1077,13 @@ void BdrBleComponent::gattc_event_handler(esp_gattc_cb_event_t event,
 void BdrBleComponent::gap_event_handler(esp_gap_ble_cb_event_t event,
                                         esp_ble_gap_cb_param_t *param) {
   if (event == ESP_GAP_BLE_PASSKEY_REQ_EVT) {
-    if (this->has_pin_ && this->parent() != nullptr &&
+    if (this->config_.get_has_pin() && this->parent() != nullptr &&
         std::memcmp(param->ble_security.ble_req.bd_addr,
                     this->parent()->get_remote_bda(), 6) == 0) {
       ESP_LOGI(TAG, "Replying to BLE passkey request with configured PIN");
       this->publish_status_("Passkey requested (replying)");
       esp_ble_passkey_reply(param->ble_security.ble_req.bd_addr, true,
-                            this->pin_);
+                            this->config_.get_pin());
     }
     return;
   }
@@ -1118,11 +1131,12 @@ void BdrBleComponent::handle_notify_(uint16_t handle, const uint8_t *data,
                    (static_cast<uint32_t>(data[5]) << 8) |
                    (static_cast<uint32_t>(data[6]) << 16) |
                    (static_cast<uint32_t>(data[7]) << 24);
+    const uint8_t req_auth_level = this->config_.get_auth_level();
     uint32_t v0 = 0, v1 = 0;
-    tea_encrypt(this->auth_level_, id1, id2, v0, v1);
+    tea_encrypt(req_auth_level, id1, id2, v0, v1);
 
     uint8_t resp[9] = {
-        this->auth_level_,
+        req_auth_level,
         static_cast<uint8_t>(v0 & 0xFF),
         static_cast<uint8_t>((v0 >> 8) & 0xFF),
         static_cast<uint8_t>((v0 >> 16) & 0xFF),
@@ -1252,8 +1266,9 @@ void BdrBleComponent::handle_direct_payload_(const uint8_t *payload,
                          (static_cast<uint32_t>(payload[11]) << 16) |
                          (static_cast<uint32_t>(payload[12]) << 8) |
                          payload[13];
+    const uint8_t req_auth_level = this->config_.get_auth_level();
     uint32_t v0 = 0, v1 = 0;
-    tea_encrypt(this->auth_level_, srv_serial, time_chal, v0, v1);
+    tea_encrypt(req_auth_level, srv_serial, time_chal, v0, v1);
 
     uint8_t auth_req[16] = {
         0x02,
@@ -1263,7 +1278,7 @@ void BdrBleComponent::handle_direct_payload_(const uint8_t *payload,
         RUB_FUNC_AUTH_REQ,
         0x03,
         0xFF,
-        this->auth_level_,
+        req_auth_level,
         static_cast<uint8_t>((v0 >> 24) & 0xFF),
         static_cast<uint8_t>((v0 >> 16) & 0xFF),
         static_cast<uint8_t>((v0 >> 8) & 0xFF),
@@ -1294,11 +1309,12 @@ void BdrBleComponent::handle_direct_payload_(const uint8_t *payload,
     this->log_rx_hex_("RUB_ACK", payload, static_cast<uint16_t>(len), true);
     uint8_t granted = payload[7];
     if (granted > 0) {
+      const uint8_t req_auth_level = this->config_.get_auth_level();
       this->granted_auth_level_ = granted;
-      if (granted < this->auth_level_) {
+      if (granted < req_auth_level) {
         ESP_LOGW(TAG,
                  "RUB v2.01 granted lower auth level %u (requested %u)",
-                 granted, this->auth_level_);
+                 granted, req_auth_level);
       }
       this->reset_active_transaction_();
       this->pending_rub_auth_tx_ = false;
@@ -1404,7 +1420,7 @@ void BdrBleComponent::handle_direct_payload_(const uint8_t *payload,
         node_id == this->active_snapshot_nodes_[this->snapshot_node_cursor_]) {
       if (index == INDEX_AP_MENU_SUPPORTED_STRUCT && sub_index == 0 &&
           this->snapshot_phase_ == SNAP_READ_STRUCT_VER) {
-        if (node_id != this->default_node_id_ &&
+        if (node_id != this->config_.get_default_node_id() &&
             abort_code == SDO_ABORT_TIMEOUT) {
           ESP_LOGW(TAG,
                    "Snapshot node %u unavailable on 0x502C:00 (timeout); skipping node",
@@ -1434,7 +1450,7 @@ void BdrBleComponent::handle_direct_payload_(const uint8_t *payload,
         ESP_LOGD(TAG, "Snapshot N%u 0x502B:%02X -> empty/NACK (abort=0x%08X)",
                  node_id, sub_index, static_cast<unsigned>(abort_code));
         bool skip_node =
-            (sub_index == 1 && node_id != this->default_node_id_ &&
+            (sub_index == 1 && node_id != this->config_.get_default_node_id() &&
              (abort_code == SDO_ABORT_TIMEOUT ||
               abort_code == SDO_ABORT_OBJECT_NOT_EXIST));
         if (skip_node) {
@@ -1615,9 +1631,9 @@ void BdrBleComponent::handle_single_read_ack_(uint8_t node_id, uint16_t index,
         this->can_probe_reported_count_ = raw_count;
         this->can_probe_queue_.clear();
         this->detected_can_nodes_.clear();
-        this->can_probe_queue_.push_back(this->default_node_id_);
+        this->can_probe_queue_.push_back(this->config_.get_default_node_id());
         for (uint8_t n = 3; n <= max_node; n++) {
-          if (n != this->default_node_id_) {
+          if (n != this->config_.get_default_node_id()) {
             this->can_probe_queue_.push_back(n);
           }
         }
@@ -1711,7 +1727,8 @@ void BdrBleComponent::handle_access_denied_(uint8_t node_id, uint16_t index,
   auto *dp = this->registry_.find_datapoint(node_id, index, sub_index);
   if (dp != nullptr && this->state_ == STATE_READY &&
       should_reauth_on_access_denied(
-          dp->ever_succeeded, dp->discovered_level, this->auth_level_,
+          dp->ever_succeeded, dp->discovered_level,
+          this->config_.get_auth_level(),
           this->granted_auth_level_, dp->access_reauth_tried,
           this->access_denied_reauths_)) {
     dp->access_reauth_tried = true;
@@ -1913,7 +1930,7 @@ void BdrBleComponent::loop() {
 
   if (this->state_ == STATE_CONNECTED_WAIT_SEC) {
     if (now - this->last_action_ms_ >= PAIRING_TIMEOUT_MS) {
-      if (this->has_pin_ && !this->ble_sec_ready_) {
+      if (this->config_.get_has_pin() && !this->ble_sec_ready_) {
         ESP_LOGW(TAG, "BLE pairing/encryption timed out after %ums",
                  static_cast<unsigned>(PAIRING_TIMEOUT_MS));
         this->handle_pairing_failure_(this->parent()->get_remote_bda(), 0x63);
@@ -2011,7 +2028,7 @@ void BdrBleComponent::loop() {
         this->advance_can_node_probe_();
       } else if (timed_out.index == INDEX_AP_MENU_SUPPORTED_STRUCT &&
                  this->snapshot_phase_ == SNAP_READ_STRUCT_VER) {
-        if (timed_out.node_id != this->default_node_id_) {
+        if (timed_out.node_id != this->config_.get_default_node_id()) {
           ESP_LOGW(TAG,
                    "Snapshot node %u timed out on 0x502C:00; skipping node",
                    timed_out.node_id);
@@ -2030,7 +2047,7 @@ void BdrBleComponent::loop() {
         this->begin_snapshot_descriptors_();
       } else {
         if ((timed_out.sub_index > 1 ||
-             timed_out.node_id == this->default_node_id_) &&
+             timed_out.node_id == this->config_.get_default_node_id()) &&
             this->snapshot_sub_retries_ < SNAPSHOT_MAX_RETRIES) {
           this->snapshot_sub_retries_++;
           ESP_LOGW(TAG, "Snapshot N%u 0x502B:%02X timed out; retrying (%u/%u)",
@@ -2040,7 +2057,7 @@ void BdrBleComponent::loop() {
         } else {
           bool skip_node =
               (timed_out.sub_index == 1 &&
-               timed_out.node_id != this->default_node_id_);
+               timed_out.node_id != this->config_.get_default_node_id());
           if (skip_node) {
             ESP_LOGW(TAG,
                      "Snapshot node %u timed out on 0x502B:01; skipping remaining sub-indices",
@@ -2058,10 +2075,10 @@ void BdrBleComponent::loop() {
         (now - this->last_action_ms_ >= MIN_TX_INTERVAL_MS)) {
       if (this->discovery_mode_ && !this->can_node_probe_done_) {
         if (!this->can_node_count_probed_) {
-          if (this->send_read_param_(this->default_node_id_,
+          if (this->send_read_param_(this->config_.get_default_node_id(),
                                      INDEX_CAN_VENDOR_ID, 0x00)) {
             this->active_req_.kind = RequestKind::SNAPSHOT;
-            this->active_req_.node_id = this->default_node_id_;
+            this->active_req_.node_id = this->config_.get_default_node_id();
             this->active_req_.index = INDEX_CAN_VENDOR_ID;
             this->active_req_.sub_index = 0x00;
             this->active_req_.started_ms = now;
@@ -2122,7 +2139,7 @@ void BdrBleComponent::loop() {
         this->boot_snapshot_done_ = true;
         this->discovery_mode_ = false;
         if (was_discovery) {
-          this->registry_.begin_snapshot_logging(this->default_node_id_);
+          this->registry_.begin_snapshot_logging(this->config_.get_default_node_id());
         }
         this->publish_status_("Ready");
         this->state_ = STATE_READY;

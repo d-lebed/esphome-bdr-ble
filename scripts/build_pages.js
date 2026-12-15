@@ -156,7 +156,7 @@ function buildFooterLangNav(languages, currentLang, basePrefix) {
   return `<nav class="footer-langs" aria-label="Languages">\n      ${links.join("\n      ")}\n    </nav>`;
 }
 
-function buildIndexHtml(template, lang, languages, indexDict, hasLocalizedReadme) {
+function buildIndexHtml(template, lang, languages, indexDict) {
   const langs = languages.map((l) => l.code);
   const isEn = lang === "en";
   const basePrefix = isEn ? "./" : "../";
@@ -218,14 +218,6 @@ function buildIndexHtml(template, lang, languages, indexDict, hasLocalizedReadme
     `"url": "${canonicalUrl}"`
   );
 
-  // Point GitHub repository links to the localized README.<lang>.md when available
-  if (!isEn && hasLocalizedReadme) {
-    html = html.replace(
-      /href="https:\/\/github\.com\/d-lebed\/esphome-bdr-ble"/g,
-      `href="https://github.com/d-lebed/esphome-bdr-ble/blob/main/README.${lang}.md"`
-    );
-  }
-
   // Inject crawlable static HTML links to all 28 language versions in footer
   html = html.replace(
     "<!-- STATIC_LANG_LINKS -->",
@@ -243,7 +235,7 @@ function buildIndexHtml(template, lang, languages, indexDict, hasLocalizedReadme
   return html;
 }
 
-function buildConfiguratorHtml(template, lang, langs, uiDict, indexDict, hasLocalizedReadme) {
+function buildConfiguratorHtml(template, lang, langs, uiDict, indexDict) {
   const isEn = lang === "en";
   const basePrefix = isEn ? "./" : "../";
   const canonicalUrl = isEn
@@ -322,14 +314,6 @@ function buildConfiguratorHtml(template, lang, langs, uiDict, indexDict, hasLoca
     /<link\s+rel="canonical"\s+href="[^"]*"\s*\/>/i,
     `<link rel="canonical" href="${canonicalUrl}" />\n${hreflangBlock}`
   );
-
-  // Point GitHub link to the localized README.<lang>.md when available
-  if (!isEn && hasLocalizedReadme) {
-    html = html.replace(
-      /href="https:\/\/github\.com\/d-lebed\/esphome-bdr-ble"/g,
-      `href="https://github.com/d-lebed/esphome-bdr-ble/blob/main/README.${lang}.md"`
-    );
-  }
 
   // Rewrite shared script paths and preload the language's catalog dictionary
   if (!isEn) {
@@ -434,12 +418,10 @@ function main() {
   for (const lang of langs) {
     const dir = lang === "en" ? OUT_DIR : path.join(OUT_DIR, lang);
     fs.mkdirSync(dir, { recursive: true });
-    const hasLocalizedReadme = lang !== "en" && fs.existsSync(path.join(ROOT_DIR, `README.${lang}.md`));
-
-    const builtIndex = buildIndexHtml(indexTemplate, lang, languages, indexI18n[lang], hasLocalizedReadme);
+    const builtIndex = buildIndexHtml(indexTemplate, lang, languages, indexI18n[lang]);
     fs.writeFileSync(path.join(dir, "index.html"), builtIndex, "utf8");
 
-    const builtConfig = buildConfiguratorHtml(configTemplate, lang, langs, uiI18n[lang], indexI18n[lang], hasLocalizedReadme);
+    const builtConfig = buildConfiguratorHtml(configTemplate, lang, langs, uiI18n[lang], indexI18n[lang]);
     fs.writeFileSync(path.join(dir, "configurator.html"), builtConfig, "utf8");
   }
 

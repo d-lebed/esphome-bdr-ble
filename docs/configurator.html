@@ -1059,7 +1059,7 @@
             </div>
           </div>
           <div class="selection-actions-block">
-            <button type="button" id="ui-btn-sel-vis" onclick="requestSelectVisible()" title="Add up to 100 currently visible rows to your selection">Select Visible</button>
+            <button type="button" id="ui-btn-sel-vis" onclick="requestSelectVisible()" title="Add all currently visible rows to your selection">Select Visible</button>
             <button type="button" id="ui-btn-clear" onclick="requestClearSelection()" title="Uncheck all selected datapoints">Clear Selection</button>
             <button type="button" id="ui-btn-reset" onclick="requestResetDefaults()" title="Reset filters and restore default starter sensors">Reset Defaults</button>
           </div>
@@ -1162,6 +1162,10 @@
           <label class="checkbox-label">
             <input type="checkbox" id="opt-include-comments" checked onchange="onYamlOptionChange()" />
             <span id="ui-opt-comments">Include descriptive comments</span>
+          </label>
+          <label class="checkbox-label" title="Requires ESPHome 2025.7+: emit esphome.devices and device_id per subsystem, zone, or CAN node">
+            <input type="checkbox" id="opt-subdevices" onchange="onYamlOptionChange()" />
+            <span id="ui-opt-subdevices">Group into HA Sub-Devices (ESPHome 2025.7+)</span>
           </label>
         </div>
         <div class="auth-summary-bar">
@@ -1383,15 +1387,42 @@
       const fgs = dp.fgs || [];
 
       let subsys = "AP";
-      if (c0 === "H" || nameLower.startsWith("varhp") || nameLower.startsWith("parhp")) subsys = "HP";
-      else if (c0 === "D" || c0 === "B" || nameLower.includes("dhw")) subsys = "DHW";
-      else if (c0 === "C" || c0 === "Z" || nameLower.includes("zone") || nameLower.startsWith("varch") || nameLower.startsWith("parch")) subsys = "ZONE";
-      else if (c0 === "G" || nameLower.startsWith("varhe") || nameLower.startsWith("parhe") || nameLower.includes("gvc")) subsys = "GAS";
-      else if (c0 === "I" || c0 === "M" || nameLower.includes("inv")) subsys = "INV";
-      else if (c0 === "E" || nameLower.includes("cascade") || nameLower.includes("io")) subsys = "EXT";
-      else if (c0 === "S" || c0 === "O" || c0 === "P" || nameLower.includes("sol") || nameLower.includes("pool") || nameLower.includes("buf")) subsys = "SOL";
-      else if (c0 === "F" || nameLower.includes("vent")) subsys = "VENT";
-      else if (c0 === "N" || dp.index < 0x2000 || nameLower.startsWith("can")) subsys = "NET";
+      if (c0) {
+        // Explicit BDR menu-code prefix always takes priority over name heuristics
+        if (c0 === "A" || c0 === "P") subsys = "AP";
+        else if (c0 === "H") subsys = "HP";
+        else if (c0 === "D") subsys = "DHW";
+        else if (c0 === "B") subsys = nameLower.includes("dhw") ? "DHW" : "SOL";
+        else if (c0 === "C" || c0 === "Z") subsys = "ZONE";
+        else if (c0 === "G" || c0 === "O") subsys = "GAS";
+        else if (c0 === "I" || c0 === "M") subsys = "INV";
+        else if (c0 === "E") subsys = "EXT";
+        else if (c0 === "S") subsys = "SOL";
+        else if (c0 === "F") subsys = "VENT";
+        else if (c0 === "N" || c0 === "X") subsys = "NET";
+      } else {
+        // Uncoded OBD datapoints: strict prefix matching (no loose 2-3 char .includes())
+        if (dp.index < 0x2000 || nameLower.startsWith("can") || nameLower.startsWith("varcan")) subsys = "NET";
+        else if (nameLower.startsWith("varhp") || nameLower.startsWith("parhp")) subsys = "HP";
+        else if (nameLower.startsWith("vardhw") || nameLower.startsWith("pardhw")) subsys = "DHW";
+        else if (nameLower.startsWith("varzone") || nameLower.startsWith("parzone")) subsys = "ZONE";
+        else if (nameLower.startsWith("varhe") || nameLower.startsWith("parhe") || nameLower.startsWith("vargvc") || nameLower.startsWith("pargvc")) subsys = "GAS";
+        else if (nameLower.startsWith("varinv") || nameLower.startsWith("parinv") || nameLower.startsWith("varchp") || nameLower.startsWith("parchp")) subsys = "INV";
+        else if (
+          nameLower.startsWith("varcascade") || nameLower.startsWith("parcascade") ||
+          nameLower.startsWith("vario") || nameLower.startsWith("pario") ||
+          nameLower.startsWith("varscb") || nameLower.startsWith("parscb") ||
+          nameLower.startsWith("varsms") || nameLower.startsWith("parsms") ||
+          nameLower.startsWith("varem") || nameLower.startsWith("parem") ||
+          nameLower.startsWith("varenmtr") || nameLower.startsWith("varbat")
+        ) subsys = "EXT";
+        else if (
+          nameLower.startsWith("varsolar") || nameLower.startsWith("parsolar") ||
+          nameLower.startsWith("varbuffer") || nameLower.startsWith("parbuffer") ||
+          nameLower.startsWith("varpool") || nameLower.startsWith("parpool")
+        ) subsys = "SOL";
+        else if (nameLower.startsWith("varfc") || nameLower.startsWith("parfc") || nameLower.includes("ventilation")) subsys = "VENT";
+      }
 
       let phys = "OTHER";
       const u = dp.unit || "";
@@ -1470,6 +1501,7 @@
     let currentRenderLimit = INITIAL_RENDER_LIMIT;
     let activeSnapshotKeys = null;
     let activeSnapshotNodes = [];
+    let activeSnapshotNodeTypes = new Map();
     let currentViewMode = "ALL";
     let suppressSave = false;
 
@@ -1500,6 +1532,7 @@
           optEnglishNames: document.getElementById("opt-english-names").checked,
           optPrefix: document.getElementById("opt-prefix-code").checked,
           optComments: document.getElementById("opt-include-comments").checked,
+          optSubdevices: document.getElementById("opt-subdevices").checked,
           optAuthLevel: document.getElementById("opt-auth-level").value
         };
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
@@ -1533,6 +1566,7 @@
         if (typeof state.optEnglishNames === "boolean") document.getElementById("opt-english-names").checked = state.optEnglishNames;
         if (typeof state.optPrefix === "boolean") document.getElementById("opt-prefix-code").checked = state.optPrefix;
         if (typeof state.optComments === "boolean") document.getElementById("opt-include-comments").checked = state.optComments;
+        if (typeof state.optSubdevices === "boolean") document.getElementById("opt-subdevices").checked = state.optSubdevices;
         if (state.optAuthLevel) document.getElementById("opt-auth-level").value = state.optAuthLevel;
 
         parseSnapshotText(document.getElementById("snapshot-input").value);
@@ -1840,12 +1874,20 @@
         }
       }
 
+      activeSnapshotNodeTypes = new Map();
       if (!raw) {
         activeSnapshotKeys = null;
         activeSnapshotNodes = [];
         lastSnapshotSummary = { state: "empty", nodes: [], nodeCounts: new Map(), total: 0, matched: 0, hidden: 0 };
         updateSnapshotStatusUi("ALL");
         return;
+      }
+
+      // Extract optional CAN node hardware types from "CAN bus nodes present ... [1 (type=528), 4 (type=6410), ...]"
+      const nodeTypeRe = /\b(\d+)\s*\(type=(\d+)\)/gi;
+      let ntm;
+      while ((ntm = nodeTypeRe.exec(raw)) !== null) {
+        activeSnapshotNodeTypes.set(Number(ntm[1]), Number(ntm[2]));
       }
 
       // Strip "from 0x502B:01..15" header text so 0x502B:01 is not mistaken for a datapoint
@@ -2313,6 +2355,7 @@
       document.getElementById("opt-english-names").checked = false;
       document.getElementById("opt-prefix-code").checked = false;
       document.getElementById("opt-include-comments").checked = true;
+      document.getElementById("opt-subdevices").checked = false;
       document.getElementById("opt-auth-level").value = "AUTO";
       setViewMode("ALL", true);
       applyStarterDefaults();
@@ -2511,7 +2554,90 @@
       tbody.innerHTML = rowsHtml.join("");
     }
 
-    function formatSensorName(dp, prefixCode, useEnglishNames) {
+    function decodeCanDeviceType(typeNum) {
+      if (!typeNum || typeof typeNum !== "number") return null;
+      const hi = (typeNum >> 8) & 0xFF;
+      const lo = typeNum & 0xFF;
+      const pad2 = n => String(n).padStart(2, "0");
+      if (hi === 0x00 && lo >= 1 && lo <= 35) return "CU-" + pad2(lo);
+      if (hi === 0x01 && lo >= 1 && lo <= 35) return "CU-OH" + pad2(lo);
+      if (hi === 0x02 && lo >= 2 && lo <= 35) return "EHC-" + pad2(lo);
+      if (hi === 0x04 && lo >= 1 && lo <= 35) return "CU-EH" + pad2(lo);
+      if (hi === 0x05 && lo >= 1 && lo <= 35) return "CU-HW" + pad2(lo);
+      if (hi === 0x19 && lo >= 1 && lo <= 35) return "SCB-" + pad2(lo);
+      if (hi === 0x1B && lo >= 1 && lo <= 35) return "EEC-" + pad2(lo);
+      if (hi === 0x1E && lo >= 1 && lo <= 99) return "GTW-" + pad2(lo);
+      return "type " + typeNum;
+    }
+
+    const SUBDEVICE_META = {
+      AP:   { id: "bdr_main_controller", name: "Main Controller",     order: 5 },
+      HP:   { id: "bdr_heat_pump",       name: "Heat Pump",           order: 10 },
+      GAS:  { id: "bdr_gas_burner",      name: "Gas Burner",          order: 20 },
+      DHW:  { id: "bdr_dhw",             name: "Domestic Hot Water",  order: 30 },
+      ZONE: { id: "bdr_zone",            name: "Heating Circuits",    order: 40 },
+      SOL:  { id: "bdr_solar_buffer",    name: "Solar & Buffer",      order: 60 },
+      INV:  { id: "bdr_inverter",        name: "Inverter",            order: 70 },
+      EXT:  { id: "bdr_extension",       name: "Extension & Cascade", order: 80 },
+      VENT: { id: "bdr_ventilation",     name: "Ventilation",         order: 95 },
+      NET:  { id: "bdr_network",         name: "Network & CAN Bus",   order: 100 }
+    };
+
+    const NON_ZONE_SUBINDEX_INDICES = new Set([
+      0x340C, // parZoneRoomUserActivitySetpoint (activity slots)
+      0x340D, // parZoneFriendlyNameUserActivity (activity names)
+      0x3411, // parZoneFriendlyNameCoolingSetpoint (cooling activity names)
+      0x3412, // parZoneRoomCoolingSetpoint (cooling activity slots)
+      0x540E, // varZoneWinningHeatDemand
+      0x5420, // varZoneWinningHeatDemandTypeRequested
+      0x5423, // varZoneHeatDemandCommandBitfield
+      0x5424, // varZoneManagerSystemFlowTemperature
+      0x5429, // varZoneManagerSystemPower
+      0x542B, // varZoneSystemPower
+      0x542D, // varZoneSystemReturnTemp
+      0x5432  // varZoneDiscoveryTable
+    ]);
+
+    function isPerZoneIndexedDp(dp) {
+      if (!dp || dp.subsys !== "ZONE" || (dp.nodeId && dp.nodeId !== 1)) return false;
+      if (!dp.sub || dp.sub < 1 || dp.sub > 10) return false;
+      if (dp.arr !== 10 && dp.arr !== 9) return false;
+      if (NON_ZONE_SUBINDEX_INDICES.has(dp.index)) return false;
+      if (/UserActivity|CoolingSetpoint|ZoneManager|Discovery|WinningHeatDemand/i.test(dp.name || "")) {
+        return false;
+      }
+      return /^(?:var|par)Zone/i.test(dp.name || "");
+    }
+
+    function getSubDeviceForDp(dp, splitByZone) {
+      if (!dp) return null;
+      if (dp.nodeId && dp.nodeId !== 1) {
+        const typeNum = activeSnapshotNodeTypes.get(dp.nodeId);
+        const typeLabel = decodeCanDeviceType(typeNum);
+        return {
+          id: "bdr_node_" + dp.nodeId,
+          name: typeLabel ? ("CAN Node " + dp.nodeId + " (" + typeLabel + ")") : ("CAN Node " + dp.nodeId),
+          order: 200 + dp.nodeId
+        };
+      }
+      if (dp.subsys === "ZONE" && splitByZone && isPerZoneIndexedDp(dp)) {
+        return {
+          id: "bdr_zone_" + dp.sub,
+          name: "Heating Zone " + dp.sub,
+          order: 40 + Math.min(dp.sub, 19)
+        };
+      }
+      if (dp.subsys === "VENT") {
+        const code = dp.code || "";
+        const nl = (dp.name || "").toLowerCase();
+        if (code.startsWith("F") || nl.startsWith("varfc") || nl.startsWith("parfc")) {
+          return { id: "bdr_fuel_cell", name: "Fuel Cell", order: 90 };
+        }
+      }
+      return SUBDEVICE_META[dp.subsys] || null;
+    }
+
+    function formatSensorName(dp, prefixCode, useEnglishNames, useSubdevices) {
       let rawTitle;
       if (useEnglishNames) {
         rawTitle = dp.baseTitle || dp.cleanLabel || dp.cleanDesc || dp.name;
@@ -2520,7 +2646,7 @@
         rawTitle = loc.title || dp.baseTitle || dp.cleanLabel || dp.cleanDesc || dp.name;
       }
       const title = String(rawTitle || "").replace(/\//g, "\u2044");
-      const nodeSuffix = (dp.nodeId && dp.nodeId !== 1) ? (" (Node " + dp.nodeId + ")") : "";
+      const nodeSuffix = (!useSubdevices && dp.nodeId && dp.nodeId !== 1) ? (" (Node " + dp.nodeId + ")") : "";
       if (prefixCode && dp.code) {
         return dp.code + " " + title + nodeSuffix;
       }
@@ -2546,6 +2672,7 @@
       const useEnglishNames = document.getElementById("opt-english-names").checked;
       const prefixCode = document.getElementById("opt-prefix-code").checked;
       const includeComments = document.getElementById("opt-include-comments").checked;
+      const useSubdevices = document.getElementById("opt-subdevices").checked;
       const authOpt = document.getElementById("opt-auth-level").value;
       const t = UI_STRINGS[currentLang] || UI_STRINGS.en;
 
@@ -2605,9 +2732,26 @@
       const numberGroups = new Map();
       const selectGroups = new Map();
 
+      let splitByZone = false;
+      if (useSubdevices) {
+        for (const item of selected.values()) {
+          if (item && item.dp && !item.dp.isUnsupportedType && isPerZoneIndexedDp(item.dp) && item.dp.sub >= 2) {
+            splitByZone = true;
+            break;
+          }
+        }
+      }
+
+      const usedSubDevicesMap = new Map();
       for (const item of selected.values()) {
         if (!item || !item.dp || item.dp.isUnsupportedType || !isPlatformValidForDp(item.dp, item.platform)) {
           continue;
+        }
+        if (useSubdevices) {
+          const sd = getSubDeviceForDp(item.dp, splitByZone);
+          if (sd && !usedSubDevicesMap.has(sd.id)) {
+            usedSubDevicesMap.set(sd.id, sd);
+          }
         }
         let targetMap = numericGroups;
         if (item.platform === "binary_sensor") targetMap = binaryGroups;
@@ -2621,6 +2765,17 @@
       }
 
       const lines = [];
+      if (useSubdevices && usedSubDevicesMap.size > 0) {
+        const sortedSubDevices = [...usedSubDevicesMap.values()].sort((a, b) => a.order - b.order);
+        lines.push("# Requires ESPHome 2025.7+ — merge 'devices:' into your existing 'esphome:' block");
+        lines.push("esphome:");
+        lines.push("  devices:");
+        for (const sd of sortedSubDevices) {
+          lines.push("    - id: " + sd.id);
+          lines.push('      name: "' + sd.name.split('"').join('\\"') + '"');
+        }
+        lines.push("");
+      }
       if (fullConfig) {
         lines.push("external_components:");
         lines.push("  - source: github://d-lebed/esphome-bdr-ble@v2.0.0");
@@ -2664,7 +2819,8 @@
         const counts = new Map();
         for (const items of groupMap.values()) {
           for (const entry of items) {
-            const norm = formatSensorName(entry.dp, prefixCode, useEnglishNames).toLowerCase();
+            const devId = useSubdevices ? ((getSubDeviceForDp(entry.dp, splitByZone) || {}).id || "") : "";
+            const norm = devId + "\0" + formatSensorName(entry.dp, prefixCode, useEnglishNames, useSubdevices).toLowerCase();
             counts.set(norm, (counts.get(norm) || 0) + 1);
           }
         }
@@ -2674,6 +2830,7 @@
       function appendItemLines(dp, dupNameCounts) {
         const paramKey = dp.code || dp.name;
         const loc = getLocalizedDp(dp);
+        const subDev = useSubdevices ? getSubDeviceForDp(dp, splitByZone) : null;
         if (includeComments) {
           const unitNote = dp.unit ? (", " + dp.unit) : "";
           const lvlNote = dp.lvl ? (", L" + dp.lvl) : "";
@@ -2688,9 +2845,13 @@
         if (dp.nodeId && dp.nodeId !== 1) {
           lines.push("        node_id: " + dp.nodeId);
         }
+        if (subDev) {
+          lines.push("        device_id: " + subDev.id);
+        }
         if (includeNames) {
-          let rawName = formatSensorName(dp, prefixCode, useEnglishNames);
-          if (dupNameCounts && (dupNameCounts.get(rawName.toLowerCase()) || 0) > 1) {
+          let rawName = formatSensorName(dp, prefixCode, useEnglishNames, useSubdevices);
+          const scopeKey = (subDev ? subDev.id : "") + "\0" + rawName.toLowerCase();
+          if (dupNameCounts && (dupNameCounts.get(scopeKey) || 0) > 1) {
             const disambig = dp.code || (dp.hexIdx + ":" + dp.sub.toString(16).toUpperCase().padStart(2, "0"));
             rawName = rawName + " (" + disambig + ")";
           }
@@ -2941,6 +3102,7 @@
       setHtml("ui-opt-english-names", t.optEnglishNames || UI_STRINGS.en.optEnglishNames);
       setHtml("ui-opt-prefix", t.optPrefix);
       setTxt("ui-opt-comments", t.optComments);
+      setTxt("ui-opt-subdevices", t.optSubdevices || UI_STRINGS.en.optSubdevices);
       setTxt("ui-auth-auto", t.authAuto);
       setTxt("ui-auth-1", t.auth1);
       setTxt("ui-auth-2", t.auth2);

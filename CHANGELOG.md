@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- **Opt-In Home Assistant Sub-Devices in YAML Configurator (`docs/configurator.html`, `docs/i18n/configurator_ui_i18n.js`, `scripts/build_pages.js`, `README.md`):**
+  - Added an opt-in **Group into HA Sub-Devices (ESPHome 2025.7+)** toggle (`#opt-subdevices`, persisted in `localStorage` and localized across all 28 languages) that emits `esphome: devices:` and per-entity `device_id:` mappings reflecting the heating system topology: ESP32/BLE bridge entities stay on the root ESPHome device, while Main Controller (`bdr_main_controller`), Heat Pump, Gas Burner, Domestic Hot Water, Heating Circuits (split into `Heating Zone 1`, `Heating Zone 2`, ... only when multi-zone indexed datapoints are selected, keeping non-zone arrays such as `parZoneFriendlyNameUserActivity` on `Heating Circuits`), Solar & Buffer, Inverter, Extension & Cascade, Fuel Cell, Ventilation, Network & CAN Bus, and secondary CAN nodes (`CAN Node 3 (GTW-22)`, `CAN Node 4 (SCB-10)`, etc., decoded from `0x2001:02` types when present in pasted logs) each appear as clean Home Assistant sub-devices.
+
 ### Changed
 - **Unbounded Configurator Bulk Selection, Expandable Table & ESP32 RAM Budget Docs (`docs/configurator.html`, `docs/i18n/`, `docs/index.html`, `README.md`):**
   - Removed the silent 100-row cap from **Select Visible** (`requestSelectVisible()` / `selectVisible()`) and updated `selVisConfirmDesc` across all 28 languages so bulk selection covers every matching pollable row.
@@ -16,6 +20,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Split `docs/i18n/index_i18n.js` (`de`, `es`, `fr`, `it`, `nl`, `pl`) into individual `docs/i18n/docs_<lang>.js` files matching the other 21 non-English documentation locales, and removed the legacy bundle loading from `docs/index.html` and `scripts/build_pages.js`.
 
 ### Fixed
+- **Configurator Subsystem Classification False Positives (`docs/configurator.html`):**
+  - Prioritized explicit BDR menu-code prefixes (`A*`/`P*` → Appliance/Main Controller, `H*` → Heat Pump, `D*` → DHW, `C*`/`Z*` → Zones, `G*`/`O*` → Gas/Oil Burner, `I*`/`M*` → Inverter/CHP, `E*` → Extension/Cascade, `S*`/`B*` → Solar/Buffer except `BM000` DHW, `F*` → Fuel Cell, `N*`/`X*` → Network) and replaced loose substring checks (`"io"`, `"sol"`, `"inv"`, `"vent"`) on uncoded names with strict prefixes so datapoints like `AC005` (`varApEnergyConsumptionCH`) and `AC007` (`varApEnergyConsumptionCooling`) are no longer misclassified as `EXT` (`bdr_extension`).
 - **Configurator Export of `OctetString` & Composite `Struct` Datapoints (`docs/configurator.html`, Issue #6):**
   - Routed all `OctetString` datapoints (such as `HM018` / `HP014`) to `text_sensor:` (and categorized them under `Strings & TimeOfDay`) instead of falling through to numeric `sensor:`.
   - Disabled selection and YAML export for composite `Struct` tables (such as `parApMkfTrendingSelection`) across individual checkboxes, **Select Visible**, `localStorage` restore, and YAML generation, auto-migrated previously saved invalid `OctetString` `sensor` selections to `text_sensor`, and automatically disambiguated colliding entity names within the same platform (such as `HM018` and `HP014`).

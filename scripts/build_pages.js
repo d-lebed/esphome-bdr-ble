@@ -294,6 +294,7 @@ function buildConfiguratorHtml(template, lang, langs, uiDict, indexDict) {
       "ui-btn-download": uiDict.btnDownload,
       "ui-opt-full": uiDict.optFull,
       "ui-opt-comments": uiDict.optComments,
+      "ui-opt-subdevices": uiDict.optSubdevices,
     };
     const htmlIdMap = {
       "ui-opt-names": uiDict.optNames,

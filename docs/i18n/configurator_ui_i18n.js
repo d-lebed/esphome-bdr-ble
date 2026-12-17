@@ -318,7 +318,8 @@ window.BDR_CONFIGURATOR_I18N = {
       "rowWriteBlocked": "⚠️ L2+ write restricted",
       "showMoreRows": "Show +{step} more",
       "showAllRows": "Show all ({total})",
-      "ramBudgetWarn": "ℹ️ <strong>{count} entities selected:</strong> <code>bdr_ble</code> has no hard firmware limit, but non-PSRAM ESP32 / ESP32-C6 boards have limited heap (~120–180 entities comfortably alongside Wi-Fi, BLE, and OTA). For larger configs, monitor <code>free heap</code> in logs, put slow parameters on <code>60s</code>–<code>300s</code> intervals, or use an <code>ESP32-S3</code> with PSRAM."
+      "ramBudgetWarn": "ℹ️ <strong>{count} entities selected:</strong> <code>bdr_ble</code> has no hard firmware limit, but non-PSRAM ESP32 / ESP32-C6 boards have limited heap (~120–180 entities comfortably alongside Wi-Fi, BLE, and OTA). For larger configs, monitor <code>free heap</code> in logs, put slow parameters on <code>60s</code>–<code>300s</code> intervals, or use an <code>ESP32-S3</code> with PSRAM.",
+      "optSubdevices": "Group into HA Sub-Devices (ESPHome 2025.7+)"
     },
     "bg": {
       "headerTitle": "BDR Thermea / De Dietrich BLE — ESPHome Конструктор",
@@ -439,7 +440,8 @@ window.BDR_CONFIGURATOR_I18N = {
       "rowWriteBlocked": "⚠️ L2+ само четене",
       "showMoreRows": "Покажи още +{step}",
       "showAllRows": "Покажи всички ({total})",
-      "ramBudgetWarn": "ℹ️ <strong>Избрани са {count} обекта:</strong> <code>bdr_ble</code> няма твърдо ограничение във фърмуера, но ESP32 / ESP32-C6 без PSRAM имат ограничен heap (~120–180 обекта комфортно с Wi-Fi, BLE и OTA). За по-големи конфигурации следете <code>free heap</code> в логовете, задайте <code>60s</code>–<code>300s</code> за бавни параметри или използвайте <code>ESP32-S3</code> с PSRAM."
+      "ramBudgetWarn": "ℹ️ <strong>Избрани са {count} обекта:</strong> <code>bdr_ble</code> няма твърдо ограничение във фърмуера, но ESP32 / ESP32-C6 без PSRAM имат ограничен heap (~120–180 обекта комфортно с Wi-Fi, BLE и OTA). За по-големи конфигурации следете <code>free heap</code> в логовете, задайте <code>60s</code>–<code>300s</code> за бавни параметри или използвайте <code>ESP32-S3</code> с PSRAM.",
+      "optSubdevices": "Групиране в HA подустройства (ESPHome 2025.7+)"
     },
     "cs": {
       "headerTitle": "BDR Thermea / De Dietrich BLE — ESPHome konfigurátor",
@@ -560,7 +562,8 @@ window.BDR_CONFIGURATOR_I18N = {
       "rowWriteBlocked": "⚠️ L2+ jen čtení",
       "showMoreRows": "Zobrazit dalších +{step}",
       "showAllRows": "Zobrazit vše ({total})",
-      "ramBudgetWarn": "ℹ️ <strong>Vybráno {count} entit:</strong> <code>bdr_ble</code> nemá pevný limit ve firmwaru, ale desky ESP32 / ESP32-C6 bez PSRAM mají omezenou paměť heap (~120–180 entit pohodlně s Wi-Fi, BLE a OTA). Pro větší konfigurace sledujte <code>free heap</code> v lozích, nastavte pomalé parametry na <code>60s</code>–<code>300s</code> nebo použijte <code>ESP32-S3</code> s PSRAM."
+      "ramBudgetWarn": "ℹ️ <strong>Vybráno {count} entit:</strong> <code>bdr_ble</code> nemá pevný limit ve firmwaru, ale desky ESP32 / ESP32-C6 bez PSRAM mají omezenou paměť heap (~120–180 entit pohodlně s Wi-Fi, BLE a OTA). Pro větší konfigurace sledujte <code>free heap</code> v lozích, nastavte pomalé parametry na <code>60s</code>–<code>300s</code> nebo použijte <code>ESP32-S3</code> s PSRAM.",
+      "optSubdevices": "Seskupit do podzařízení HA (ESPHome 2025.7+)"
     },
     "da": {
       "headerTitle": "BDR Thermea / De Dietrich BLE — ESPHome-konstruktør",
@@ -681,7 +684,8 @@ window.BDR_CONFIGURATOR_I18N = {
       "rowWriteBlocked": "⚠️ L2+ skrivebeskyttet",
       "showMoreRows": "Vis +{step} flere",
       "showAllRows": "Vis alle ({total})",
-      "ramBudgetWarn": "ℹ️ <strong>{count} entiteter valgt:</strong> <code>bdr_ble</code> har ingen fast firmwaregrænse, men ESP32 / ESP32-C6 uden PSRAM har begrænset heap (~120–180 entiteter komfortabelt sammen med Wi-Fi, BLE og OTA). Ved større konfigurationer bør du overvåge <code>free heap</code> i loggen, sætte langsomme parametre til <code>60s</code>–<code>300s</code> eller bruge en <code>ESP32-S3</code> med PSRAM."
+      "ramBudgetWarn": "ℹ️ <strong>{count} entiteter valgt:</strong> <code>bdr_ble</code> har ingen fast firmwaregrænse, men ESP32 / ESP32-C6 uden PSRAM har begrænset heap (~120–180 entiteter komfortabelt sammen med Wi-Fi, BLE og OTA). Ved større konfigurationer bør du overvåge <code>free heap</code> i loggen, sætte langsomme parametre til <code>60s</code>–<code>300s</code> eller bruge en <code>ESP32-S3</code> med PSRAM.",
+      "optSubdevices": "Gruppér i HA-underenheder (ESPHome 2025.7+)"
     },
     "de": {
       "headerTitle": "BDR Thermea / Brötje / Remeha / De Dietrich BLE — ESPHome-Konfigurator",
@@ -802,7 +806,8 @@ window.BDR_CONFIGURATOR_I18N = {
       "rowWriteBlocked": "⚠️ L2+ Schreibschutz",
       "showMoreRows": "+{step} weitere anzeigen",
       "showAllRows": "Alle anzeigen ({total})",
-      "ramBudgetWarn": "ℹ️ <strong>{count} Entitäten ausgewählt:</strong> <code>bdr_ble</code> hat kein festes Firmware-Limit, aber ESP32 / ESP32-C6 ohne PSRAM besitzen begrenzten Heap (~120–180 Entitäten problemlos neben Wi-Fi, BLE und OTA). Überwachen Sie bei größeren Konfigurationen <code>free heap</code> im Log, legen Sie langsame Parameter auf <code>60s</code>–<code>300s</code> oder nutzen Sie einen <code>ESP32-S3</code> mit PSRAM."
+      "ramBudgetWarn": "ℹ️ <strong>{count} Entitäten ausgewählt:</strong> <code>bdr_ble</code> hat kein festes Firmware-Limit, aber ESP32 / ESP32-C6 ohne PSRAM besitzen begrenzten Heap (~120–180 Entitäten problemlos neben Wi-Fi, BLE und OTA). Überwachen Sie bei größeren Konfigurationen <code>free heap</code> im Log, legen Sie langsame Parameter auf <code>60s</code>–<code>300s</code> oder nutzen Sie einen <code>ESP32-S3</code> mit PSRAM.",
+      "optSubdevices": "In HA-Untergeräte gruppieren (ESPHome 2025.7+)"
     },
     "el": {
       "headerTitle": "BDR Thermea / De Dietrich BLE — Κατασκευαστής ESPHome",
@@ -923,7 +928,8 @@ window.BDR_CONFIGURATOR_I18N = {
       "rowWriteBlocked": "⚠️ L2+ μόνο ανάγνωση",
       "showMoreRows": "Εμφάνιση +{step} ακόμη",
       "showAllRows": "Εμφάνιση όλων ({total})",
-      "ramBudgetWarn": "ℹ️ <strong>Επιλέχθηκαν {count} οντότητες:</strong> Το <code>bdr_ble</code> δεν έχει σκληρό όριο firmware, αλλά τα ESP32 / ESP32-C6 χωρίς PSRAM έχουν περιορισμένο heap (~120–180 οντότητες άνετα με Wi-Fi, BLE και OTA). Για μεγαλύτερες ρυθμίσεις ελέγξτε το <code>free heap</code> στα logs, ρυθμίστε αργές παραμέτρους σε <code>60s</code>–<code>300s</code> ή χρησιμοποιήστε <code>ESP32-S3</code> με PSRAM."
+      "ramBudgetWarn": "ℹ️ <strong>Επιλέχθηκαν {count} οντότητες:</strong> Το <code>bdr_ble</code> δεν έχει σκληρό όριο firmware, αλλά τα ESP32 / ESP32-C6 χωρίς PSRAM έχουν περιορισμένο heap (~120–180 οντότητες άνετα με Wi-Fi, BLE και OTA). Για μεγαλύτερες ρυθμίσεις ελέγξτε το <code>free heap</code> στα logs, ρυθμίστε αργές παραμέτρους σε <code>60s</code>–<code>300s</code> ή χρησιμοποιήστε <code>ESP32-S3</code> με PSRAM.",
+      "optSubdevices": "Ομαδοποίηση σε υποσυσκευές HA (ESPHome 2025.7+)"
     },
     "es": {
       "headerTitle": "BDR Thermea / Baxi / De Dietrich BLE — Configurador ESPHome",
@@ -1044,7 +1050,8 @@ window.BDR_CONFIGURATOR_I18N = {
       "rowWriteBlocked": "⚠️ L2+ solo lectura",
       "showMoreRows": "Mostrar +{step} más",
       "showAllRows": "Mostrar todos ({total})",
-      "ramBudgetWarn": "ℹ️ <strong>{count} entidades seleccionadas:</strong> <code>bdr_ble</code> no tiene límite fijo en firmware, pero las placas ESP32 / ESP32-C6 sin PSRAM tienen heap limitado (~120–180 entidades cómodamente junto con Wi-Fi, BLE y OTA). Para configuraciones mayores, supervisa <code>free heap</code> en los logs, pon los parámetros lentos en <code>60s</code>–<code>300s</code> o usa un <code>ESP32-S3</code> con PSRAM."
+      "ramBudgetWarn": "ℹ️ <strong>{count} entidades seleccionadas:</strong> <code>bdr_ble</code> no tiene límite fijo en firmware, pero las placas ESP32 / ESP32-C6 sin PSRAM tienen heap limitado (~120–180 entidades cómodamente junto con Wi-Fi, BLE y OTA). Para configuraciones mayores, supervisa <code>free heap</code> en los logs, pon los parámetros lentos en <code>60s</code>–<code>300s</code> o usa un <code>ESP32-S3</code> con PSRAM.",
+      "optSubdevices": "Agrupar en subdispositivos de HA (ESPHome 2025.7+)"
     },
     "et": {
       "headerTitle": "BDR Thermea / De Dietrich BLE — ESPHome konstruktor",
@@ -1165,7 +1172,8 @@ window.BDR_CONFIGURATOR_I18N = {
       "rowWriteBlocked": "⚠️ L2+ ainult lugemine",
       "showMoreRows": "Näita veel +{step}",
       "showAllRows": "Näita kõiki ({total})",
-      "ramBudgetWarn": "ℹ️ <strong>Valitud {count} olemit:</strong> <code>bdr_ble</code> püsivaral puudub kindel piirang, kuid ilma PSRAM-ita ESP32 / ESP32-C6 plaatidel on piiratud heap-mälu (~120–180 olemit mugavalt koos Wi-Fi, BLE ja OTA-ga). Suuremate seadistuste korral jälgi logis <code>free heap</code> väärtust, määra aeglased parameetrid <code>60s</code>–<code>300s</code> peale või kasuta PSRAM-iga <code>ESP32-S3</code>."
+      "ramBudgetWarn": "ℹ️ <strong>Valitud {count} olemit:</strong> <code>bdr_ble</code> püsivaral puudub kindel piirang, kuid ilma PSRAM-ita ESP32 / ESP32-C6 plaatidel on piiratud heap-mälu (~120–180 olemit mugavalt koos Wi-Fi, BLE ja OTA-ga). Suuremate seadistuste korral jälgi logis <code>free heap</code> väärtust, määra aeglased parameetrid <code>60s</code>–<code>300s</code> peale või kasuta PSRAM-iga <code>ESP32-S3</code>.",
+      "optSubdevices": "Grupeeri HA alamseadmetesse (ESPHome 2025.7+)"
     },
     "fi": {
       "headerTitle": "BDR Thermea / De Dietrich BLE — ESPHome-konfiguraattori",
@@ -1286,7 +1294,8 @@ window.BDR_CONFIGURATOR_I18N = {
       "rowWriteBlocked": "⚠️ L2+ vain luku",
       "showMoreRows": "Näytä +{step} lisää",
       "showAllRows": "Näytä kaikki ({total})",
-      "ramBudgetWarn": "ℹ️ <strong>{count} entiteettiä valittu:</strong> <code>bdr_ble</code>-laiteohjelmistossa ei ole kiinteää rajaa, mutta ilman PSRAM-muistia olevilla ESP32 / ESP32-C6 -levyillä on rajallinen heap (~120–180 entiteettiä mukavasti Wi-Fi:n, BLE:n ja OTA:n kanssa). Seuraa suuremmissa määrityksissä <code>free heap</code> -lokia, aseta hitaat parametrit <code>60s</code>–<code>300s</code> -välille tai käytä PSRAM-muistillista <code>ESP32-S3</code>-levyä."
+      "ramBudgetWarn": "ℹ️ <strong>{count} entiteettiä valittu:</strong> <code>bdr_ble</code>-laiteohjelmistossa ei ole kiinteää rajaa, mutta ilman PSRAM-muistia olevilla ESP32 / ESP32-C6 -levyillä on rajallinen heap (~120–180 entiteettiä mukavasti Wi-Fi:n, BLE:n ja OTA:n kanssa). Seuraa suuremmissa määrityksissä <code>free heap</code> -lokia, aseta hitaat parametrit <code>60s</code>–<code>300s</code> -välille tai käytä PSRAM-muistillista <code>ESP32-S3</code>-levyä.",
+      "optSubdevices": "Ryhmittele HA-alilaitteisiin (ESPHome 2025.7+)"
     },
     "fr": {
       "headerTitle": "BDR Thermea / De Dietrich / Chappée BLE — Configurateur ESPHome",
@@ -1407,7 +1416,8 @@ window.BDR_CONFIGURATOR_I18N = {
       "rowWriteBlocked": "⚠️ L2+ lecture seule",
       "showMoreRows": "Afficher +{step} de plus",
       "showAllRows": "Tout afficher ({total})",
-      "ramBudgetWarn": "ℹ️ <strong>{count} entités sélectionnées :</strong> <code>bdr_ble</code> n'a pas de limite fixe dans le firmware, mais les ESP32 / ESP32-C6 sans PSRAM ont une RAM limitée (~120–180 entités confortablement avec Wi-Fi, BLE et OTA). Pour les configurations plus grandes, surveillez <code>free heap</code> dans les logs, espacez les paramètres lents sur <code>60s</code>–<code>300s</code> ou utilisez un <code>ESP32-S3</code> avec PSRAM."
+      "ramBudgetWarn": "ℹ️ <strong>{count} entités sélectionnées :</strong> <code>bdr_ble</code> n'a pas de limite fixe dans le firmware, mais les ESP32 / ESP32-C6 sans PSRAM ont une RAM limitée (~120–180 entités confortablement avec Wi-Fi, BLE et OTA). Pour les configurations plus grandes, surveillez <code>free heap</code> dans les logs, espacez les paramètres lents sur <code>60s</code>–<code>300s</code> ou utilisez un <code>ESP32-S3</code> avec PSRAM.",
+      "optSubdevices": "Grouper en sous-appareils HA (ESPHome 2025.7+)"
     },
     "hr": {
       "headerTitle": "BDR Thermea / De Dietrich BLE — ESPHome konfigurator",
@@ -1528,7 +1538,8 @@ window.BDR_CONFIGURATOR_I18N = {
       "rowWriteBlocked": "⚠️ L2+ samo čitanje",
       "showMoreRows": "Prikaži još +{step}",
       "showAllRows": "Prikaži sve ({total})",
-      "ramBudgetWarn": "ℹ️ <strong>Odabrano {count} entiteta:</strong> <code>bdr_ble</code> nema fiksno ograničenje u firmwareu, ali ESP32 / ESP32-C6 ploče bez PSRAM-a imaju ograničen heap (~120–180 entiteta ugodno uz Wi-Fi, BLE i OTA). Za veće konfiguracije pratite <code>free heap</code> u zapisnicima, postavite spore parametre na <code>60s</code>–<code>300s</code> ili koristite <code>ESP32-S3</code> s PSRAM-om."
+      "ramBudgetWarn": "ℹ️ <strong>Odabrano {count} entiteta:</strong> <code>bdr_ble</code> nema fiksno ograničenje u firmwareu, ali ESP32 / ESP32-C6 ploče bez PSRAM-a imaju ograničen heap (~120–180 entiteta ugodno uz Wi-Fi, BLE i OTA). Za veće konfiguracije pratite <code>free heap</code> u zapisnicima, postavite spore parametre na <code>60s</code>–<code>300s</code> ili koristite <code>ESP32-S3</code> s PSRAM-om.",
+      "optSubdevices": "Grupiraj u HA poduređaje (ESPHome 2025.7+)"
     },
     "hu": {
       "headerTitle": "BDR Thermea / De Dietrich BLE — ESPHome konfigurátor",
@@ -1649,7 +1660,8 @@ window.BDR_CONFIGURATOR_I18N = {
       "rowWriteBlocked": "⚠️ L2+ csak olvasható",
       "showMoreRows": "További +{step} megjelenítése",
       "showAllRows": "Összes megjelenítése ({total})",
-      "ramBudgetWarn": "ℹ️ <strong>{count} entitás kiválasztva:</strong> a <code>bdr_ble</code> firmware-ben nincs fix korlát, de a PSRAM nélküli ESP32 / ESP32-C6 kártyák heap memóriája korlátozott (~120–180 entitás kényelmesen Wi-Fi, BLE és OTA mellett). Nagyobb konfigurációknál figyeld a <code>free heap</code> értéket a naplóban, állítsd a lassú paramétereket <code>60s</code>–<code>300s</code>-ra, vagy használj PSRAM-os <code>ESP32-S3</code>-at."
+      "ramBudgetWarn": "ℹ️ <strong>{count} entitás kiválasztva:</strong> a <code>bdr_ble</code> firmware-ben nincs fix korlát, de a PSRAM nélküli ESP32 / ESP32-C6 kártyák heap memóriája korlátozott (~120–180 entitás kényelmesen Wi-Fi, BLE és OTA mellett). Nagyobb konfigurációknál figyeld a <code>free heap</code> értéket a naplóban, állítsd a lassú paramétereket <code>60s</code>–<code>300s</code>-ra, vagy használj PSRAM-os <code>ESP32-S3</code>-at.",
+      "optSubdevices": "Csoportosítás HA aleszközökbe (ESPHome 2025.7+)"
     },
     "it": {
       "headerTitle": "BDR Thermea / Baxi / De Dietrich BLE — Configuratore ESPHome",
@@ -1770,7 +1782,8 @@ window.BDR_CONFIGURATOR_I18N = {
       "rowWriteBlocked": "⚠️ L2+ sola lettura",
       "showMoreRows": "Mostra altri +{step}",
       "showAllRows": "Mostra tutti ({total})",
-      "ramBudgetWarn": "ℹ️ <strong>{count} entità selezionate:</strong> <code>bdr_ble</code> non ha un limite fisso nel firmware, ma le schede ESP32 / ESP32-C6 senza PSRAM hanno heap limitato (~120–180 entità comodamente con Wi-Fi, BLE e OTA). Per configurazioni più grandi monitora <code>free heap</code> nei log, imposta i parametri lenti su <code>60s</code>–<code>300s</code> o usa un <code>ESP32-S3</code> con PSRAM."
+      "ramBudgetWarn": "ℹ️ <strong>{count} entità selezionate:</strong> <code>bdr_ble</code> non ha un limite fisso nel firmware, ma le schede ESP32 / ESP32-C6 senza PSRAM hanno heap limitato (~120–180 entità comodamente con Wi-Fi, BLE e OTA). Per configurazioni più grandi monitora <code>free heap</code> nei log, imposta i parametri lenti su <code>60s</code>–<code>300s</code> o usa un <code>ESP32-S3</code> con PSRAM.",
+      "optSubdevices": "Raggruppa in sotto-dispositivi HA (ESPHome 2025.7+)"
     },
     "lt": {
       "headerTitle": "BDR Thermea / De Dietrich BLE — ESPHome konstruktorius",
@@ -1891,7 +1904,8 @@ window.BDR_CONFIGURATOR_I18N = {
       "rowWriteBlocked": "⚠️ L2+ tik skaitymui",
       "showMoreRows": "Rodyti dar +{step}",
       "showAllRows": "Rodyti visus ({total})",
-      "ramBudgetWarn": "ℹ️ <strong>Pasirinkta {count} objektų:</strong> <code>bdr_ble</code> neturi griežto programinės įrangos limito, tačiau ESP32 / ESP32-C6 be PSRAM turi ribotą heap atmintį (~120–180 objektų patogiai su Wi-Fi, BLE ir OTA). Didesnėms konfigūracijoms stebėkite <code>free heap</code> žurnaluose, nustatykite lėtus parametrus į <code>60s</code>–<code>300s</code> arba naudokite <code>ESP32-S3</code> su PSRAM."
+      "ramBudgetWarn": "ℹ️ <strong>Pasirinkta {count} objektų:</strong> <code>bdr_ble</code> neturi griežto programinės įrangos limito, tačiau ESP32 / ESP32-C6 be PSRAM turi ribotą heap atmintį (~120–180 objektų patogiai su Wi-Fi, BLE ir OTA). Didesnėms konfigūracijoms stebėkite <code>free heap</code> žurnaluose, nustatykite lėtus parametrus į <code>60s</code>–<code>300s</code> arba naudokite <code>ESP32-S3</code> su PSRAM.",
+      "optSubdevices": "Grupuoti į HA antrinius įrenginius (ESPHome 2025.7+)"
     },
     "lv": {
       "headerTitle": "BDR Thermea / De Dietrich BLE — ESPHome konstruktors",
@@ -2012,7 +2026,8 @@ window.BDR_CONFIGURATOR_I18N = {
       "rowWriteBlocked": "⚠️ L2+ tikai lasīšanai",
       "showMoreRows": "Rādīt vēl +{step}",
       "showAllRows": "Rādīt visus ({total})",
-      "ramBudgetWarn": "ℹ️ <strong>Atlasītas {count} vienības:</strong> <code>bdr_ble</code> programmaparatūrā nav fiksēta limita, bet ESP32 / ESP32-C6 bez PSRAM ir ierobežota heap atmiņa (~120–180 vienības ērti kopā ar Wi-Fi, BLE un OTA). Lielākām konfigurācijām sekojiet <code>free heap</code> žurnālos, iestatiet lēnos parametrus uz <code>60s</code>–<code>300s</code> vai izmantojiet <code>ESP32-S3</code> ar PSRAM."
+      "ramBudgetWarn": "ℹ️ <strong>Atlasītas {count} vienības:</strong> <code>bdr_ble</code> programmaparatūrā nav fiksēta limita, bet ESP32 / ESP32-C6 bez PSRAM ir ierobežota heap atmiņa (~120–180 vienības ērti kopā ar Wi-Fi, BLE un OTA). Lielākām konfigurācijām sekojiet <code>free heap</code> žurnālos, iestatiet lēnos parametrus uz <code>60s</code>–<code>300s</code> vai izmantojiet <code>ESP32-S3</code> ar PSRAM.",
+      "optSubdevices": "Grupēt HA apakšierīcēs (ESPHome 2025.7+)"
     },
     "nb": {
       "headerTitle": "BDR Thermea / De Dietrich BLE — ESPHome-konstruktør",
@@ -2133,7 +2148,8 @@ window.BDR_CONFIGURATOR_I18N = {
       "rowWriteBlocked": "⚠️ L2+ skrivebeskyttet",
       "showMoreRows": "Vis +{step} til",
       "showAllRows": "Vis alle ({total})",
-      "ramBudgetWarn": "ℹ️ <strong>{count} entiteter valgt:</strong> <code>bdr_ble</code> har ingen fast firmwaregrense, men ESP32 / ESP32-C6 uten PSRAM har begrenset heap (~120–180 entiteter komfortabelt sammen med Wi-Fi, BLE og OTA). For større oppsett bør du følge med på <code>free heap</code> i loggen, sette trege parametere til <code>60s</code>–<code>300s</code> eller bruke en <code>ESP32-S3</code> med PSRAM."
+      "ramBudgetWarn": "ℹ️ <strong>{count} entiteter valgt:</strong> <code>bdr_ble</code> har ingen fast firmwaregrense, men ESP32 / ESP32-C6 uten PSRAM har begrenset heap (~120–180 entiteter komfortabelt sammen med Wi-Fi, BLE og OTA). For større oppsett bør du følge med på <code>free heap</code> i loggen, sette trege parametere til <code>60s</code>–<code>300s</code> eller bruke en <code>ESP32-S3</code> med PSRAM.",
+      "optSubdevices": "Grupper i HA-underenheter (ESPHome 2025.7+)"
     },
     "nl": {
       "headerTitle": "BDR Thermea / Remeha / De Dietrich BLE — ESPHome Configurator",
@@ -2254,7 +2270,8 @@ window.BDR_CONFIGURATOR_I18N = {
       "rowWriteBlocked": "⚠️ L2+ alleen-lezen",
       "showMoreRows": "Toon +{step} meer",
       "showAllRows": "Toon alle ({total})",
-      "ramBudgetWarn": "ℹ️ <strong>{count} entiteiten geselecteerd:</strong> <code>bdr_ble</code> heeft geen vaste firmwarelimiet, maar ESP32 / ESP32-C6 zonder PSRAM heeft beperkte heap (~120–180 entiteiten comfortabel naast Wi-Fi, BLE en OTA). Let bij grotere configuraties op <code>free heap</code> in de logs, zet trage parameters op <code>60s</code>–<code>300s</code> of gebruik een <code>ESP32-S3</code> met PSRAM."
+      "ramBudgetWarn": "ℹ️ <strong>{count} entiteiten geselecteerd:</strong> <code>bdr_ble</code> heeft geen vaste firmwarelimiet, maar ESP32 / ESP32-C6 zonder PSRAM heeft beperkte heap (~120–180 entiteiten comfortabel naast Wi-Fi, BLE en OTA). Let bij grotere configuraties op <code>free heap</code> in de logs, zet trage parameters op <code>60s</code>–<code>300s</code> of gebruik een <code>ESP32-S3</code> met PSRAM.",
+      "optSubdevices": "Groepeer in HA-subapparaten (ESPHome 2025.7+)"
     },
     "pl": {
       "headerTitle": "BDR Thermea / De Dietrich / Baxi / Remeha BLE — Konfigurator ESPHome",
@@ -2375,7 +2392,8 @@ window.BDR_CONFIGURATOR_I18N = {
       "rowWriteBlocked": "⚠️ L2+ tylko odczyt",
       "showMoreRows": "Pokaż jeszcze +{step}",
       "showAllRows": "Pokaż wszystkie ({total})",
-      "ramBudgetWarn": "ℹ️ <strong>Wybrano {count} encji:</strong> <code>bdr_ble</code> nie ma sztywnego limitu w firmware, ale płytki ESP32 / ESP32-C6 bez PSRAM mają ograniczony heap (~120–180 encji komfortowo z Wi-Fi, BLE i OTA). Przy większych konfiguracjach monitoruj <code>free heap</code> w logach, ustaw wolne parametry na <code>60s</code>–<code>300s</code> lub użyj <code>ESP32-S3</code> z PSRAM."
+      "ramBudgetWarn": "ℹ️ <strong>Wybrano {count} encji:</strong> <code>bdr_ble</code> nie ma sztywnego limitu w firmware, ale płytki ESP32 / ESP32-C6 bez PSRAM mają ograniczony heap (~120–180 encji komfortowo z Wi-Fi, BLE i OTA). Przy większych konfiguracjach monitoruj <code>free heap</code> w logach, ustaw wolne parametry na <code>60s</code>–<code>300s</code> lub użyj <code>ESP32-S3</code> z PSRAM.",
+      "optSubdevices": "Grupuj w podurządzenia HA (ESPHome 2025.7+)"
     },
     "pt": {
       "headerTitle": "BDR Thermea / De Dietrich BLE — Construtor ESPHome",
@@ -2496,7 +2514,8 @@ window.BDR_CONFIGURATOR_I18N = {
       "rowWriteBlocked": "⚠️ L2+ só leitura",
       "showMoreRows": "Mostrar mais +{step}",
       "showAllRows": "Mostrar todos ({total})",
-      "ramBudgetWarn": "ℹ️ <strong>{count} entidades selecionadas:</strong> o <code>bdr_ble</code> não tem limite fixo no firmware, mas placas ESP32 / ESP32-C6 sem PSRAM têm heap limitado (~120–180 entidades confortavelmente com Wi-Fi, BLE e OTA). Para configurações maiores, monitorize <code>free heap</code> nos registos, coloque parâmetros lentos em <code>60s</code>–<code>300s</code> ou use um <code>ESP32-S3</code> com PSRAM."
+      "ramBudgetWarn": "ℹ️ <strong>{count} entidades selecionadas:</strong> o <code>bdr_ble</code> não tem limite fixo no firmware, mas placas ESP32 / ESP32-C6 sem PSRAM têm heap limitado (~120–180 entidades confortavelmente com Wi-Fi, BLE e OTA). Para configurações maiores, monitorize <code>free heap</code> nos registos, coloque parâmetros lentos em <code>60s</code>–<code>300s</code> ou use um <code>ESP32-S3</code> com PSRAM.",
+      "optSubdevices": "Agrupar em subdispositivos HA (ESPHome 2025.7+)"
     },
     "ro": {
       "headerTitle": "BDR Thermea / De Dietrich BLE — Constructor ESPHome",
@@ -2617,7 +2636,8 @@ window.BDR_CONFIGURATOR_I18N = {
       "rowWriteBlocked": "⚠️ L2+ doar citire",
       "showMoreRows": "Afișează încă +{step}",
       "showAllRows": "Afișează toate ({total})",
-      "ramBudgetWarn": "ℹ️ <strong>{count} entități selectate:</strong> <code>bdr_ble</code> nu are o limită fixă în firmware, dar plăcile ESP32 / ESP32-C6 fără PSRAM au memorie heap limitată (~120–180 entități confortabil cu Wi-Fi, BLE și OTA). Pentru configurații mai mari, monitorizați <code>free heap</code> în jurnale, setați parametrii lenți la <code>60s</code>–<code>300s</code> sau folosiți un <code>ESP32-S3</code> cu PSRAM."
+      "ramBudgetWarn": "ℹ️ <strong>{count} entități selectate:</strong> <code>bdr_ble</code> nu are o limită fixă în firmware, dar plăcile ESP32 / ESP32-C6 fără PSRAM au memorie heap limitată (~120–180 entități confortabil cu Wi-Fi, BLE și OTA). Pentru configurații mai mari, monitorizați <code>free heap</code> în jurnale, setați parametrii lenți la <code>60s</code>–<code>300s</code> sau folosiți un <code>ESP32-S3</code> cu PSRAM.",
+      "optSubdevices": "Grupează în sub-dispozitive HA (ESPHome 2025.7+)"
     },
     "ru": {
       "headerTitle": "BDR Thermea / De Dietrich BLE — Конструктор ESPHome",
@@ -2738,7 +2758,8 @@ window.BDR_CONFIGURATOR_I18N = {
       "rowWriteBlocked": "⚠️ L2+ только чтение",
       "showMoreRows": "Показать ещё +{step}",
       "showAllRows": "Показать все ({total})",
-      "ramBudgetWarn": "ℹ️ <strong>Выбрано {count} сущностей:</strong> в <code>bdr_ble</code> нет жёсткого лимита прошивки, но у ESP32 / ESP32-C6 без PSRAM ограничен heap (~120–180 сущностей комфортно вместе с Wi-Fi, BLE и OTA). Для крупных конфигураций следите за <code>free heap</code> в логах, переводите медленные параметры на <code>60s</code>–<code>300s</code> или используйте <code>ESP32-S3</code> с PSRAM."
+      "ramBudgetWarn": "ℹ️ <strong>Выбрано {count} сущностей:</strong> в <code>bdr_ble</code> нет жёсткого лимита прошивки, но у ESP32 / ESP32-C6 без PSRAM ограничен heap (~120–180 сущностей комфортно вместе с Wi-Fi, BLE и OTA). Для крупных конфигураций следите за <code>free heap</code> в логах, переводите медленные параметры на <code>60s</code>–<code>300s</code> или используйте <code>ESP32-S3</code> с PSRAM.",
+      "optSubdevices": "Группировать в подустройства HA (ESPHome 2025.7+)"
     },
     "sk": {
       "headerTitle": "BDR Thermea / De Dietrich BLE — ESPHome konfigurátor",
@@ -2859,7 +2880,8 @@ window.BDR_CONFIGURATOR_I18N = {
       "rowWriteBlocked": "⚠️ L2+ len čítanie",
       "showMoreRows": "Zobraziť ďalších +{step}",
       "showAllRows": "Zobraziť všetko ({total})",
-      "ramBudgetWarn": "ℹ️ <strong>Vybraných {count} entít:</strong> <code>bdr_ble</code> nemá pevný limit vo firmvéri, no dosky ESP32 / ESP32-C6 bez PSRAM majú obmedzenú pamäť heap (~120–180 entít pohodlne popri Wi-Fi, BLE a OTA). Pri väčších konfiguráciách sledujte <code>free heap</code> v logoch, nastavte pomalé parametre na <code>60s</code>–<code>300s</code> alebo použite <code>ESP32-S3</code> s PSRAM."
+      "ramBudgetWarn": "ℹ️ <strong>Vybraných {count} entít:</strong> <code>bdr_ble</code> nemá pevný limit vo firmvéri, no dosky ESP32 / ESP32-C6 bez PSRAM majú obmedzenú pamäť heap (~120–180 entít pohodlne popri Wi-Fi, BLE a OTA). Pri väčších konfiguráciách sledujte <code>free heap</code> v logoch, nastavte pomalé parametre na <code>60s</code>–<code>300s</code> alebo použite <code>ESP32-S3</code> s PSRAM.",
+      "optSubdevices": "Zoskupiť do podzariadení HA (ESPHome 2025.7+)"
     },
     "sl": {
       "headerTitle": "BDR Thermea / De Dietrich BLE — ESPHome konfigurator",
@@ -2980,7 +3002,8 @@ window.BDR_CONFIGURATOR_I18N = {
       "rowWriteBlocked": "⚠️ L2+ samo branje",
       "showMoreRows": "Prikaži še +{step}",
       "showAllRows": "Prikaži vse ({total})",
-      "ramBudgetWarn": "ℹ️ <strong>Izbranih {count} entitet:</strong> <code>bdr_ble</code> nima trde omejitve v vdelani programski opremi, vendar imajo plošče ESP32 / ESP32-C6 brez PSRAM omejen heap (~120–180 entitet udobno ob Wi-Fi, BLE in OTA). Pri večjih konfiguracijah spremljajte <code>free heap</code> v dnevnikih, nastavite počasne parametre na <code>60s</code>–<code>300s</code> ali uporabite <code>ESP32-S3</code> s PSRAM."
+      "ramBudgetWarn": "ℹ️ <strong>Izbranih {count} entitet:</strong> <code>bdr_ble</code> nima trde omejitve v vdelani programski opremi, vendar imajo plošče ESP32 / ESP32-C6 brez PSRAM omejen heap (~120–180 entitet udobno ob Wi-Fi, BLE in OTA). Pri večjih konfiguracijah spremljajte <code>free heap</code> v dnevnikih, nastavite počasne parametre na <code>60s</code>–<code>300s</code> ali uporabite <code>ESP32-S3</code> s PSRAM.",
+      "optSubdevices": "Združi v podnaprave HA (ESPHome 2025.7+)"
     },
     "sr": {
       "headerTitle": "BDR Thermea / De Dietrich BLE — ESPHome Konstruktor",
@@ -3101,7 +3124,8 @@ window.BDR_CONFIGURATOR_I18N = {
       "rowWriteBlocked": "⚠️ L2+ само читање",
       "showMoreRows": "Prikaži još +{step}",
       "showAllRows": "Prikaži sve ({total})",
-      "ramBudgetWarn": "ℹ️ <strong>Izabrano {count} entiteta:</strong> <code>bdr_ble</code> nema fiksno ograničenje u firmveru, ali ESP32 / ESP32-C6 ploče bez PSRAM-a imaju ograničen heap (~120–180 entiteta udobno uz Wi-Fi, BLE i OTA). Za veće konfiguracije pratite <code>free heap</code> u logovima, postavite spore parametre na <code>60s</code>–<code>300s</code> ili koristite <code>ESP32-S3</code> sa PSRAM-om."
+      "ramBudgetWarn": "ℹ️ <strong>Izabrano {count} entiteta:</strong> <code>bdr_ble</code> nema fiksno ograničenje u firmveru, ali ESP32 / ESP32-C6 ploče bez PSRAM-a imaju ograničen heap (~120–180 entiteta udobno uz Wi-Fi, BLE i OTA). Za veće konfiguracije pratite <code>free heap</code> u logovima, postavite spore parametre na <code>60s</code>–<code>300s</code> ili koristite <code>ESP32-S3</code> sa PSRAM-om.",
+      "optSubdevices": "Grupiši u HA poduređaje (ESPHome 2025.7+)"
     },
     "sv": {
       "headerTitle": "BDR Thermea / De Dietrich BLE — ESPHome-konstruktör",
@@ -3222,7 +3246,8 @@ window.BDR_CONFIGURATOR_I18N = {
       "rowWriteBlocked": "⚠️ L2+ skrivskyddad",
       "showMoreRows": "Visa +{step} till",
       "showAllRows": "Visa alla ({total})",
-      "ramBudgetWarn": "ℹ️ <strong>{count} entiteter valda:</strong> <code>bdr_ble</code> har ingen fast firmwaregräns, men ESP32 / ESP32-C6 utan PSRAM har begränsat heap-minne (~120–180 entiteter bekvämt tillsammans med Wi-Fi, BLE och OTA). För större konfigurationer, övervaka <code>free heap</code> i loggen, sätt långsamma parametrar på <code>60s</code>–<code>300s</code> eller använd en <code>ESP32-S3</code> med PSRAM."
+      "ramBudgetWarn": "ℹ️ <strong>{count} entiteter valda:</strong> <code>bdr_ble</code> har ingen fast firmwaregräns, men ESP32 / ESP32-C6 utan PSRAM har begränsat heap-minne (~120–180 entiteter bekvämt tillsammans med Wi-Fi, BLE och OTA). För större konfigurationer, övervaka <code>free heap</code> i loggen, sätt långsamma parametrar på <code>60s</code>–<code>300s</code> eller använd en <code>ESP32-S3</code> med PSRAM.",
+      "optSubdevices": "Gruppera i HA-underenheter (ESPHome 2025.7+)"
     },
     "tr": {
       "headerTitle": "BDR Thermea / De Dietrich BLE — ESPHome Oluşturucu",
@@ -3343,7 +3368,8 @@ window.BDR_CONFIGURATOR_I18N = {
       "rowWriteBlocked": "⚠️ L2+ salt okunur",
       "showMoreRows": "+{step} tane daha göster",
       "showAllRows": "Tümünü göster ({total})",
-      "ramBudgetWarn": "ℹ️ <strong>{count} varlık seçildi:</strong> <code>bdr_ble</code> yazılımında sabit bir sınır yoktur, ancak PSRAM olmayan ESP32 / ESP32-C6 kartlarda heap belleği sınırlıdır (Wi-Fi, BLE ve OTA ile birlikte rahatlıkla ~120–180 varlık). Daha büyük yapılandırmalar için günlüklerde <code>free heap</code> değerini izleyin, yavaş parametreleri <code>60s</code>–<code>300s</code> yapın veya PSRAM bulunan <code>ESP32-S3</code> kullanın."
+      "ramBudgetWarn": "ℹ️ <strong>{count} varlık seçildi:</strong> <code>bdr_ble</code> yazılımında sabit bir sınır yoktur, ancak PSRAM olmayan ESP32 / ESP32-C6 kartlarda heap belleği sınırlıdır (Wi-Fi, BLE ve OTA ile birlikte rahatlıkla ~120–180 varlık). Daha büyük yapılandırmalar için günlüklerde <code>free heap</code> değerini izleyin, yavaş parametreleri <code>60s</code>–<code>300s</code> yapın veya PSRAM bulunan <code>ESP32-S3</code> kullanın.",
+      "optSubdevices": "HA alt cihazlarına grupla (ESPHome 2025.7+)"
     },
     "uk": {
       "headerTitle": "BDR Thermea / De Dietrich BLE — Конструктор ESPHome",
@@ -3464,7 +3490,8 @@ window.BDR_CONFIGURATOR_I18N = {
       "rowWriteBlocked": "⚠️ L2+ лише читання",
       "showMoreRows": "Показати ще +{step}",
       "showAllRows": "Показати всі ({total})",
-      "ramBudgetWarn": "ℹ️ <strong>Обрано {count} сутностей:</strong> у <code>bdr_ble</code> немає жорсткого ліміту прошивки, але ESP32 / ESP32-C6 без PSRAM мають обмежений heap (~120–180 сутностей комфортно разом із Wi-Fi, BLE та OTA). Для більших конфігурацій стежте за <code>free heap</code> у логах, ставте повільні параметри на <code>60s</code>–<code>300s</code> або використовуйте <code>ESP32-S3</code> із PSRAM."
+      "ramBudgetWarn": "ℹ️ <strong>Обрано {count} сутностей:</strong> у <code>bdr_ble</code> немає жорсткого ліміту прошивки, але ESP32 / ESP32-C6 без PSRAM мають обмежений heap (~120–180 сутностей комфортно разом із Wi-Fi, BLE та OTA). Для більших конфігурацій стежте за <code>free heap</code> у логах, ставте повільні параметри на <code>60s</code>–<code>300s</code> або використовуйте <code>ESP32-S3</code> із PSRAM.",
+      "optSubdevices": "Групувати у підпристрої HA (ESPHome 2025.7+)"
     },
     "zh": {
       "headerTitle": "BDR Thermea / De Dietrich BLE — ESPHome 构造器",
@@ -3585,7 +3612,8 @@ window.BDR_CONFIGURATOR_I18N = {
       "rowWriteBlocked": "⚠️ L2+ 仅只读",
       "showMoreRows": "再显示 +{step} 项",
       "showAllRows": "显示全部 ({total})",
-      "ramBudgetWarn": "ℹ️ <strong>已选择 {count} 个实体：</strong><code>bdr_ble</code> 固件本身没有硬性数量限制，但无 PSRAM 的 ESP32 / ESP32-C6 堆内存有限（配合 Wi-Fi、BLE 与 OTA 建议 ~120–180 个实体）。如需更大配置，请在日志中关注 <code>free heap</code>，将低频参数设为 <code>60s</code>–<code>300s</code>，或改用带 PSRAM 的 <code>ESP32-S3</code>。"
+      "ramBudgetWarn": "ℹ️ <strong>已选择 {count} 个实体：</strong><code>bdr_ble</code> 固件本身没有硬性数量限制，但无 PSRAM 的 ESP32 / ESP32-C6 堆内存有限（配合 Wi-Fi、BLE 与 OTA 建议 ~120–180 个实体）。如需更大配置，请在日志中关注 <code>free heap</code>，将低频参数设为 <code>60s</code>–<code>300s</code>，或改用带 PSRAM 的 <code>ESP32-S3</code>。",
+      "optSubdevices": "按 HA 子设备分组 (ESPHome 2025.7+)"
     }
   }
 };

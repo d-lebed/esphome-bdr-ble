@@ -1945,8 +1945,15 @@
       updateModelInfoBar();
     }
 
+    function getModelGroupLabel(modelKey) {
+      const m = DEVICE_MODELS[modelKey];
+      if (!m || !m.name) return modelKey;
+      return m.name.split(" — ")[0].trim() || modelKey;
+    }
+
     function populateFgDropdown(preserveValue) {
       const modelVal = document.getElementById("model-filter").value;
+      const modelLabel = getModelGroupLabel(modelVal);
       const fgSelect = document.getElementById("fg-filter");
       const allowedFgs = !activeSnapshotKeys && modelVal !== "ALL" && DEVICE_MODELS[modelVal]
         ? new Set(DEVICE_MODELS[modelVal].fgs)
@@ -1976,7 +1983,7 @@
         allOpt.textContent = (t.allFgsSnapshot || UI_STRINGS.en.allFgsSnapshot).replace("{n}", sortedFgs.length);
       } else {
         allOpt.textContent = allowedFgs
-          ? t.allFgsFor.replace("{n}", sortedFgs.length).replace("{m}", modelVal)
+          ? t.allFgsFor.replace("{n}", sortedFgs.length).replace("{m}", modelLabel)
           : t.allFgsXml.replace("{n}", sortedFgs.length);
       }
       fgSelect.appendChild(allOpt);
@@ -2004,10 +2011,11 @@
         return;
       }
       const m = DEVICE_MODELS[modelVal];
+      const modelLabel = getModelGroupLabel(modelVal);
       const t = UI_STRINGS[currentLang] || UI_STRINGS.en;
       bar.style.display = "flex";
       bar.innerHTML =
-        "<div><strong>" + escapeHtml(t.appliancesOn) + escapeHtml(modelVal) + ":</strong> " + escapeHtml(m.appliances) + "</div>" +
+        "<div><strong>" + escapeHtml(t.appliancesOn) + escapeHtml(modelLabel) + ":</strong> " + escapeHtml(m.appliances) + "</div>" +
         "<div style=\"color:var(--accent); font-weight:600;\">" + m.fgs.length + escapeHtml(t.activeFgs) + "</div>";
     }
 

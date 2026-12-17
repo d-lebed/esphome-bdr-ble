@@ -11,6 +11,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Uniform Per-Language Documentation i18n Files (`docs/i18n/`, `docs/index.html`, `scripts/build_pages.js`):**
   - Split `docs/i18n/index_i18n.js` (`de`, `es`, `fr`, `it`, `nl`, `pl`) into individual `docs/i18n/docs_<lang>.js` files matching the other 21 non-English documentation locales, and removed the legacy bundle loading from `docs/index.html` and `scripts/build_pages.js`.
 
+### Fixed
+- **Combined Controller Model Group Labels in YAML Configurator (`docs/configurator.html`, Issue #5):**
+  - Added `getModelGroupLabel()` so the **Function Group** default option (`All {n} Function Groups for ...`) and the **Appliances on ...** info bar display the full combined controller group label (e.g. `EHC-14 / EHC-16`, `EHC-08 / EHC-06`, `EHC-07 / EHC-12 / EHC-15`) instead of only the internal catalog key (`EHC-14`, `EHC-08`, `EHC-07`).
+
 ---
 
 ## [2.0.0] - 2026-12-15

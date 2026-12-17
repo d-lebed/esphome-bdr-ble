@@ -12,6 +12,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Split `docs/i18n/index_i18n.js` (`de`, `es`, `fr`, `it`, `nl`, `pl`) into individual `docs/i18n/docs_<lang>.js` files matching the other 21 non-English documentation locales, and removed the legacy bundle loading from `docs/index.html` and `scripts/build_pages.js`.
 
 ### Fixed
+- **Configurator Export of `OctetString` & Composite `Struct` Datapoints (`docs/configurator.html`, Issue #6):**
+  - Routed all `OctetString` datapoints (such as `HM018` / `HP014`) to `text_sensor:` (and categorized them under `Strings & TimeOfDay`) instead of falling through to numeric `sensor:`.
+  - Disabled selection and YAML export for composite `Struct` tables (such as `parApMkfTrendingSelection`) across individual checkboxes, **Select Visible**, `localStorage` restore, and YAML generation, auto-migrated previously saved invalid `OctetString` `sensor` selections to `text_sensor`, and automatically disambiguated colliding entity names within the same platform (such as `HM018` and `HP014`).
 - **Combined Controller Model Group Labels in YAML Configurator (`docs/configurator.html`, Issue #5):**
   - Added `getModelGroupLabel()` so the **Function Group** default option (`All {n} Function Groups for ...`) and the **Appliances on ...** info bar display the full combined controller group label (e.g. `EHC-14 / EHC-16`, `EHC-08 / EHC-06`, `EHC-07 / EHC-12 / EHC-15`) instead of only the internal catalog key (`EHC-14`, `EHC-08`, `EHC-07`).
 

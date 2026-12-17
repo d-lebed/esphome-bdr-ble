@@ -917,6 +917,15 @@
       color: #fbbf24;
       line-height: 1.25;
     }
+    tr.row-unsupported {
+      opacity: 0.62;
+    }
+    .row-unsupported-note {
+      font-size: 11px;
+      color: var(--muted);
+      line-height: 1.25;
+      padding: 2px 0;
+    }
     pre#yaml-output {
       flex: 1;
       margin: 0;
@@ -1308,6 +1317,14 @@
       return base;
     }
 
+    const SUPPORTED_EXPORT_TYPES = new Set([
+      "U8", "I8", "U16", "I16", "U32", "I32",
+      "Enum", "VisibleString", "OctetString", "TimeOfDay", "TimeProgram"
+    ]);
+    const TEXT_ONLY_TYPES = new Set([
+      "VisibleString", "OctetString", "TimeOfDay", "TimeProgram"
+    ]);
+
     const DATAPOINTS = CATALOG.datapoints.map((dp, idx) => {
       const hexIdx = "0x" + dp.index.toString(16).toUpperCase().padStart(4, "0");
       const hexSub = "0x" + dp.sub.toString(16).toUpperCase().padStart(2, "0");
@@ -1335,10 +1352,11 @@
       else if (u === "bar" || u === "kPa" || u === "Pa" || u === "l/m" || u === "l") phys = "PRESS_FLOW";
       else if (u === "kW" || u === "W" || u === "%") phys = "POWER_MOD";
       else if (dp.type === "Enum") phys = "ENUM";
-      else if (dp.type === "VisibleString" || dp.type === "TimeOfDay" || dp.type === "TimeProgram") phys = "STRING_TIME";
+      else if (TEXT_ONLY_TYPES.has(dp.type)) phys = "STRING_TIME";
       else if (u === "V" || u === "A" || u === "µA" || u === "Hz" || u === "Rpm") phys = "ELEC_SPEED";
       else if (dp.cls === "Counter" || u === "Hours" || u === "HoursMinutes" || u === "Days") phys = "RUNTIME";
 
+      const isUnsupportedType = !SUPPORTED_EXPORT_TYPES.has(dp.type);
       const isWritableEnum = dp.cls === "Parameter" && !!dp.rw && dp.type === "Enum";
       const isWritableNumeric = dp.cls === "Parameter" && !!dp.rw && ["U8", "I8", "U16", "I16", "U32", "I32"].includes(dp.type);
       const isWritableString = dp.cls === "Parameter" && !!dp.rw && dp.type === "VisibleString";
@@ -1356,12 +1374,13 @@
         ? "60s"
         : (dp.cls === "Parameter" ? "30s" : "10s");
       let defaultPlatform = "sensor";
-      if (isWritableEnum) defaultPlatform = "select";
+      if (isUnsupportedType) defaultPlatform = null;
+      else if (isWritableEnum) defaultPlatform = "select";
       else if (isWritableNumeric) defaultPlatform = "number";
       else if (isWritableString || isWritableTimeProgram) defaultPlatform = "text";
       else if (isWritableDateTime) defaultPlatform = "datetime";
       else if (isBooleanEnum) defaultPlatform = "binary_sensor";
-      else if (dp.type === "VisibleString" || dp.type === "TimeOfDay" || dp.type === "TimeProgram") defaultPlatform = "text_sensor";
+      else if (TEXT_ONLY_TYPES.has(dp.type)) defaultPlatform = "text_sensor";
 
       const cleanLabel = (dp.label || "").replace(/\s+/g, " ").trim();
       const cleanDesc = (dp.desc || dp.name).replace(/\s+/g, " ").trim();
@@ -1378,6 +1397,7 @@
         fgSet: new Set(fgs),
         baseLvl: dp.lvl || null,
         lvl: dp.lvl || null,
+        isUnsupportedType,
         isWritableEnum,
         isWritableNumeric,
         isWritableString,
@@ -1594,7 +1614,7 @@
     function requestSelectVisible() {
       const t = UI_STRINGS[currentLang] || UI_STRINGS.en;
       const en = UI_STRINGS.en;
-      const visible = getFilteredDatapoints().slice(0, 100);
+      const visible = getFilteredDatapoints().filter(dp => !dp.isUnsupportedType).slice(0, 100);
       const toAdd = visible.filter(dp => !selected.has(dp.key)).length;
       openConfirmModal({
         title: t.selVisConfirmTitle || en.selVisConfirmTitle,
@@ -2046,14 +2066,31 @@
     const WRITABLE_PLATFORMS = new Set(["number", "select", "text", "datetime"]);
 
     function getReadOnlyPlatform(dp) {
+      if (!dp || dp.isUnsupportedType) return null;
       if (dp.isBooleanEnum) return "binary_sensor";
-      if (dp.type === "Enum" || dp.type === "VisibleString" || dp.type === "TimeOfDay" || dp.type === "TimeProgram") {
+      if (dp.type === "Enum" || TEXT_ONLY_TYPES.has(dp.type)) {
         return "text_sensor";
       }
       return "sensor";
     }
 
+    function isPlatformValidForDp(dp, platform) {
+      if (!dp || dp.isUnsupportedType || !platform) return false;
+      if (platform === "sensor" || platform === "binary_sensor") {
+        return !TEXT_ONLY_TYPES.has(dp.type);
+      }
+      if (platform === "text_sensor") {
+        return dp.type === "Enum" || TEXT_ONLY_TYPES.has(dp.type);
+      }
+      if (platform === "number") return dp.isWritableNumeric;
+      if (platform === "select") return dp.isWritableEnum;
+      if (platform === "text") return dp.isWritableString || dp.isWritableTimeProgram;
+      if (platform === "datetime") return dp.isWritableDateTime;
+      return false;
+    }
+
     function getDefaultPlatformForDp(dp) {
+      if (!dp || dp.isUnsupportedType) return null;
       if (dp.lvl && dp.lvl > 1) {
         return getReadOnlyPlatform(dp);
       }
@@ -2076,10 +2113,15 @@
     }
 
     function selectDp(dp, intervalOverride, platformOverride) {
+      if (!dp || dp.isUnsupportedType) return;
+      const resolvedPlatform = (platformOverride && isPlatformValidForDp(dp, platformOverride))
+        ? platformOverride
+        : getDefaultPlatformForDp(dp);
+      if (!resolvedPlatform) return;
       selected.set(dp.key, {
         dp,
         interval: intervalOverride || dp.defaultInterval,
-        platform: platformOverride || getDefaultPlatformForDp(dp)
+        platform: resolvedPlatform
       });
     }
 
@@ -2149,7 +2191,7 @@
     }
 
     function selectVisible() {
-      const visible = getFilteredDatapoints().slice(0, 100);
+      const visible = getFilteredDatapoints().filter(dp => !dp.isUnsupportedType).slice(0, 100);
       for (const dp of visible) {
         if (!selected.has(dp.key)) selectDp(dp);
       }
@@ -2290,8 +2332,12 @@
           lvlHtml = "<span class=\"lvl-badge lvl-" + dp.lvl + "\" title=\"Requires auth_level >= " + dp.lvl + "\">" + escapeHtml(getLevelName(dp.lvl)) + "</span>";
         }
 
-        let html = "<tr class=\"" + (isSel ? "selected" : "") + "\">";
-        html += "<td><input type=\"checkbox\" " + (isSel ? "checked" : "") + " onchange=\"toggleRow('" + dp.key + "', this.checked)\" /></td>";
+        let html = "<tr class=\"" + (dp.isUnsupportedType ? "row-unsupported" : (isSel ? "selected" : "")) + "\">";
+        if (dp.isUnsupportedType) {
+          html += "<td><input type=\"checkbox\" disabled title=\"Composite " + escapeHtml(dp.type) + " — cannot be polled as a single entity\" /></td>";
+        } else {
+          html += "<td><input type=\"checkbox\" " + (isSel ? "checked" : "") + " onchange=\"toggleRow('" + dp.key + "', this.checked)\" /></td>";
+        }
         html += "<td>";
         if (dp.code) {
           html += "<span class=\"code-pill\">" + escapeHtml(dp.code) + "</span>";
@@ -2327,6 +2373,11 @@
         html += "<div class=\"unit-tag\">" + escapeHtml(dp.type) + gainStr + lenStr + (dp.unit ? " · " + escapeHtml(dp.unit) : "") + "</div></td>";
 
         html += "<td><div class=\"row-controls\">";
+        if (dp.isUnsupportedType) {
+          html += "<div class=\"row-unsupported-note\" title=\"Composite " + escapeHtml(dp.type) + " — cannot be polled as a single entity\">Composite " + escapeHtml(dp.type) + " (not pollable)</div>";
+          html += "</div></td></tr>";
+          return html;
+        }
         html += "<select onchange=\"updateRowField('" + dp.key + "', 'interval', this.value)\" " + (!isSel ? "disabled" : "") + ">";
         for (const iv of ["5s", "10s", "30s", "60s", "300s"]) {
           html += "<option value=\"" + iv + "\" " + (intervalVal === iv ? "selected" : "") + ">Poll: " + iv + "</option>";
@@ -2460,6 +2511,9 @@
       const selectGroups = new Map();
 
       for (const item of selected.values()) {
+        if (!item || !item.dp || item.dp.isUnsupportedType || !isPlatformValidForDp(item.dp, item.platform)) {
+          continue;
+        }
         let targetMap = numericGroups;
         if (item.platform === "binary_sensor") targetMap = binaryGroups;
         else if (item.platform === "text_sensor") targetMap = textGroups;
@@ -2511,7 +2565,18 @@
 
       const intervalOrder = ["5s", "10s", "30s", "60s", "300s"];
 
-      function appendItemLines(dp) {
+      function buildPlatformNameCounts(groupMap) {
+        const counts = new Map();
+        for (const items of groupMap.values()) {
+          for (const entry of items) {
+            const norm = formatSensorName(entry.dp, prefixCode, useEnglishNames).toLowerCase();
+            counts.set(norm, (counts.get(norm) || 0) + 1);
+          }
+        }
+        return counts;
+      }
+
+      function appendItemLines(dp, dupNameCounts) {
         const paramKey = dp.code || dp.name;
         const loc = getLocalizedDp(dp);
         if (includeComments) {
@@ -2529,12 +2594,18 @@
           lines.push("        node_id: " + dp.nodeId);
         }
         if (includeNames) {
-          const safeName = formatSensorName(dp, prefixCode, useEnglishNames).split('"').join('\\"');
+          let rawName = formatSensorName(dp, prefixCode, useEnglishNames);
+          if (dupNameCounts && (dupNameCounts.get(rawName.toLowerCase()) || 0) > 1) {
+            const disambig = dp.code || (dp.hexIdx + ":" + dp.sub.toString(16).toUpperCase().padStart(2, "0"));
+            rawName = rawName + " (" + disambig + ")";
+          }
+          const safeName = rawName.split('"').join('\\"');
           lines.push('        name: "' + safeName + '"');
         }
       }
 
       if (numericGroups.size > 0) {
+        const dupCounts = buildPlatformNameCounts(numericGroups);
         lines.push("sensor:");
         const sortedIntervals = [...numericGroups.keys()].sort(
           (a, b) => intervalOrder.indexOf(a) - intervalOrder.indexOf(b)
@@ -2544,12 +2615,13 @@
           lines.push("  - platform: bdr_ble");
           lines.push("    update_interval: " + interval);
           lines.push("    sensors:");
-          for (const entry of items) appendItemLines(entry.dp);
+          for (const entry of items) appendItemLines(entry.dp, dupCounts);
           lines.push("");
         }
       }
 
       if (binaryGroups.size > 0) {
+        const dupCounts = buildPlatformNameCounts(binaryGroups);
         lines.push("binary_sensor:");
         const sortedIntervals = [...binaryGroups.keys()].sort(
           (a, b) => intervalOrder.indexOf(a) - intervalOrder.indexOf(b)
@@ -2559,12 +2631,13 @@
           lines.push("  - platform: bdr_ble");
           lines.push("    update_interval: " + interval);
           lines.push("    binary_sensors:");
-          for (const entry of items) appendItemLines(entry.dp);
+          for (const entry of items) appendItemLines(entry.dp, dupCounts);
           lines.push("");
         }
       }
 
       if (numberGroups.size > 0) {
+        const dupCounts = buildPlatformNameCounts(numberGroups);
         lines.push("number:");
         const sortedIntervals = [...numberGroups.keys()].sort(
           (a, b) => intervalOrder.indexOf(a) - intervalOrder.indexOf(b)
@@ -2574,12 +2647,13 @@
           lines.push("  - platform: bdr_ble");
           lines.push("    update_interval: " + interval);
           lines.push("    numbers:");
-          for (const entry of items) appendItemLines(entry.dp);
+          for (const entry of items) appendItemLines(entry.dp, dupCounts);
           lines.push("");
         }
       }
 
       if (selectGroups.size > 0) {
+        const dupCounts = buildPlatformNameCounts(selectGroups);
         lines.push("select:");
         const sortedIntervals = [...selectGroups.keys()].sort(
           (a, b) => intervalOrder.indexOf(a) - intervalOrder.indexOf(b)
@@ -2589,12 +2663,13 @@
           lines.push("  - platform: bdr_ble");
           lines.push("    update_interval: " + interval);
           lines.push("    selects:");
-          for (const entry of items) appendItemLines(entry.dp);
+          for (const entry of items) appendItemLines(entry.dp, dupCounts);
           lines.push("");
         }
       }
 
       if (writableTextGroups.size > 0) {
+        const dupCounts = buildPlatformNameCounts(writableTextGroups);
         lines.push("text:");
         const sortedIntervals = [...writableTextGroups.keys()].sort(
           (a, b) => intervalOrder.indexOf(a) - intervalOrder.indexOf(b)
@@ -2604,12 +2679,13 @@
           lines.push("  - platform: bdr_ble");
           lines.push("    update_interval: " + interval);
           lines.push("    texts:");
-          for (const entry of items) appendItemLines(entry.dp);
+          for (const entry of items) appendItemLines(entry.dp, dupCounts);
           lines.push("");
         }
       }
 
       if (datetimeGroups.size > 0) {
+        const dupCounts = buildPlatformNameCounts(datetimeGroups);
         if (!fullConfig) {
           lines.push("# Ensure 'time: - platform: homeassistant' is configured so ESPHome aligns the picker with your local timezone.");
         } else {
@@ -2627,12 +2703,13 @@
           lines.push("  - platform: bdr_ble");
           lines.push("    update_interval: " + interval);
           lines.push("    datetimes:");
-          for (const entry of items) appendItemLines(entry.dp);
+          for (const entry of items) appendItemLines(entry.dp, dupCounts);
           lines.push("");
         }
       }
 
       if (textGroups.size > 0 || fullConfig) {
+        const dupCounts = buildPlatformNameCounts(textGroups);
         lines.push("text_sensor:");
         lines.push("  - platform: bdr_ble");
         lines.push("    status:");
@@ -2641,7 +2718,7 @@
           lines.push("  - platform: bdr_ble");
           lines.push("    update_interval: " + interval);
           lines.push("    sensors:");
-          for (const entry of items) appendItemLines(entry.dp);
+          for (const entry of items) appendItemLines(entry.dp, dupCounts);
         }
       }
 

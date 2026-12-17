@@ -240,7 +240,7 @@ window.BDR_CONFIGURATOR_I18N = {
       "snapConfirmDesc": "This will remove the pasted BDR_SNAPSHOT data and restore the full catalog view.",
       "snapConfirmOk": "Clear Snapshot",
       "selVisConfirmTitle": "Select Visible Datapoints?",
-      "selVisConfirmDesc": "This will add {count} currently visible datapoints (up to 100) to your selection.",
+      "selVisConfirmDesc": "This will add {count} currently visible datapoints to your selection.",
       "clearConfirmTitle": "Clear Selected Datapoints?",
       "clearConfirmDesc": "This will uncheck all {count} selected datapoints and clear the generated YAML.",
       "resetConfirmTitle": "Reset to Defaults?",
@@ -315,7 +315,10 @@ window.BDR_CONFIGURATOR_I18N = {
       "obdCount": " OBD Datapoints",
       "writeBlockedBanner": "⚠️ <strong>Installer/Service parameter(s) ({codes}):</strong> Writing above Level 1 (End User) is restricted in <code>bdr_ble</code> and will not take effect. Recommended to display as a read-only <code>sensor</code> / <code>text_sensor</code>.",
       "writeBlockedSwitchBtn": "Switch to Read-Only",
-      "rowWriteBlocked": "⚠️ L2+ write restricted"
+      "rowWriteBlocked": "⚠️ L2+ write restricted",
+      "showMoreRows": "Show +{step} more",
+      "showAllRows": "Show all ({total})",
+      "ramBudgetWarn": "ℹ️ <strong>{count} entities selected:</strong> <code>bdr_ble</code> has no hard firmware limit, but non-PSRAM ESP32 / ESP32-C6 boards have limited heap (~120–180 entities comfortably alongside Wi-Fi, BLE, and OTA). For larger configs, monitor <code>free heap</code> in logs, put slow parameters on <code>60s</code>–<code>300s</code> intervals, or use an <code>ESP32-S3</code> with PSRAM."
     },
     "bg": {
       "headerTitle": "BDR Thermea / De Dietrich BLE — ESPHome Конструктор",
@@ -358,7 +361,7 @@ window.BDR_CONFIGURATOR_I18N = {
       "snapConfirmDesc": "Това ще премахне поставените данни BDR_SNAPSHOT и ще възстанови пълния каталог.",
       "snapConfirmOk": "Изчисти снимката",
       "selVisConfirmTitle": "Избор на видимите параметри?",
-      "selVisConfirmDesc": "Това ще добави {count} текущо видими параметри (до 100) към вашия избор.",
+      "selVisConfirmDesc": "Това ще добави {count} текущо видими параметри към вашия избор.",
       "clearConfirmTitle": "Изчистване на избора?",
       "clearConfirmDesc": "Това ще премахне отметката от всички {count} избрани параметри и ще изчисти генерирания YAML.",
       "resetConfirmTitle": "Нулиране до настройките по подразбиране?",
@@ -433,7 +436,10 @@ window.BDR_CONFIGURATOR_I18N = {
       "obdCount": " OBD точки с данни",
       "writeBlockedBanner": "⚠️ <strong>Инсталаторски/сервизни параметри ({codes}):</strong> записът над ниво 1 (Потребител) е ограничен в <code>bdr_ble</code> и няма да сработи. Препоръчва се да се показват като <code>sensor</code> / <code>text_sensor</code>.",
       "writeBlockedSwitchBtn": "Превключи на само четене",
-      "rowWriteBlocked": "⚠️ L2+ само четене"
+      "rowWriteBlocked": "⚠️ L2+ само четене",
+      "showMoreRows": "Покажи още +{step}",
+      "showAllRows": "Покажи всички ({total})",
+      "ramBudgetWarn": "ℹ️ <strong>Избрани са {count} обекта:</strong> <code>bdr_ble</code> няма твърдо ограничение във фърмуера, но ESP32 / ESP32-C6 без PSRAM имат ограничен heap (~120–180 обекта комфортно с Wi-Fi, BLE и OTA). За по-големи конфигурации следете <code>free heap</code> в логовете, задайте <code>60s</code>–<code>300s</code> за бавни параметри или използвайте <code>ESP32-S3</code> с PSRAM."
     },
     "cs": {
       "headerTitle": "BDR Thermea / De Dietrich BLE — ESPHome konfigurátor",
@@ -476,7 +482,7 @@ window.BDR_CONFIGURATOR_I18N = {
       "snapConfirmDesc": "Tím se odstraní vložená data BDR_SNAPSHOT a obnoví se celý katalog.",
       "snapConfirmOk": "Vymazat snímek",
       "selVisConfirmTitle": "Vybrat zobrazené datové body?",
-      "selVisConfirmDesc": "Tím přidáte do výběru {count} aktuálně zobrazených datových bodů (maximálně 100).",
+      "selVisConfirmDesc": "Tím přidáte do výběru {count} aktuálně zobrazených datových bodů.",
       "clearConfirmTitle": "Zrušit vybrané datové body?",
       "clearConfirmDesc": "Tím zrušíte výběr všech {count} vybraných datových bodů a vymažete vygenerovaný YAML.",
       "resetConfirmTitle": "Obnovit výchozí nastavení?",
@@ -551,7 +557,10 @@ window.BDR_CONFIGURATOR_I18N = {
       "obdCount": " OBD datových bodů",
       "writeBlockedBanner": "⚠️ <strong>Instalační/servisní parametry ({codes}):</strong> zápis nad úroveň 1 (Uživatel) je v <code>bdr_ble</code> omezen a neprovede se. Doporučuje se zobrazit je jako <code>sensor</code> / <code>text_sensor</code> pouze pro čtení.",
       "writeBlockedSwitchBtn": "Přepnout na jen čtení",
-      "rowWriteBlocked": "⚠️ L2+ jen čtení"
+      "rowWriteBlocked": "⚠️ L2+ jen čtení",
+      "showMoreRows": "Zobrazit dalších +{step}",
+      "showAllRows": "Zobrazit vše ({total})",
+      "ramBudgetWarn": "ℹ️ <strong>Vybráno {count} entit:</strong> <code>bdr_ble</code> nemá pevný limit ve firmwaru, ale desky ESP32 / ESP32-C6 bez PSRAM mají omezenou paměť heap (~120–180 entit pohodlně s Wi-Fi, BLE a OTA). Pro větší konfigurace sledujte <code>free heap</code> v lozích, nastavte pomalé parametry na <code>60s</code>–<code>300s</code> nebo použijte <code>ESP32-S3</code> s PSRAM."
     },
     "da": {
       "headerTitle": "BDR Thermea / De Dietrich BLE — ESPHome-konstruktør",
@@ -594,7 +603,7 @@ window.BDR_CONFIGURATOR_I18N = {
       "snapConfirmDesc": "Dette fjerner de indsatte BDR_SNAPSHOT-data og gendanner hele kataloget.",
       "snapConfirmOk": "Ryd snapshot",
       "selVisConfirmTitle": "Vælg synlige datapunkter?",
-      "selVisConfirmDesc": "Dette vil tilføje {count} aktuelt synlige datapunkter (op til 100) til dit valg.",
+      "selVisConfirmDesc": "Dette vil tilføje {count} aktuelt synlige datapunkter til dit valg.",
       "clearConfirmTitle": "Ryd valgte datapunkter?",
       "clearConfirmDesc": "Dette vil fjerne markeringen af alle {count} valgte datapunkter og rydde den genererede YAML.",
       "resetConfirmTitle": "Nulstil til standarder?",
@@ -669,7 +678,10 @@ window.BDR_CONFIGURATOR_I18N = {
       "obdCount": " OBD-datapunkter",
       "writeBlockedBanner": "⚠️ <strong>Installatør-/serviceparametre ({codes}):</strong> skrivning over niveau 1 (Slutbruger) er begrænset i <code>bdr_ble</code> og træder ikke i kraft. Det anbefales at vise dem som skrivebeskyttet <code>sensor</code> / <code>text_sensor</code>.",
       "writeBlockedSwitchBtn": "Skift til skrivebeskyttet",
-      "rowWriteBlocked": "⚠️ L2+ skrivebeskyttet"
+      "rowWriteBlocked": "⚠️ L2+ skrivebeskyttet",
+      "showMoreRows": "Vis +{step} flere",
+      "showAllRows": "Vis alle ({total})",
+      "ramBudgetWarn": "ℹ️ <strong>{count} entiteter valgt:</strong> <code>bdr_ble</code> har ingen fast firmwaregrænse, men ESP32 / ESP32-C6 uden PSRAM har begrænset heap (~120–180 entiteter komfortabelt sammen med Wi-Fi, BLE og OTA). Ved større konfigurationer bør du overvåge <code>free heap</code> i loggen, sætte langsomme parametre til <code>60s</code>–<code>300s</code> eller bruge en <code>ESP32-S3</code> med PSRAM."
     },
     "de": {
       "headerTitle": "BDR Thermea / Brötje / Remeha / De Dietrich BLE — ESPHome-Konfigurator",
@@ -712,7 +724,7 @@ window.BDR_CONFIGURATOR_I18N = {
       "snapConfirmDesc": "Die eingefügten BDR_SNAPSHOT-Daten werden entfernt und der vollständige Katalog wird wiederhergestellt.",
       "snapConfirmOk": "Snapshot löschen",
       "selVisConfirmTitle": "Sichtbare Datenpunkte auswählen?",
-      "selVisConfirmDesc": "Dadurch werden {count} aktuell sichtbare Datenpunkte (bis zu 100) zu Ihrer Auswahl hinzugefügt.",
+      "selVisConfirmDesc": "Dadurch werden {count} aktuell sichtbare Datenpunkte zu Ihrer Auswahl hinzugefügt.",
       "clearConfirmTitle": "Ausgewählte Datenpunkte leeren?",
       "clearConfirmDesc": "Dadurch werden alle {count} ausgewählten Datenpunkte abgewählt und das generierte YAML geleert.",
       "resetConfirmTitle": "Auf Standardwerte zurücksetzen?",
@@ -787,7 +799,10 @@ window.BDR_CONFIGURATOR_I18N = {
       "obdCount": " OBD-Datenpunkte",
       "writeBlockedBanner": "⚠️ <strong>Fachhandwerker-/Serviceparameter ({codes}):</strong> Schreiben oberhalb von Stufe 1 (Endbenutzer) ist in <code>bdr_ble</code> eingeschränkt und wird nicht ausgeführt. Es wird empfohlen, diese als schreibgeschützten <code>sensor</code> / <code>text_sensor</code> anzuzeigen.",
       "writeBlockedSwitchBtn": "Auf Nur-Lesen umstellen",
-      "rowWriteBlocked": "⚠️ L2+ Schreibschutz"
+      "rowWriteBlocked": "⚠️ L2+ Schreibschutz",
+      "showMoreRows": "+{step} weitere anzeigen",
+      "showAllRows": "Alle anzeigen ({total})",
+      "ramBudgetWarn": "ℹ️ <strong>{count} Entitäten ausgewählt:</strong> <code>bdr_ble</code> hat kein festes Firmware-Limit, aber ESP32 / ESP32-C6 ohne PSRAM besitzen begrenzten Heap (~120–180 Entitäten problemlos neben Wi-Fi, BLE und OTA). Überwachen Sie bei größeren Konfigurationen <code>free heap</code> im Log, legen Sie langsame Parameter auf <code>60s</code>–<code>300s</code> oder nutzen Sie einen <code>ESP32-S3</code> mit PSRAM."
     },
     "el": {
       "headerTitle": "BDR Thermea / De Dietrich BLE — Κατασκευαστής ESPHome",
@@ -830,7 +845,7 @@ window.BDR_CONFIGURATOR_I18N = {
       "snapConfirmDesc": "Αυτό θα αφαιρέσει τα δεδομένα BDR_SNAPSHOT και θα επαναφέρει τον πλήρη κατάλογο.",
       "snapConfirmOk": "Εκκαθάριση",
       "selVisConfirmTitle": "Επιλογή ορατών σημείων δεδομένων;",
-      "selVisConfirmDesc": "Αυτό θα προσθέσει {count} τρέχοντα ορατά σημεία δεδομένων (έως 100) στην επιλογή σας.",
+      "selVisConfirmDesc": "Αυτό θα προσθέσει {count} τρέχοντα ορατά σημεία δεδομένων στην επιλογή σας.",
       "clearConfirmTitle": "Καθαρισμός επιλεγμένων σημείων;",
       "clearConfirmDesc": "Αυτό θα αποεπιλέξει και τα {count} επιλεγμένα σημεία δεδομένων και θα καθαρίσει το παραγόμενο YAML.",
       "resetConfirmTitle": "Επαναφορά προεπιλογών;",
@@ -905,7 +920,10 @@ window.BDR_CONFIGURATOR_I18N = {
       "obdCount": " Σημεία Δεδομένων OBD",
       "writeBlockedBanner": "⚠️ <strong>Παράμετροι εγκαταστάτη/σέρβις ({codes}):</strong> η εγγραφή πάνω από το επίπεδο 1 (Τελικός Χρήστης) περιορίζεται στο <code>bdr_ble</code> και δεν θα εφαρμοστεί. Συνιστάται η εμφάνιση ως <code>sensor</code> / <code>text_sensor</code> μόνο για ανάγνωση.",
       "writeBlockedSwitchBtn": "Αλλαγή σε μόνο ανάγνωση",
-      "rowWriteBlocked": "⚠️ L2+ μόνο ανάγνωση"
+      "rowWriteBlocked": "⚠️ L2+ μόνο ανάγνωση",
+      "showMoreRows": "Εμφάνιση +{step} ακόμη",
+      "showAllRows": "Εμφάνιση όλων ({total})",
+      "ramBudgetWarn": "ℹ️ <strong>Επιλέχθηκαν {count} οντότητες:</strong> Το <code>bdr_ble</code> δεν έχει σκληρό όριο firmware, αλλά τα ESP32 / ESP32-C6 χωρίς PSRAM έχουν περιορισμένο heap (~120–180 οντότητες άνετα με Wi-Fi, BLE και OTA). Για μεγαλύτερες ρυθμίσεις ελέγξτε το <code>free heap</code> στα logs, ρυθμίστε αργές παραμέτρους σε <code>60s</code>–<code>300s</code> ή χρησιμοποιήστε <code>ESP32-S3</code> με PSRAM."
     },
     "es": {
       "headerTitle": "BDR Thermea / Baxi / De Dietrich BLE — Configurador ESPHome",
@@ -948,7 +966,7 @@ window.BDR_CONFIGURATOR_I18N = {
       "snapConfirmDesc": "Se eliminarán los datos BDR_SNAPSHOT pegados y se restaurará el catálogo completo.",
       "snapConfirmOk": "Borrar snapshot",
       "selVisConfirmTitle": "¿Seleccionar puntos de datos visibles?",
-      "selVisConfirmDesc": "Esto añadirá {count} puntos de datos visibles actualmente (hasta 100) a tu selección.",
+      "selVisConfirmDesc": "Esto añadirá {count} puntos de datos visibles actualmente a tu selección.",
       "clearConfirmTitle": "¿Limpiar puntos de datos seleccionados?",
       "clearConfirmDesc": "Esto desmarcará los {count} puntos de datos seleccionados y limpiará el YAML generado.",
       "resetConfirmTitle": "¿Restablecer valores por defecto?",
@@ -1023,7 +1041,10 @@ window.BDR_CONFIGURATOR_I18N = {
       "obdCount": " puntos OBD",
       "writeBlockedBanner": "⚠️ <strong>Parámetro(s) de instalador/servicio ({codes}):</strong> la escritura por encima del nivel 1 (Usuario) está restringida en <code>bdr_ble</code> y no surtirá efecto. Se recomienda mostrarlos como <code>sensor</code> / <code>text_sensor</code> de solo lectura.",
       "writeBlockedSwitchBtn": "Cambiar a solo lectura",
-      "rowWriteBlocked": "⚠️ L2+ solo lectura"
+      "rowWriteBlocked": "⚠️ L2+ solo lectura",
+      "showMoreRows": "Mostrar +{step} más",
+      "showAllRows": "Mostrar todos ({total})",
+      "ramBudgetWarn": "ℹ️ <strong>{count} entidades seleccionadas:</strong> <code>bdr_ble</code> no tiene límite fijo en firmware, pero las placas ESP32 / ESP32-C6 sin PSRAM tienen heap limitado (~120–180 entidades cómodamente junto con Wi-Fi, BLE y OTA). Para configuraciones mayores, supervisa <code>free heap</code> en los logs, pon los parámetros lentos en <code>60s</code>–<code>300s</code> o usa un <code>ESP32-S3</code> con PSRAM."
     },
     "et": {
       "headerTitle": "BDR Thermea / De Dietrich BLE — ESPHome konstruktor",
@@ -1066,7 +1087,7 @@ window.BDR_CONFIGURATOR_I18N = {
       "snapConfirmDesc": "See eemaldab kleebitud BDR_SNAPSHOT andmed ja taastab täieliku kataloogi.",
       "snapConfirmOk": "Kustuta hetktõmmis",
       "selVisConfirmTitle": "Kas valida nähtavad andmepunktid?",
-      "selVisConfirmDesc": "See lisab sinu valikusse {count} hetkel nähtavat andmepunkti (kuni 100).",
+      "selVisConfirmDesc": "See lisab sinu valikusse {count} hetkel nähtavat andmepunkti.",
       "clearConfirmTitle": "Kas tühjendada valitud andmepunktid?",
       "clearConfirmDesc": "See eemaldab märgistuse kõigilt {count} valitud andmepunktilt ja tühjendab loodud YAML-i.",
       "resetConfirmTitle": "Kas taastada vaikeväärtused?",
@@ -1141,7 +1162,10 @@ window.BDR_CONFIGURATOR_I18N = {
       "obdCount": " OBD-andmepunkti",
       "writeBlockedBanner": "⚠️ <strong>Paigaldaja/hoolduse parameetrid ({codes}):</strong> kirjutamine üle 1. taseme (Lõppkasutaja) on <code>bdr_ble</code>-s piiratud ega rakendu. Soovitatav kuvada ainult lugemisõigusega <code>sensor</code> / <code>text_sensor</code> üksusena.",
       "writeBlockedSwitchBtn": "Lülita ainult lugemisele",
-      "rowWriteBlocked": "⚠️ L2+ ainult lugemine"
+      "rowWriteBlocked": "⚠️ L2+ ainult lugemine",
+      "showMoreRows": "Näita veel +{step}",
+      "showAllRows": "Näita kõiki ({total})",
+      "ramBudgetWarn": "ℹ️ <strong>Valitud {count} olemit:</strong> <code>bdr_ble</code> püsivaral puudub kindel piirang, kuid ilma PSRAM-ita ESP32 / ESP32-C6 plaatidel on piiratud heap-mälu (~120–180 olemit mugavalt koos Wi-Fi, BLE ja OTA-ga). Suuremate seadistuste korral jälgi logis <code>free heap</code> väärtust, määra aeglased parameetrid <code>60s</code>–<code>300s</code> peale või kasuta PSRAM-iga <code>ESP32-S3</code>."
     },
     "fi": {
       "headerTitle": "BDR Thermea / De Dietrich BLE — ESPHome-konfiguraattori",
@@ -1184,7 +1208,7 @@ window.BDR_CONFIGURATOR_I18N = {
       "snapConfirmDesc": "Tämä poistaa liitetyt BDR_SNAPSHOT-tiedot ja palauttaa koko luettelon.",
       "snapConfirmOk": "Tyhjennä",
       "selVisConfirmTitle": "Valitaanko näkyvät datapisteet?",
-      "selVisConfirmDesc": "Tämä lisää {count} tällä hetkellä näkyvää datapistettä (enintään 100) valintaasi.",
+      "selVisConfirmDesc": "Tämä lisää {count} tällä hetkellä näkyvää datapistettä valintaasi.",
       "clearConfirmTitle": "Tyhjennetäänkö valitut datapisteet?",
       "clearConfirmDesc": "Tämä poistaa valinnan kaikista {count} valitusta datapisteestä ja tyhjentää luodun YAML-koodin.",
       "resetConfirmTitle": "Palautetaanko oletusasetukset?",
@@ -1259,7 +1283,10 @@ window.BDR_CONFIGURATOR_I18N = {
       "obdCount": " OBD-datapistettä",
       "writeBlockedBanner": "⚠️ <strong>Asentaja-/huoltoparametrit ({codes}):</strong> kirjoittaminen tason 1 (Loppukäyttäjä) yläpuolella on estetty <code>bdr_ble</code>-komponentissa eikä tule voimaan. Suositellaan näytettäväksi vain luku -muodossa (<code>sensor</code> / <code>text_sensor</code>).",
       "writeBlockedSwitchBtn": "Vaihda vain luku -tilaan",
-      "rowWriteBlocked": "⚠️ L2+ vain luku"
+      "rowWriteBlocked": "⚠️ L2+ vain luku",
+      "showMoreRows": "Näytä +{step} lisää",
+      "showAllRows": "Näytä kaikki ({total})",
+      "ramBudgetWarn": "ℹ️ <strong>{count} entiteettiä valittu:</strong> <code>bdr_ble</code>-laiteohjelmistossa ei ole kiinteää rajaa, mutta ilman PSRAM-muistia olevilla ESP32 / ESP32-C6 -levyillä on rajallinen heap (~120–180 entiteettiä mukavasti Wi-Fi:n, BLE:n ja OTA:n kanssa). Seuraa suuremmissa määrityksissä <code>free heap</code> -lokia, aseta hitaat parametrit <code>60s</code>–<code>300s</code> -välille tai käytä PSRAM-muistillista <code>ESP32-S3</code>-levyä."
     },
     "fr": {
       "headerTitle": "BDR Thermea / De Dietrich / Chappée BLE — Configurateur ESPHome",
@@ -1302,7 +1329,7 @@ window.BDR_CONFIGURATOR_I18N = {
       "snapConfirmDesc": "Les données BDR_SNAPSHOT collées seront supprimées et le catalogue complet sera restauré.",
       "snapConfirmOk": "Effacer le snapshot",
       "selVisConfirmTitle": "Sélectionner les points de données visibles ?",
-      "selVisConfirmDesc": "Cela ajoutera {count} points de données actuellement visibles (jusqu'à 100) à votre sélection.",
+      "selVisConfirmDesc": "Cela ajoutera {count} points de données actuellement visibles à votre sélection.",
       "clearConfirmTitle": "Effacer la sélection ?",
       "clearConfirmDesc": "Cela décochera les {count} points de données sélectionnés et videra le YAML généré.",
       "resetConfirmTitle": "Réinitialiser aux valeurs par défaut ?",
@@ -1377,7 +1404,10 @@ window.BDR_CONFIGURATOR_I18N = {
       "obdCount": " points OBD",
       "writeBlockedBanner": "⚠️ <strong>Paramètre(s) installateur/SAV ({codes}) :</strong> l'écriture au-delà du niveau 1 (Utilisateur) est restreinte dans <code>bdr_ble</code> et ne prendra pas effet. Il est recommandé de les afficher en lecture seule (<code>sensor</code> / <code>text_sensor</code>).",
       "writeBlockedSwitchBtn": "Passer en lecture seule",
-      "rowWriteBlocked": "⚠️ L2+ lecture seule"
+      "rowWriteBlocked": "⚠️ L2+ lecture seule",
+      "showMoreRows": "Afficher +{step} de plus",
+      "showAllRows": "Tout afficher ({total})",
+      "ramBudgetWarn": "ℹ️ <strong>{count} entités sélectionnées :</strong> <code>bdr_ble</code> n'a pas de limite fixe dans le firmware, mais les ESP32 / ESP32-C6 sans PSRAM ont une RAM limitée (~120–180 entités confortablement avec Wi-Fi, BLE et OTA). Pour les configurations plus grandes, surveillez <code>free heap</code> dans les logs, espacez les paramètres lents sur <code>60s</code>–<code>300s</code> ou utilisez un <code>ESP32-S3</code> avec PSRAM."
     },
     "hr": {
       "headerTitle": "BDR Thermea / De Dietrich BLE — ESPHome konfigurator",
@@ -1420,7 +1450,7 @@ window.BDR_CONFIGURATOR_I18N = {
       "snapConfirmDesc": "Uklonit će se zalijepljeni BDR_SNAPSHOT podaci i vratiti puni katalog.",
       "snapConfirmOk": "Obriši snimku",
       "selVisConfirmTitle": "Odabrati vidljive podatkovne točke?",
-      "selVisConfirmDesc": "Ovo će dodati {count} trenutno vidljivih podatkovnih točaka (do 100) u vaš odabir.",
+      "selVisConfirmDesc": "Ovo će dodati {count} trenutno vidljivih podatkovnih točaka u vaš odabir.",
       "clearConfirmTitle": "Očistiti odabrane podatkovne točke?",
       "clearConfirmDesc": "Ovo će poništiti odabir svih {count} odabranih točaka i očistiti generirani YAML.",
       "resetConfirmTitle": "Vratiti na zadane postavke?",
@@ -1495,7 +1525,10 @@ window.BDR_CONFIGURATOR_I18N = {
       "obdCount": " OBD podatkovnih točaka",
       "writeBlockedBanner": "⚠️ <strong>Instalaterski/servisni parametri ({codes}):</strong> zapisivanje iznad razine 1 (Korisnik) ograničeno je u <code>bdr_ble</code> i neće se izvršiti. Preporučuje se prikaz kao <code>sensor</code> / <code>text_sensor</code> samo za čitanje.",
       "writeBlockedSwitchBtn": "Prebaci na samo čitanje",
-      "rowWriteBlocked": "⚠️ L2+ samo čitanje"
+      "rowWriteBlocked": "⚠️ L2+ samo čitanje",
+      "showMoreRows": "Prikaži još +{step}",
+      "showAllRows": "Prikaži sve ({total})",
+      "ramBudgetWarn": "ℹ️ <strong>Odabrano {count} entiteta:</strong> <code>bdr_ble</code> nema fiksno ograničenje u firmwareu, ali ESP32 / ESP32-C6 ploče bez PSRAM-a imaju ograničen heap (~120–180 entiteta ugodno uz Wi-Fi, BLE i OTA). Za veće konfiguracije pratite <code>free heap</code> u zapisnicima, postavite spore parametre na <code>60s</code>–<code>300s</code> ili koristite <code>ESP32-S3</code> s PSRAM-om."
     },
     "hu": {
       "headerTitle": "BDR Thermea / De Dietrich BLE — ESPHome konfigurátor",
@@ -1538,7 +1571,7 @@ window.BDR_CONFIGURATOR_I18N = {
       "snapConfirmDesc": "Ez eltávolítja a beillesztett BDR_SNAPSHOT adatokat, és visszaállítja a teljes katalógust.",
       "snapConfirmOk": "Pillanatkép törlése",
       "selVisConfirmTitle": "Kijelöli a látható adatpontokat?",
-      "selVisConfirmDesc": "Ez {count} jelenleg látható adatpontot (legfeljebb 100-at) ad hozzá a kijelöléshez.",
+      "selVisConfirmDesc": "Ez {count} jelenleg látható adatpontot ad hozzá a kijelöléshez.",
       "clearConfirmTitle": "Törli a kijelölt adatpontokat?",
       "clearConfirmDesc": "Ez törli mind a(z) {count} kijelölt adatpont jelölését és kiüríti a generált YAML-t.",
       "resetConfirmTitle": "Visszaállítja az alapértelmezéseket?",
@@ -1613,7 +1646,10 @@ window.BDR_CONFIGURATOR_I18N = {
       "obdCount": " OBD adatpont",
       "writeBlockedBanner": "⚠️ <strong>Telepítői/szervizparaméterek ({codes}):</strong> az 1. szint (Végfelhasználó) feletti írás korlátozott a <code>bdr_ble</code> komponensben, és nem lép életbe. Javasolt csak olvasható <code>sensor</code> / <code>text_sensor</code> entitásként megjeleníteni.",
       "writeBlockedSwitchBtn": "Váltás csak olvashatóra",
-      "rowWriteBlocked": "⚠️ L2+ csak olvasható"
+      "rowWriteBlocked": "⚠️ L2+ csak olvasható",
+      "showMoreRows": "További +{step} megjelenítése",
+      "showAllRows": "Összes megjelenítése ({total})",
+      "ramBudgetWarn": "ℹ️ <strong>{count} entitás kiválasztva:</strong> a <code>bdr_ble</code> firmware-ben nincs fix korlát, de a PSRAM nélküli ESP32 / ESP32-C6 kártyák heap memóriája korlátozott (~120–180 entitás kényelmesen Wi-Fi, BLE és OTA mellett). Nagyobb konfigurációknál figyeld a <code>free heap</code> értéket a naplóban, állítsd a lassú paramétereket <code>60s</code>–<code>300s</code>-ra, vagy használj PSRAM-os <code>ESP32-S3</code>-at."
     },
     "it": {
       "headerTitle": "BDR Thermea / Baxi / De Dietrich BLE — Configuratore ESPHome",
@@ -1656,7 +1692,7 @@ window.BDR_CONFIGURATOR_I18N = {
       "snapConfirmDesc": "I dati BDR_SNAPSHOT incollati verranno rimossi e verrà ripristinato il catalogo completo.",
       "snapConfirmOk": "Cancella snapshot",
       "selVisConfirmTitle": "Selezionare i punti dati visibili?",
-      "selVisConfirmDesc": "Questo aggiungerà {count} punti dati attualmente visibili (fino a 100) alla tua selezione.",
+      "selVisConfirmDesc": "Questo aggiungerà {count} punti dati attualmente visibili alla tua selezione.",
       "clearConfirmTitle": "Cancellare la selezione?",
       "clearConfirmDesc": "Questo deselezionerà tutti i {count} punti dati selezionati e svuoterà lo YAML generato.",
       "resetConfirmTitle": "Ripristinare i valori predefiniti?",
@@ -1731,7 +1767,10 @@ window.BDR_CONFIGURATOR_I18N = {
       "obdCount": " parametri OBD",
       "writeBlockedBanner": "⚠️ <strong>Parametri installatore/assistenza ({codes}):</strong> la scrittura oltre il livello 1 (Utente) è limitata in <code>bdr_ble</code> e non avrà effetto. Si consiglia di visualizzarli come <code>sensor</code> / <code>text_sensor</code> in sola lettura.",
       "writeBlockedSwitchBtn": "Passa a sola lettura",
-      "rowWriteBlocked": "⚠️ L2+ sola lettura"
+      "rowWriteBlocked": "⚠️ L2+ sola lettura",
+      "showMoreRows": "Mostra altri +{step}",
+      "showAllRows": "Mostra tutti ({total})",
+      "ramBudgetWarn": "ℹ️ <strong>{count} entità selezionate:</strong> <code>bdr_ble</code> non ha un limite fisso nel firmware, ma le schede ESP32 / ESP32-C6 senza PSRAM hanno heap limitato (~120–180 entità comodamente con Wi-Fi, BLE e OTA). Per configurazioni più grandi monitora <code>free heap</code> nei log, imposta i parametri lenti su <code>60s</code>–<code>300s</code> o usa un <code>ESP32-S3</code> con PSRAM."
     },
     "lt": {
       "headerTitle": "BDR Thermea / De Dietrich BLE — ESPHome konstruktorius",
@@ -1774,7 +1813,7 @@ window.BDR_CONFIGURATOR_I18N = {
       "snapConfirmDesc": "Tai pašalins įklijuotus BDR_SNAPSHOT duomenis ir atkurs visą katalogą.",
       "snapConfirmOk": "Išvalyti",
       "selVisConfirmTitle": "Pasirinkti matomus duomenų taškus?",
-      "selVisConfirmDesc": "Tai pridės {count} šiuo metu matomus duomenų taškus (iki 100) prie jūsų pasirinkimo.",
+      "selVisConfirmDesc": "Tai pridės {count} šiuo metu matomus duomenų taškus prie jūsų pasirinkimo.",
       "clearConfirmTitle": "Išvalyti pasirinktus duomenų taškus?",
       "clearConfirmDesc": "Tai atžymės visus {count} pasirinktus duomenų taškus ir išvalys sugeneruotą YAML.",
       "resetConfirmTitle": "Atkurti numatytuosius nustatymus?",
@@ -1849,7 +1888,10 @@ window.BDR_CONFIGURATOR_I18N = {
       "obdCount": " OBD duomenų taškai",
       "writeBlockedBanner": "⚠️ <strong>Montuotojo/serviso parametrai ({codes}):</strong> rašymas virš 1 lygio (Galutinis vartotojas) yra apribotas <code>bdr_ble</code> ir nesuveiks. Rekomenduojama rodyti kaip tik skaitomą <code>sensor</code> / <code>text_sensor</code>.",
       "writeBlockedSwitchBtn": "Perjungti į tik skaitymą",
-      "rowWriteBlocked": "⚠️ L2+ tik skaitymui"
+      "rowWriteBlocked": "⚠️ L2+ tik skaitymui",
+      "showMoreRows": "Rodyti dar +{step}",
+      "showAllRows": "Rodyti visus ({total})",
+      "ramBudgetWarn": "ℹ️ <strong>Pasirinkta {count} objektų:</strong> <code>bdr_ble</code> neturi griežto programinės įrangos limito, tačiau ESP32 / ESP32-C6 be PSRAM turi ribotą heap atmintį (~120–180 objektų patogiai su Wi-Fi, BLE ir OTA). Didesnėms konfigūracijoms stebėkite <code>free heap</code> žurnaluose, nustatykite lėtus parametrus į <code>60s</code>–<code>300s</code> arba naudokite <code>ESP32-S3</code> su PSRAM."
     },
     "lv": {
       "headerTitle": "BDR Thermea / De Dietrich BLE — ESPHome konstruktors",
@@ -1892,7 +1934,7 @@ window.BDR_CONFIGURATOR_I18N = {
       "snapConfirmDesc": "Tiks noņemti ielīmētie BDR_SNAPSHOT dati un atjaunots pilns katalogs.",
       "snapConfirmOk": "Notīrīt",
       "selVisConfirmTitle": "Atlasīt redzamos datu punktus?",
-      "selVisConfirmDesc": "Tas pievienos jūsu atlasei {count} pašlaik redzamos datu punktus (līdz 100).",
+      "selVisConfirmDesc": "Tas pievienos jūsu atlasei {count} pašlaik redzamos datu punktus.",
       "clearConfirmTitle": "Notīrīt atlasītos datu punktus?",
       "clearConfirmDesc": "Tas noņems atzīmi visiem {count} atlasītajiem datu punktiem un notīrīs ģenerēto YAML.",
       "resetConfirmTitle": "Atiestatīt uz noklusējumu?",
@@ -1967,7 +2009,10 @@ window.BDR_CONFIGURATOR_I18N = {
       "obdCount": " OBD datu punkti",
       "writeBlockedBanner": "⚠️ <strong>Uzstādītāja/servisa parametri ({codes}):</strong> rakstīšana virs 1. līmeņa (Galalietotājs) ir ierobežota <code>bdr_ble</code> un nedarbosies. Ieteicams attēlot kā tikai lasāmu <code>sensor</code> / <code>text_sensor</code>.",
       "writeBlockedSwitchBtn": "Pārslēgt uz tikai lasīšanu",
-      "rowWriteBlocked": "⚠️ L2+ tikai lasīšanai"
+      "rowWriteBlocked": "⚠️ L2+ tikai lasīšanai",
+      "showMoreRows": "Rādīt vēl +{step}",
+      "showAllRows": "Rādīt visus ({total})",
+      "ramBudgetWarn": "ℹ️ <strong>Atlasītas {count} vienības:</strong> <code>bdr_ble</code> programmaparatūrā nav fiksēta limita, bet ESP32 / ESP32-C6 bez PSRAM ir ierobežota heap atmiņa (~120–180 vienības ērti kopā ar Wi-Fi, BLE un OTA). Lielākām konfigurācijām sekojiet <code>free heap</code> žurnālos, iestatiet lēnos parametrus uz <code>60s</code>–<code>300s</code> vai izmantojiet <code>ESP32-S3</code> ar PSRAM."
     },
     "nb": {
       "headerTitle": "BDR Thermea / De Dietrich BLE — ESPHome-konstruktør",
@@ -2010,7 +2055,7 @@ window.BDR_CONFIGURATOR_I18N = {
       "snapConfirmDesc": "Dette fjerner de innlimte BDR_SNAPSHOT-dataene og gjenoppretter hele katalogen.",
       "snapConfirmOk": "Tøm snapshot",
       "selVisConfirmTitle": "Velge synlige datapunkter?",
-      "selVisConfirmDesc": "Dette vil legge til {count} synlige datapunkter (opptil 100) i utvalget ditt.",
+      "selVisConfirmDesc": "Dette vil legge til {count} synlige datapunkter i utvalget ditt.",
       "clearConfirmTitle": "Tømme valgte datapunkter?",
       "clearConfirmDesc": "Dette vil fjerne avmerkingen for alle {count} valgte datapunkter og tømme generert YAML.",
       "resetConfirmTitle": "Tilbakestille til standard?",
@@ -2085,7 +2130,10 @@ window.BDR_CONFIGURATOR_I18N = {
       "obdCount": " OBD-datapunkter",
       "writeBlockedBanner": "⚠️ <strong>Installatør-/serviceparametere ({codes}):</strong> skriving over nivå 1 (Sluttbruker) er begrenset i <code>bdr_ble</code> og vil ikke tre i kraft. Anbefales å vises som skrivebeskyttet <code>sensor</code> / <code>text_sensor</code>.",
       "writeBlockedSwitchBtn": "Bytt til skrivebeskyttet",
-      "rowWriteBlocked": "⚠️ L2+ skrivebeskyttet"
+      "rowWriteBlocked": "⚠️ L2+ skrivebeskyttet",
+      "showMoreRows": "Vis +{step} til",
+      "showAllRows": "Vis alle ({total})",
+      "ramBudgetWarn": "ℹ️ <strong>{count} entiteter valgt:</strong> <code>bdr_ble</code> har ingen fast firmwaregrense, men ESP32 / ESP32-C6 uten PSRAM har begrenset heap (~120–180 entiteter komfortabelt sammen med Wi-Fi, BLE og OTA). For større oppsett bør du følge med på <code>free heap</code> i loggen, sette trege parametere til <code>60s</code>–<code>300s</code> eller bruke en <code>ESP32-S3</code> med PSRAM."
     },
     "nl": {
       "headerTitle": "BDR Thermea / Remeha / De Dietrich BLE — ESPHome Configurator",
@@ -2128,7 +2176,7 @@ window.BDR_CONFIGURATOR_I18N = {
       "snapConfirmDesc": "De geplakte BDR_SNAPSHOT-gegevens worden verwijderd en de volledige catalogus wordt hersteld.",
       "snapConfirmOk": "Snapshot wissen",
       "selVisConfirmTitle": "Zichtbare datapunten selecteren?",
-      "selVisConfirmDesc": "Hiermee worden {count} momenteel zichtbare datapunten (tot 100) aan je selectie toegevoegd.",
+      "selVisConfirmDesc": "Hiermee worden {count} momenteel zichtbare datapunten aan je selectie toegevoegd.",
       "clearConfirmTitle": "Geselecteerde datapunten wissen?",
       "clearConfirmDesc": "Hiermee worden alle {count} geselecteerde datapunten gedeselecteerd en wordt de gegenereerde YAML gewist.",
       "resetConfirmTitle": "Standaardwaarden herstellen?",
@@ -2203,7 +2251,10 @@ window.BDR_CONFIGURATOR_I18N = {
       "obdCount": " OBD-datapunten",
       "writeBlockedBanner": "⚠️ <strong>Installateurs-/serviceparameter(s) ({codes}):</strong> schrijven boven niveau 1 (Gebruiker) is beperkt in <code>bdr_ble</code> en werkt niet. Aanbevolen om weer te geven als alleen-lezen <code>sensor</code> / <code>text_sensor</code>.",
       "writeBlockedSwitchBtn": "Zet op alleen-lezen",
-      "rowWriteBlocked": "⚠️ L2+ alleen-lezen"
+      "rowWriteBlocked": "⚠️ L2+ alleen-lezen",
+      "showMoreRows": "Toon +{step} meer",
+      "showAllRows": "Toon alle ({total})",
+      "ramBudgetWarn": "ℹ️ <strong>{count} entiteiten geselecteerd:</strong> <code>bdr_ble</code> heeft geen vaste firmwarelimiet, maar ESP32 / ESP32-C6 zonder PSRAM heeft beperkte heap (~120–180 entiteiten comfortabel naast Wi-Fi, BLE en OTA). Let bij grotere configuraties op <code>free heap</code> in de logs, zet trage parameters op <code>60s</code>–<code>300s</code> of gebruik een <code>ESP32-S3</code> met PSRAM."
     },
     "pl": {
       "headerTitle": "BDR Thermea / De Dietrich / Baxi / Remeha BLE — Konfigurator ESPHome",
@@ -2246,7 +2297,7 @@ window.BDR_CONFIGURATOR_I18N = {
       "snapConfirmDesc": "Spowoduje to usunięcie wklejonych danych BDR_SNAPSHOT i przywrócenie pełnego katalogu.",
       "snapConfirmOk": "Wyczyść migawkę",
       "selVisConfirmTitle": "Zaznaczyć widoczne punkty danych?",
-      "selVisConfirmDesc": "Dodane zostanie {count} obecnie widocznych punktów danych (maksymalnie 100) do Twojego wyboru.",
+      "selVisConfirmDesc": "Dodane zostanie {count} obecnie widocznych punktów danych do Twojego wyboru.",
       "clearConfirmTitle": "Wyczyścić zaznaczone punkty danych?",
       "clearConfirmDesc": "Odznaczonych zostanie wszystkich {count} wybranych punktów danych, a wygenerowany YAML zostanie wyczyszczony.",
       "resetConfirmTitle": "Przywrócić ustawienia domyślne?",
@@ -2321,7 +2372,10 @@ window.BDR_CONFIGURATOR_I18N = {
       "obdCount": " punktów OBD",
       "writeBlockedBanner": "⚠️ <strong>Parametry instalatora/serwisu ({codes}):</strong> zapis powyżej poziomu 1 (Użytkownik) jest zablokowany w <code>bdr_ble</code> i nie zadziała. Zalecane jest wyświetlanie ich jako <code>sensor</code> / <code>text_sensor</code>.",
       "writeBlockedSwitchBtn": "Przełącz na tylko odczyt",
-      "rowWriteBlocked": "⚠️ L2+ tylko odczyt"
+      "rowWriteBlocked": "⚠️ L2+ tylko odczyt",
+      "showMoreRows": "Pokaż jeszcze +{step}",
+      "showAllRows": "Pokaż wszystkie ({total})",
+      "ramBudgetWarn": "ℹ️ <strong>Wybrano {count} encji:</strong> <code>bdr_ble</code> nie ma sztywnego limitu w firmware, ale płytki ESP32 / ESP32-C6 bez PSRAM mają ograniczony heap (~120–180 encji komfortowo z Wi-Fi, BLE i OTA). Przy większych konfiguracjach monitoruj <code>free heap</code> w logach, ustaw wolne parametry na <code>60s</code>–<code>300s</code> lub użyj <code>ESP32-S3</code> z PSRAM."
     },
     "pt": {
       "headerTitle": "BDR Thermea / De Dietrich BLE — Construtor ESPHome",
@@ -2364,7 +2418,7 @@ window.BDR_CONFIGURATOR_I18N = {
       "snapConfirmDesc": "Isto removerá os dados BDR_SNAPSHOT colados e restaurará o catálogo completo.",
       "snapConfirmOk": "Limpar snapshot",
       "selVisConfirmTitle": "Selecionar pontos de dados visíveis?",
-      "selVisConfirmDesc": "Isto irá adicionar {count} pontos de dados atualmente visíveis (até 100) à sua seleção.",
+      "selVisConfirmDesc": "Isto irá adicionar {count} pontos de dados atualmente visíveis à sua seleção.",
       "clearConfirmTitle": "Limpar pontos de dados selecionados?",
       "clearConfirmDesc": "Isto irá desmarcar todos os {count} pontos de dados selecionados e limpar o YAML gerado.",
       "resetConfirmTitle": "Repor predefinições?",
@@ -2439,7 +2493,10 @@ window.BDR_CONFIGURATOR_I18N = {
       "obdCount": " Pontos de Dados OBD",
       "writeBlockedBanner": "⚠️ <strong>Parâmetro(s) de instalador/assistência ({codes}):</strong> a escrita acima do nível 1 (Utilizador) está restringida no <code>bdr_ble</code> e não terá efeito. Recomenda-se apresentar como <code>sensor</code> / <code>text_sensor</code> só de leitura.",
       "writeBlockedSwitchBtn": "Mudar para só leitura",
-      "rowWriteBlocked": "⚠️ L2+ só leitura"
+      "rowWriteBlocked": "⚠️ L2+ só leitura",
+      "showMoreRows": "Mostrar mais +{step}",
+      "showAllRows": "Mostrar todos ({total})",
+      "ramBudgetWarn": "ℹ️ <strong>{count} entidades selecionadas:</strong> o <code>bdr_ble</code> não tem limite fixo no firmware, mas placas ESP32 / ESP32-C6 sem PSRAM têm heap limitado (~120–180 entidades confortavelmente com Wi-Fi, BLE e OTA). Para configurações maiores, monitorize <code>free heap</code> nos registos, coloque parâmetros lentos em <code>60s</code>–<code>300s</code> ou use um <code>ESP32-S3</code> com PSRAM."
     },
     "ro": {
       "headerTitle": "BDR Thermea / De Dietrich BLE — Constructor ESPHome",
@@ -2482,7 +2539,7 @@ window.BDR_CONFIGURATOR_I18N = {
       "snapConfirmDesc": "Aceasta va elimina datele BDR_SNAPSHOT lipite și va restaura catalogul complet.",
       "snapConfirmOk": "Șterge snapshot",
       "selVisConfirmTitle": "Selectați punctele de date vizibile?",
-      "selVisConfirmDesc": "Aceasta va adăuga {count} puncte de date vizibile în prezent (până la 100) la selecția dvs.",
+      "selVisConfirmDesc": "Aceasta va adăuga {count} puncte de date vizibile în prezent la selecția dvs.",
       "clearConfirmTitle": "Goliți selecția curentă?",
       "clearConfirmDesc": "Aceasta va debifa toate cele {count} puncte de date selectate și va goli codul YAML generat.",
       "resetConfirmTitle": "Resetați la valorile implicite?",
@@ -2557,7 +2614,10 @@ window.BDR_CONFIGURATOR_I18N = {
       "obdCount": " Puncte de Date OBD",
       "writeBlockedBanner": "⚠️ <strong>Parametri instalator/service ({codes}):</strong> scrierea peste nivelul 1 (Utilizator) este restricționată în <code>bdr_ble</code> și nu va avea efect. Se recomandă afișarea lor ca <code>sensor</code> / <code>text_sensor</code> doar pentru citire.",
       "writeBlockedSwitchBtn": "Comută pe doar citire",
-      "rowWriteBlocked": "⚠️ L2+ doar citire"
+      "rowWriteBlocked": "⚠️ L2+ doar citire",
+      "showMoreRows": "Afișează încă +{step}",
+      "showAllRows": "Afișează toate ({total})",
+      "ramBudgetWarn": "ℹ️ <strong>{count} entități selectate:</strong> <code>bdr_ble</code> nu are o limită fixă în firmware, dar plăcile ESP32 / ESP32-C6 fără PSRAM au memorie heap limitată (~120–180 entități confortabil cu Wi-Fi, BLE și OTA). Pentru configurații mai mari, monitorizați <code>free heap</code> în jurnale, setați parametrii lenți la <code>60s</code>–<code>300s</code> sau folosiți un <code>ESP32-S3</code> cu PSRAM."
     },
     "ru": {
       "headerTitle": "BDR Thermea / De Dietrich BLE — Конструктор ESPHome",
@@ -2600,7 +2660,7 @@ window.BDR_CONFIGURATOR_I18N = {
       "snapConfirmDesc": "Вставленные данные BDR_SNAPSHOT будут удалены, и вернётся отображение полного каталога.",
       "snapConfirmOk": "Очистить снэпшот",
       "selVisConfirmTitle": "Выбрать видимые параметры?",
-      "selVisConfirmDesc": "В ваш выбор будет добавлено {count} отображаемых сейчас параметров (не более 100).",
+      "selVisConfirmDesc": "В ваш выбор будет добавлено {count} отображаемых сейчас параметров.",
       "clearConfirmTitle": "Очистить выбранные параметры?",
       "clearConfirmDesc": "Будет снят выбор со всех {count} отмеченных параметров, а сгенерированный YAML очистится.",
       "resetConfirmTitle": "Сбросить настройки по умолчанию?",
@@ -2675,7 +2735,10 @@ window.BDR_CONFIGURATOR_I18N = {
       "obdCount": " точек данных OBD",
       "writeBlockedBanner": "⚠️ <strong>Параметры установщика/сервиса ({codes}):</strong> запись выше уровня 1 (Пользователь) ограничена в <code>bdr_ble</code> и не сработает. Рекомендуется отображать их как <code>sensor</code> / <code>text_sensor</code>.",
       "writeBlockedSwitchBtn": "Сделать только чтение",
-      "rowWriteBlocked": "⚠️ L2+ только чтение"
+      "rowWriteBlocked": "⚠️ L2+ только чтение",
+      "showMoreRows": "Показать ещё +{step}",
+      "showAllRows": "Показать все ({total})",
+      "ramBudgetWarn": "ℹ️ <strong>Выбрано {count} сущностей:</strong> в <code>bdr_ble</code> нет жёсткого лимита прошивки, но у ESP32 / ESP32-C6 без PSRAM ограничен heap (~120–180 сущностей комфортно вместе с Wi-Fi, BLE и OTA). Для крупных конфигураций следите за <code>free heap</code> в логах, переводите медленные параметры на <code>60s</code>–<code>300s</code> или используйте <code>ESP32-S3</code> с PSRAM."
     },
     "sk": {
       "headerTitle": "BDR Thermea / De Dietrich BLE — ESPHome konfigurátor",
@@ -2718,7 +2781,7 @@ window.BDR_CONFIGURATOR_I18N = {
       "snapConfirmDesc": "Tým sa odstránia vložené údaje BDR_SNAPSHOT a obnoví sa celý katalóg.",
       "snapConfirmOk": "Vymazať snímku",
       "selVisConfirmTitle": "Vybrať zobrazené dátové body?",
-      "selVisConfirmDesc": "Tým pridáte do výberu {count} aktuálne zobrazených dátových bodov (maximálne 100).",
+      "selVisConfirmDesc": "Tým pridáte do výberu {count} aktuálne zobrazených dátových bodov.",
       "clearConfirmTitle": "Zrušiť vybrané dátové body?",
       "clearConfirmDesc": "Tým zrušíte výber všetkých {count} vybraných dátových bodov a vymažete vygenerovaný YAML.",
       "resetConfirmTitle": "Obnoviť predvolené nastavenia?",
@@ -2793,7 +2856,10 @@ window.BDR_CONFIGURATOR_I18N = {
       "obdCount": " OBD dátových bodov",
       "writeBlockedBanner": "⚠️ <strong>Inštalačné/servisné parametre ({codes}):</strong> zápis nad úroveň 1 (Používateľ) je v <code>bdr_ble</code> obmedzený a neprejaví sa. Odporúča sa zobraziť ich ako <code>sensor</code> / <code>text_sensor</code> len na čítanie.",
       "writeBlockedSwitchBtn": "Prepnúť na len čítanie",
-      "rowWriteBlocked": "⚠️ L2+ len čítanie"
+      "rowWriteBlocked": "⚠️ L2+ len čítanie",
+      "showMoreRows": "Zobraziť ďalších +{step}",
+      "showAllRows": "Zobraziť všetko ({total})",
+      "ramBudgetWarn": "ℹ️ <strong>Vybraných {count} entít:</strong> <code>bdr_ble</code> nemá pevný limit vo firmvéri, no dosky ESP32 / ESP32-C6 bez PSRAM majú obmedzenú pamäť heap (~120–180 entít pohodlne popri Wi-Fi, BLE a OTA). Pri väčších konfiguráciách sledujte <code>free heap</code> v logoch, nastavte pomalé parametre na <code>60s</code>–<code>300s</code> alebo použite <code>ESP32-S3</code> s PSRAM."
     },
     "sl": {
       "headerTitle": "BDR Thermea / De Dietrich BLE — ESPHome konfigurator",
@@ -2836,7 +2902,7 @@ window.BDR_CONFIGURATOR_I18N = {
       "snapConfirmDesc": "Prilepljeni podatki BDR_SNAPSHOT bodo odstranjeni in prikazal se bo celoten katalog.",
       "snapConfirmOk": "Počisti posnetek",
       "selVisConfirmTitle": "Izbrati vidne podatkovne točke?",
-      "selVisConfirmDesc": "To bo vašemu izboru dodalo {count} trenutno vidnih podatkovnih točk (do 100).",
+      "selVisConfirmDesc": "To bo vašemu izboru dodalo {count} trenutno vidnih podatkovnih točk.",
       "clearConfirmTitle": "Počistiti izbrane podatkovne točke?",
       "clearConfirmDesc": "To bo odznačilo vseh {count} izbranih podatkovnih točk in počistilo ustvarjeni YAML.",
       "resetConfirmTitle": "Ponastaviti na privzete nastavitve?",
@@ -2911,7 +2977,10 @@ window.BDR_CONFIGURATOR_I18N = {
       "obdCount": " OBD podatkovnih točk",
       "writeBlockedBanner": "⚠️ <strong>Inštalaterski/servisni parametri ({codes}):</strong> pisanje nad ravnjo 1 (Uporabnik) je v <code>bdr_ble</code> omejeno in ne bo delovalo. Priporočljivo je prikazati jih kot <code>sensor</code> / <code>text_sensor</code> samo za branje.",
       "writeBlockedSwitchBtn": "Preklopi na samo branje",
-      "rowWriteBlocked": "⚠️ L2+ samo branje"
+      "rowWriteBlocked": "⚠️ L2+ samo branje",
+      "showMoreRows": "Prikaži še +{step}",
+      "showAllRows": "Prikaži vse ({total})",
+      "ramBudgetWarn": "ℹ️ <strong>Izbranih {count} entitet:</strong> <code>bdr_ble</code> nima trde omejitve v vdelani programski opremi, vendar imajo plošče ESP32 / ESP32-C6 brez PSRAM omejen heap (~120–180 entitet udobno ob Wi-Fi, BLE in OTA). Pri večjih konfiguracijah spremljajte <code>free heap</code> v dnevnikih, nastavite počasne parametre na <code>60s</code>–<code>300s</code> ali uporabite <code>ESP32-S3</code> s PSRAM."
     },
     "sr": {
       "headerTitle": "BDR Thermea / De Dietrich BLE — ESPHome Konstruktor",
@@ -2954,7 +3023,7 @@ window.BDR_CONFIGURATOR_I18N = {
       "snapConfirmDesc": "Налепљени BDR_SNAPSHOT подаци биће уклоњени и вратиће се цео каталог.",
       "snapConfirmOk": "Обриши снимак",
       "selVisConfirmTitle": "Izabrati vidljive tačke podataka?",
-      "selVisConfirmDesc": "Ovo će dodati {count} trenutno vidljivih tačaka podataka (do 100) u vaš izbor.",
+      "selVisConfirmDesc": "Ovo će dodati {count} trenutno vidljivih tačaka podataka u vaš izbor.",
       "clearConfirmTitle": "Obrisati izabrane tačke podataka?",
       "clearConfirmDesc": "Ovo će ukloniti izbor sa svih {count} izabranih tačaka podataka i očistiti generisani YAML.",
       "resetConfirmTitle": "Vratiti na podrazumevane postavke?",
@@ -3029,7 +3098,10 @@ window.BDR_CONFIGURATOR_I18N = {
       "obdCount": " OBD tačaka podataka",
       "writeBlockedBanner": "⚠️ <strong>Инсталатерски/сервисни параметри ({codes}):</strong> упис изнад нивоа 1 (Корисник) је ограничен у <code>bdr_ble</code> и неће имати ефекта. Препоручује се приказ као <code>sensor</code> / <code>text_sensor</code> само за читање.",
       "writeBlockedSwitchBtn": "Пребаци на само читање",
-      "rowWriteBlocked": "⚠️ L2+ само читање"
+      "rowWriteBlocked": "⚠️ L2+ само читање",
+      "showMoreRows": "Prikaži još +{step}",
+      "showAllRows": "Prikaži sve ({total})",
+      "ramBudgetWarn": "ℹ️ <strong>Izabrano {count} entiteta:</strong> <code>bdr_ble</code> nema fiksno ograničenje u firmveru, ali ESP32 / ESP32-C6 ploče bez PSRAM-a imaju ograničen heap (~120–180 entiteta udobno uz Wi-Fi, BLE i OTA). Za veće konfiguracije pratite <code>free heap</code> u logovima, postavite spore parametre na <code>60s</code>–<code>300s</code> ili koristite <code>ESP32-S3</code> sa PSRAM-om."
     },
     "sv": {
       "headerTitle": "BDR Thermea / De Dietrich BLE — ESPHome-konstruktör",
@@ -3072,7 +3144,7 @@ window.BDR_CONFIGURATOR_I18N = {
       "snapConfirmDesc": "Detta tar bort inklistrad BDR_SNAPSHOT-data och återställer hela katalogen.",
       "snapConfirmOk": "Rensa snapshot",
       "selVisConfirmTitle": "Välja synliga datapunkter?",
-      "selVisConfirmDesc": "Detta lägger till {count} för närvarande synliga datapunkter (upp till 100) i ditt urval.",
+      "selVisConfirmDesc": "Detta lägger till {count} för närvarande synliga datapunkter i ditt urval.",
       "clearConfirmTitle": "Rensa valda datapunkter?",
       "clearConfirmDesc": "Detta avmarkerar alla {count} valda datapunkter och rensar den genererade YAML-koden.",
       "resetConfirmTitle": "Återställa standardinställningar?",
@@ -3147,7 +3219,10 @@ window.BDR_CONFIGURATOR_I18N = {
       "obdCount": " OBD-datapunkter",
       "writeBlockedBanner": "⚠️ <strong>Installatörs-/serviceparametrar ({codes}):</strong> skrivning över nivå 1 (Slutanvändare) är begränsad i <code>bdr_ble</code> och kommer inte att gälla. Rekommenderas att visas som skrivskyddad <code>sensor</code> / <code>text_sensor</code>.",
       "writeBlockedSwitchBtn": "Byt till skrivskyddad",
-      "rowWriteBlocked": "⚠️ L2+ skrivskyddad"
+      "rowWriteBlocked": "⚠️ L2+ skrivskyddad",
+      "showMoreRows": "Visa +{step} till",
+      "showAllRows": "Visa alla ({total})",
+      "ramBudgetWarn": "ℹ️ <strong>{count} entiteter valda:</strong> <code>bdr_ble</code> har ingen fast firmwaregräns, men ESP32 / ESP32-C6 utan PSRAM har begränsat heap-minne (~120–180 entiteter bekvämt tillsammans med Wi-Fi, BLE och OTA). För större konfigurationer, övervaka <code>free heap</code> i loggen, sätt långsamma parametrar på <code>60s</code>–<code>300s</code> eller använd en <code>ESP32-S3</code> med PSRAM."
     },
     "tr": {
       "headerTitle": "BDR Thermea / De Dietrich BLE — ESPHome Oluşturucu",
@@ -3190,7 +3265,7 @@ window.BDR_CONFIGURATOR_I18N = {
       "snapConfirmDesc": "Yapıştırılan BDR_SNAPSHOT verileri kaldırılacak ve tam katalog görünümü geri yüklenecektir.",
       "snapConfirmOk": "Temizle",
       "selVisConfirmTitle": "Görünen veri noktaları seçilsin mi?",
-      "selVisConfirmDesc": "Bu işlem şu anda görünen {count} veri noktasını (en fazla 100) seçiminize ekleyecektir.",
+      "selVisConfirmDesc": "Bu işlem şu anda görünen {count} veri noktasını seçiminize ekleyecektir.",
       "clearConfirmTitle": "Seçili veri noktaları temizlensin mi?",
       "clearConfirmDesc": "Bu işlem seçili {count} veri noktasının tamamının işaretini kaldıracak ve oluşturulan YAML'ı temizleyecektir.",
       "resetConfirmTitle": "Varsayılanlara sıfırlansın mı?",
@@ -3265,7 +3340,10 @@ window.BDR_CONFIGURATOR_I18N = {
       "obdCount": " OBD Veri Noktası",
       "writeBlockedBanner": "⚠️ <strong>Kurulumcu/servis parametreleri ({codes}):</strong> Seviye 1 (Son Kullanıcı) üzerindeki yazma işlemleri <code>bdr_ble</code> içinde kısıtlıdır ve geçerli olmayacaktır. Salt okunur <code>sensor</code> / <code>text_sensor</code> olarak gösterilmesi önerilir.",
       "writeBlockedSwitchBtn": "Salt okunura geçir",
-      "rowWriteBlocked": "⚠️ L2+ salt okunur"
+      "rowWriteBlocked": "⚠️ L2+ salt okunur",
+      "showMoreRows": "+{step} tane daha göster",
+      "showAllRows": "Tümünü göster ({total})",
+      "ramBudgetWarn": "ℹ️ <strong>{count} varlık seçildi:</strong> <code>bdr_ble</code> yazılımında sabit bir sınır yoktur, ancak PSRAM olmayan ESP32 / ESP32-C6 kartlarda heap belleği sınırlıdır (Wi-Fi, BLE ve OTA ile birlikte rahatlıkla ~120–180 varlık). Daha büyük yapılandırmalar için günlüklerde <code>free heap</code> değerini izleyin, yavaş parametreleri <code>60s</code>–<code>300s</code> yapın veya PSRAM bulunan <code>ESP32-S3</code> kullanın."
     },
     "uk": {
       "headerTitle": "BDR Thermea / De Dietrich BLE — Конструктор ESPHome",
@@ -3308,7 +3386,7 @@ window.BDR_CONFIGURATOR_I18N = {
       "snapConfirmDesc": "Вставлені дані BDR_SNAPSHOT буде видалено, і повернеться повний каталог.",
       "snapConfirmOk": "Очистити знімок",
       "selVisConfirmTitle": "Вибрати видимі параметри?",
-      "selVisConfirmDesc": "До вашого вибору буде додано {count} відображуваних зараз параметрів (до 100).",
+      "selVisConfirmDesc": "До вашого вибору буде додано {count} відображуваних зараз параметрів.",
       "clearConfirmTitle": "Очистити вибрані параметри?",
       "clearConfirmDesc": "Буде знято вибір з усіх {count} вибраних параметрів і очищено згенерований YAML.",
       "resetConfirmTitle": "Скинути налаштування за замовчуванням?",
@@ -3383,7 +3461,10 @@ window.BDR_CONFIGURATOR_I18N = {
       "obdCount": " точок даних OBD",
       "writeBlockedBanner": "⚠️ <strong>Параметри монтажника/сервісу ({codes}):</strong> запис вище рівня 1 (Користувач) обмежено в <code>bdr_ble</code> і він не спрацює. Рекомендується відображати їх як <code>sensor</code> / <code>text_sensor</code> лише для читання.",
       "writeBlockedSwitchBtn": "Перемкнути на лише читання",
-      "rowWriteBlocked": "⚠️ L2+ лише читання"
+      "rowWriteBlocked": "⚠️ L2+ лише читання",
+      "showMoreRows": "Показати ще +{step}",
+      "showAllRows": "Показати всі ({total})",
+      "ramBudgetWarn": "ℹ️ <strong>Обрано {count} сутностей:</strong> у <code>bdr_ble</code> немає жорсткого ліміту прошивки, але ESP32 / ESP32-C6 без PSRAM мають обмежений heap (~120–180 сутностей комфортно разом із Wi-Fi, BLE та OTA). Для більших конфігурацій стежте за <code>free heap</code> у логах, ставте повільні параметри на <code>60s</code>–<code>300s</code> або використовуйте <code>ESP32-S3</code> із PSRAM."
     },
     "zh": {
       "headerTitle": "BDR Thermea / De Dietrich BLE — ESPHome 构造器",
@@ -3426,7 +3507,7 @@ window.BDR_CONFIGURATOR_I18N = {
       "snapConfirmDesc": "这将移除已粘贴的 BDR_SNAPSHOT 数据并恢复完整目录视图。",
       "snapConfirmOk": "清除快照",
       "selVisConfirmTitle": "选择当前可见数据点？",
-      "selVisConfirmDesc": "这将把当前可见的 {count} 个数据点（最多 100 个）添加到您的选择中。",
+      "selVisConfirmDesc": "这将把当前可见的 {count} 个数据点添加到您的选择中。",
       "clearConfirmTitle": "清除已选数据点？",
       "clearConfirmDesc": "这将取消勾选全部 {count} 个已选数据点并清空生成的 YAML。",
       "resetConfirmTitle": "恢复默认设置？",
@@ -3501,7 +3582,10 @@ window.BDR_CONFIGURATOR_I18N = {
       "obdCount": " 个 OBD 数据点",
       "writeBlockedBanner": "⚠️ <strong>安装/维修级参数 ({codes})：</strong><code>bdr_ble</code> 限制了高于 1 级（终端用户）的写入操作，写入不会生效。建议将其作为只读 <code>sensor</code> / <code>text_sensor</code> 显示。",
       "writeBlockedSwitchBtn": "切换为只读",
-      "rowWriteBlocked": "⚠️ L2+ 仅只读"
+      "rowWriteBlocked": "⚠️ L2+ 仅只读",
+      "showMoreRows": "再显示 +{step} 项",
+      "showAllRows": "显示全部 ({total})",
+      "ramBudgetWarn": "ℹ️ <strong>已选择 {count} 个实体：</strong><code>bdr_ble</code> 固件本身没有硬性数量限制，但无 PSRAM 的 ESP32 / ESP32-C6 堆内存有限（配合 Wi-Fi、BLE 与 OTA 建议 ~120–180 个实体）。如需更大配置，请在日志中关注 <code>free heap</code>，将低频参数设为 <code>60s</code>–<code>300s</code>，或改用带 PSRAM 的 <code>ESP32-S3</code>。"
     }
   }
 };

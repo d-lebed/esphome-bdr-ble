@@ -8,6 +8,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Changed
+- **Unbounded Configurator Bulk Selection, Expandable Table & ESP32 RAM Budget Docs (`docs/configurator.html`, `docs/i18n/`, `docs/index.html`, `README.md`):**
+  - Removed the silent 100-row cap from **Select Visible** (`requestSelectVisible()` / `selectVisible()`) and updated `selVisConfirmDesc` across all 28 languages so bulk selection covers every matching pollable row.
+  - Added **Show +250 more** / **Show all** controls at the bottom of the configurator table so large lists stay fast during search without a hard 250-row cutoff.
+  - Added a non-blocking **ESP32 RAM budget** notice in the YAML panel above 150 selected entities and documented realistic ESP32 / ESP32-C6 (no PSRAM) vs. ESP32-S3 (PSRAM) entity and poll-interval budgets in `README.md` and `docs/index.html` (FAQ #5 across all 28 languages).
 - **Uniform Per-Language Documentation i18n Files (`docs/i18n/`, `docs/index.html`, `scripts/build_pages.js`):**
   - Split `docs/i18n/index_i18n.js` (`de`, `es`, `fr`, `it`, `nl`, `pl`) into individual `docs/i18n/docs_<lang>.js` files matching the other 21 non-English documentation locales, and removed the legacy bundle loading from `docs/index.html` and `scripts/build_pages.js`.
 

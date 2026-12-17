@@ -926,6 +926,51 @@
       line-height: 1.25;
       padding: 2px 0;
     }
+    tr.load-more-row td {
+      text-align: center;
+      padding: 12px;
+      background: rgba(56, 189, 248, 0.04);
+    }
+    .load-more-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .load-more-actions button {
+      padding: 5px 12px;
+      font-size: 12px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--bg-panel-2);
+      color: var(--text);
+      cursor: pointer;
+    }
+    .load-more-actions button:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .ram-budget-warn {
+      display: none;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 14px;
+      background: rgba(56, 189, 248, 0.1);
+      border-top: 1px solid rgba(56, 189, 248, 0.35);
+      color: #bae6fd;
+      font-size: 12px;
+      line-height: 1.45;
+    }
+    .ram-budget-warn.visible {
+      display: flex;
+    }
+    .ram-budget-warn code {
+      background: rgba(0, 0, 0, 0.3);
+      padding: 1px 4px;
+      border-radius: 3px;
+      color: #e0f2fe;
+    }
     pre#yaml-output {
       flex: 1;
       margin: 0;
@@ -1135,6 +1180,9 @@
         <div id="elevated-write-warn" class="elevated-write-warn" role="alert">
           <div id="elevated-write-warn-text"></div>
           <button type="button" id="elevated-write-fix-btn" onclick="switchElevatedWritesToReadOnly()">Switch to Read-Only</button>
+        </div>
+        <div id="ram-budget-warn" class="ram-budget-warn" role="status">
+          <div id="ram-budget-warn-text"></div>
         </div>
       </div>
       <pre id="yaml-output"></pre>
@@ -1417,6 +1465,9 @@
     });
 
     const selected = new Map();
+    const INITIAL_RENDER_LIMIT = 250;
+    const RAM_WARN_ENTITY_THRESHOLD = 150;
+    let currentRenderLimit = INITIAL_RENDER_LIMIT;
     let activeSnapshotKeys = null;
     let activeSnapshotNodes = [];
     let currentViewMode = "ALL";
@@ -1517,6 +1568,7 @@
 
     function setViewMode(mode, skipRender) {
       currentViewMode = mode;
+      currentRenderLimit = INITIAL_RENDER_LIMIT;
       for (const m of ["ALL", "SELECTED", "RW", "RO"]) {
         const el = document.getElementById("tab-" + m);
         if (el) el.classList.toggle("active", m === mode);
@@ -1528,6 +1580,7 @@
     }
 
     function onFilterChange() {
+      currentRenderLimit = INITIAL_RENDER_LIMIT;
       renderTable();
       saveStateToStorage();
     }
@@ -1614,7 +1667,7 @@
     function requestSelectVisible() {
       const t = UI_STRINGS[currentLang] || UI_STRINGS.en;
       const en = UI_STRINGS.en;
-      const visible = getFilteredDatapoints().filter(dp => !dp.isUnsupportedType).slice(0, 100);
+      const visible = getFilteredDatapoints().filter(dp => !dp.isUnsupportedType);
       const toAdd = visible.filter(dp => !selected.has(dp.key)).length;
       openConfirmModal({
         title: t.selVisConfirmTitle || en.selVisConfirmTitle,
@@ -2040,6 +2093,7 @@
     }
 
     function onModelChange() {
+      currentRenderLimit = INITIAL_RENDER_LIMIT;
       const prevFg = document.getElementById("fg-filter").value;
       populateFgDropdown(prevFg);
       updateModelInfoBar();
@@ -2048,6 +2102,7 @@
     }
 
     function filterByFg(fgCode) {
+      currentRenderLimit = INITIAL_RENDER_LIMIT;
       const fgSelect = document.getElementById("fg-filter");
       if ([...fgSelect.options].some(o => o.value === fgCode)) {
         fgSelect.value = fgCode;
@@ -2191,13 +2246,23 @@
     }
 
     function selectVisible() {
-      const visible = getFilteredDatapoints().filter(dp => !dp.isUnsupportedType).slice(0, 100);
+      const visible = getFilteredDatapoints().filter(dp => !dp.isUnsupportedType);
       for (const dp of visible) {
         if (!selected.has(dp.key)) selectDp(dp);
       }
       renderTable();
       updateYaml();
       saveStateToStorage();
+    }
+
+    function showMoreRows(step) {
+      currentRenderLimit += step;
+      renderTable();
+    }
+
+    function showAllRows() {
+      currentRenderLimit = DATAPOINTS.length + 1000;
+      renderTable();
     }
 
     function clearAll() {
@@ -2288,9 +2353,10 @@
     function renderTable() {
       const baseList = getBaseFilteredDatapoints();
       const list = getFilteredDatapoints();
-      const maxRender = 250;
+      const maxRender = Math.min(currentRenderLimit, list.length);
       const sliced = list.slice(0, maxRender);
       const t = UI_STRINGS[currentLang] || UI_STRINGS.en;
+      const en = UI_STRINGS.en;
       document.getElementById("matching-count").textContent = baseList.length;
       document.getElementById("selected-count").textContent = selected.size;
       document.getElementById("filter-stats").textContent =
@@ -2426,6 +2492,22 @@
         html += "</div></td></tr>";
         return html;
       });
+      if (list.length > maxRender) {
+        const remaining = list.length - maxRender;
+        const step = Math.min(250, remaining);
+        const moreLabel = (t.showMoreRows || en.showMoreRows || "Show +{step} more")
+          .replace("{step}", step)
+          .replace("{remaining}", remaining);
+        const allLabel = (t.showAllRows || en.showAllRows || "Show all ({total})")
+          .replace("{total}", list.length);
+        let footerRow = "<tr class=\"load-more-row\"><td colspan=\"5\"><div class=\"load-more-actions\">";
+        if (remaining > step) {
+          footerRow += "<button type=\"button\" onclick=\"showMoreRows(250)\">" + escapeHtml(moreLabel) + "</button>";
+        }
+        footerRow += "<button type=\"button\" onclick=\"showAllRows()\">" + escapeHtml(allLabel) + "</button>";
+        footerRow += "</div></td></tr>";
+        rowsHtml.push(footerRow);
+      }
       tbody.innerHTML = rowsHtml.join("");
     }
 
@@ -2500,6 +2582,19 @@
         warnBox.classList.add("visible");
       } else {
         warnBox.classList.remove("visible");
+      }
+
+      const ramWarnBox = document.getElementById("ram-budget-warn");
+      const ramWarnText = document.getElementById("ram-budget-warn-text");
+      if (ramWarnBox && ramWarnText) {
+        if (selected.size > RAM_WARN_ENTITY_THRESHOLD) {
+          const ramTmpl = t.ramBudgetWarn || UI_STRINGS.en.ramBudgetWarn ||
+            "ℹ️ <strong>{count} entities selected:</strong> <code>bdr_ble</code> has no hard firmware limit, but non-PSRAM ESP32 / ESP32-C6 boards have limited heap (~120–180 entities comfortably alongside Wi-Fi, BLE, and OTA). For larger configs, monitor <code>free heap</code> in logs, spread slow parameters onto <code>60s</code>–<code>300s</code> intervals, or use an <code>ESP32-S3</code> with PSRAM.";
+          ramWarnText.innerHTML = ramTmpl.replace("{count}", selected.size);
+          ramWarnBox.classList.add("visible");
+        } else {
+          ramWarnBox.classList.remove("visible");
+        }
       }
 
       const numericGroups = new Map();

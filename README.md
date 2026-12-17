@@ -111,6 +111,19 @@ text_sensor:
 
 ---
 
+## Entity Count & ESP32 RAM Budget
+
+`bdr_ble` has **no hard firmware limit** on the number of configured entities in YAML — `batch_size` (`16..64` auto, up to `100` protocol max) only caps items per `GetListRequest (0x08)` packet, and larger configurations are automatically split across multiple batches. Enum translation tables are stored in **Flash (`constexpr`)**, not RAM.
+
+In practice, the real ceiling is your board's **available heap RAM** (roughly **~300–450 bytes per entity** across `DatapointRegistration`, ESPHome entity state, and Home Assistant API buffers) plus CAN/BLE poll sweep latency:
+
+| Board | Recommended Entity Count | Notes |
+| --- | --- | --- |
+| **ESP32 / ESP32-C6 / ESP32-C3 (no PSRAM)** | **~50–120** comfortable *(up to ~150–200 max)* | Leaves safe heap headroom for Wi-Fi, Bluedroid BLE, Noise API, `0x502B` discovery, and OTA updates. Check `free heap` in discovery logs if going above ~120 entities and avoid extra RAM-heavy components (e.g. `web_server:`). |
+| **ESP32-S3 / ESP32 (with PSRAM)** | **300+ entities** | RAM is no longer the bottleneck — CAN-bus / BLE poll sweep time is. Keep live telemetry on `10s`, settings on `30s`, and counters/schedules on `60s`–`300s` so fast groups stay responsive. |
+
+---
+
 ## Safety, Interoperability & Limitation of Liability
 
 This project is an **independent, open-source interoperability project** created to enable local communication between independently developed home automation software (**ESPHome** / **Home Assistant**) and existing **BDR Thermea Group** heating appliances owned by the user, with a focus on **monitoring, energy efficiency, diagnostics, and ordinary user-level controls**.

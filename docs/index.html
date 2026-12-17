@@ -1470,6 +1470,13 @@ sensor:
             Aim for <strong>better than <code>-80 dBm</code></strong> (ideally <code>-50</code> to <code>-75 dBm</code>). Moving the ESP32 closer to the appliance's front display panel (out from behind metal enclosures/pipes) or using an ESP32 with an external 2.4 GHz antenna usually eliminates disconnects completely.
           </p>
         </div>
+
+        <div class="faq-item">
+          <h3 data-i18n="faq5_q">Is there a limit on the number of entities I can configure in YAML?</h3>
+          <p data-i18n="faq5_a">
+            <strong>No hard limit in <code>bdr_ble</code>.</strong> The <code>batch_size</code> setting (<code>auto</code> scales <code>16..64</code>, protocol max <code>100</code>) only limits items per single <code>GetListRequest (0x08)</code> frame — larger YAML configurations are automatically split across multiple batches, and enum tables live in Flash (<code>constexpr</code>), not RAM. The practical limit is your board's <strong>heap RAM</strong> (~300–450 bytes per entity) and CAN/BLE sweep time: on non-PSRAM <strong>ESP32 / ESP32-C6 / ESP32-C3</strong> boards, <strong>~50–120 entities</strong> is comfortable (up to <strong>~150–200</strong> while watching <code>free heap</code> in logs so Wi-Fi, BLE, discovery, and OTA keep safe headroom); on an <strong>ESP32-S3 with PSRAM</strong>, <strong>300+ entities</strong> fit easily — just place slow counters and parameters on <code>60s</code>–<code>300s</code> intervals so fast <code>10s</code> telemetry stays snappy.
+          </p>
+        </div>
       </section>
 
       <section id="protocol">
